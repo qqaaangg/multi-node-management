@@ -1,69 +1,87 @@
 <template>
     <div class="card">
-        <DataTable v-model:filters="filters" :value="customers" paginator :rows="10" dataKey="id" filterDisplay="row" :loading="loading"
-                :globalFilterFields="['name', 'country.name', 'representative.name', 'status']">
-            <template #empty> No devsite created. </template>
-            <template #loading> Loading data. Please wait. </template>
-            <Column field="date" header="Date" style="min-width: 12rem">
+        <DataTable v-model:filters="filters" :value="devsites" paginator :rows="5" dataKey="id" filterDisplay="row" :loading="loading" :showGridlines="true">
+            <template #empty> No devsite available. </template>
+            <template #loading> Loading... Please wait. </template>
+            <Column field="date" header="Date">
                 <template #body="{ data }">
-                    {{ formatDate(data.date) }}
+                    {{ formatDate(data.created_at) }}
                 </template>
+                <!-- <template #filter="{ filterModel }">
+                    <DatePicker v-model="filterModel.value" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" />
+                </template> -->
             </Column>
-            <Column field="name" header="Name" style="min-width: 12rem">
+            <Column field="name" header="Info" style="min-width: 12rem">
                 <template #body="{ data }">
-                    {{ data.name }}
-                </template>
-                <template #filter="{ filterModel, filterCallback }">
-                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by name" />
-                </template>
-            </Column>
-            <Column header="Country" filterField="country.name" style="min-width: 12rem">
-                <template #body="{ data }">
-                    <div class="flex items-center gap-2">
-                        <img alt="flag" src="https://primefaces.org/cdn/primevue/images/flag/flag_placeholder.png" :class="`flag flag-${data.country.code}`" style="width: 24px" />
-                        <span>{{ data.country.name }}</span>
+                    <div class="mt-2 flex space-between">
+                        {{ data.name }}
+                        <a :href="`https://${data.name}.rdsm2.bsscommerce.com/`" target="_blank" class="mr-2">
+                            <i class="pi pi-external-link"></i> Frontend
+                        </a>
+                        <a :href="`https://${data.name}.rdsm2.bsscommerce.com/admin`" target="_blank" class="mr-2">
+                            <i class="pi pi-external-link"></i> Admin
+                        </a>
+                        <a :href="`https://${data.name}.rdsm2.bsscommerce.com/svc-adminer`" target="_blank" class="mr-2">
+                            <i class="pi pi-external-link"></i> Adminer
+                        </a>
+                        <a :href="`https://example.com/files/ansible/${data.name}.log`" target="_blank">
+                            <i class="pi pi-external-link"></i> Log
+                        </a>
                     </div>
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
-                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by country" />
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by subdomain" />
                 </template>
             </Column>
-            <Column header="Agent" filterField="representative" :showFilterMenu="false" style="min-width: 14rem">
+            <Column header="Access" field="username">
                 <template #body="{ data }">
-                    <div class="flex items-center gap-2">
-                        <img :alt="data.representative.name" :src="`https://primefaces.org/cdn/primevue/images/avatar/${data.representative.image}`" style="width: 32px" />
-                        <span>{{ data.representative.name }}</span>
+                    <div>
+                        <div class="mt-2"><strong>Username:</strong> <code>{{ data.username }}</code></div>
+                        <div class="mt-2"><strong>Username:</strong> <code>{{ data.password }}</code></div>
+                        <div class="mt-2"><strong>Username:</strong> <code>rdsm2.bsscommerce.com</code></div>
+                        <div class="mt-2"><strong>Username:</strong> <code>2222</code></div>
+                        <!-- <div class="mt-2"><strong>Password:</strong> {{ data.password }}</div>
+                        <div class="mt-2"><strong>Host:</strong> rdsm2.bsscommerce.com</div>
+                        <div class="mt-2"><strong>Port:</strong> 2222</div>
+                        <div class="mt-2"><strong>Command:</strong> denv shell</div> -->
                     </div>
                 </template>
+            </Column>
+            <Column header="Magento Version" filterField="magento_version" :filterMenuStyle="{ width: '15rem' }">
+                <template #body="{ data }">
+                    {{ data.magento_version }}
+                </template>
                 <template #filter="{ filterModel, filterCallback }">
-                    <MultiSelect v-model="filterModel.value" @change="filterCallback()" :options="representatives" optionLabel="name" placeholder="Any" style="min-width: 14rem" :maxSelectedLabels="1">
-                        <template #option="slotProps">
-                            <div class="flex items-center gap-2">
-                                <img :alt="slotProps.option.name" :src="`https://primefaces.org/cdn/primevue/images/avatar/${slotProps.option.image}`" style="width: 32px" />
-                                <span>{{ slotProps.option.name }}</span>
-                            </div>
-                        </template>
-                    </MultiSelect>
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
             </Column>
-            <Column field="status" header="Status" :showFilterMenu="false" style="min-width: 12rem">
+            <Column field="created_by" header="Created By">
+                <template #body="{ data }">
+                    {{ data.created_by }}
+                </template>
+                <template #filter="{ filterModel, filterCallback }">
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
+                </template>
+            </Column>
+            <Column field="status" header="Status" :showFilterMenu="false">
                 <template #body="{ data }">
                     <Tag :value="data.status" :severity="getSeverity(data.status)" />
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
-                    <Select v-model="filterModel.value" @change="filterCallback()" :options="statuses" placeholder="Select One" style="min-width: 12rem" :showClear="true">
+                    <Select v-model="filterModel.value" @change="filterCallback()" :options="statuses" placeholder="Select">
                         <template #option="slotProps">
                             <Tag :value="slotProps.option" :severity="getSeverity(slotProps.option)" />
                         </template>
                     </Select>
                 </template>
             </Column>
-            <Column field="verified" header="Verified" dataType="boolean" style="min-width: 6rem">
+            <Column header="Action">
                 <template #body="{ data }">
-                    <i class="pi" :class="{ 'pi-check-circle text-green-500': data.verified, 'pi-times-circle text-red-400': !data.verified }"></i>
-                </template>
-                <template #filter="{ filterModel, filterCallback }">
-                    <Checkbox v-model="filterModel.value" :indeterminate="filterModel.value === null" binary @change="filterCallback()" />
+                    <ButtonGroup>
+                        <Button v-if="!data.status.includes('ing') && data.status === 'stopped'" label="Start" icon="pi pi-caret-right" severity="success" />
+                        <Button v-if="!data.status.includes('ing') && data.status === 'active'" label="Stop" icon="pi pi-stop-circle" severity="secondary" />
+                        <Button v-if="!data.status.includes('ing')" label="Delete" icon="pi pi-times" severity="danger"/>
+                    </ButtonGroup>
                 </template>
             </Column>
         </DataTable>
@@ -71,7 +89,6 @@
 </template>
 
 <script setup>
-import { CustomerService } from '@/service/CustomerService';
 import { DevsiteDenvService } from '@/service/DevsiteDenvService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref } from 'vue';
@@ -87,26 +104,23 @@ const formatDate = (value) => {
 };
 const devsites = ref();
 const filters = ref({
-    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
-    'country.name': { value: null, matchMode: FilterMatchMode.STARTS_WITH },
-    representative: { value: null, matchMode: FilterMatchMode.IN },
-    status: { value: null, matchMode: FilterMatchMode.EQUALS },
-    verified: { value: null, matchMode: FilterMatchMode.EQUALS }
+    date: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    name: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    created_by: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    status: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    magento_version: { value: null, matchMode: FilterMatchMode.CONTAINS }
 });
-const representatives = ref([
-    { name: 'Amy Elsner', image: 'amyelsner.png' },
-    { name: 'Anna Fali', image: 'annafali.png' },
-    { name: 'Asiya Javayant', image: 'asiyajavayant.png' },
-    { name: 'Bernardo Dominic', image: 'bernardodominic.png' },
-    { name: 'Elwin Sharvill', image: 'elwinsharvill.png' },
-    { name: 'Ioni Bowcher', image: 'ionibowcher.png' },
-    { name: 'Ivan Magalhaes', image: 'ivanmagalhaes.png' },
-    { name: 'Onyama Limba', image: 'onyamalimba.png' },
-    { name: 'Stephen Shaw', image: 'stephenshaw.png' },
-    { name: 'XuXue Feng', image: 'xuxuefeng.png' }
-]);
-const statuses = ref(['unqualified', 'qualified', 'new', 'negotiation', 'renewal', 'proposal']);
+const statuses = ref(
+    [
+        'active',
+        'stopped',
+        'creating',
+        'updating',
+        'starting',
+        'stopping',
+        'deleting'
+    ]
+);
 const loading = ref(true);
 
 onMounted(() => {
@@ -117,27 +131,33 @@ onMounted(() => {
 });
 const getListDevsites = (data) => {
     return [...(data || [])].map((d) => {
-        d.date = new Date(d.date);
+        d.created_at = new Date(d.created_at);
 
         return d;
     });
 };
 const getSeverity = (status) => {
     switch (status) {
-        case 'unqualified':
-            return 'danger';
-
-        case 'qualified':
+        case 'active':
             return 'success';
 
-        case 'new':
+        case 'creating':
             return 'info';
 
-        case 'negotiation':
-            return 'warn';
+        case 'updating':
+            return 'info';
+        
+        case 'starting':
+            return 'info';
 
-        case 'renewal':
-            return null;
+        case 'stopping':
+            return 'info';
+
+        case 'deleting':
+            return 'danger';
+
+        case 'stopped':
+            return 'secondary';
     }
 }
 

@@ -36,7 +36,7 @@ const searchModule = (event) => {
             filteredModules.value = [...modules.value];
         } else {
             filteredModules.value = modules.value.filter((module) => {
-                return module.name.toLowerCase().startsWith(event.query.toLowerCase());
+                return module.name.toLowerCase().includes(event.query.toLowerCase());
             });
         }
     }, 250);
