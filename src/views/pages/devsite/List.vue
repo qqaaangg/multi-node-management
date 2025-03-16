@@ -1,6 +1,6 @@
 <template>
     <div class="card">
-        <DataTable v-model:filters="filters" :value="devsites" paginator :rows="5" dataKey="id" filterDisplay="row" :loading="loading" :showGridlines="true">
+        <DataTable v-model:filters="filters" :value="devsites" paginator :rows="5" dataKey="id" filterDisplay="row" :loading="loadingDevsite" :showGridlines="true">
             <template #empty> No devsite available. </template>
             <template #loading> Loading... Please wait. </template>
             <Column field="date" header="Date">
@@ -36,14 +36,9 @@
             <Column header="Access" field="username">
                 <template #body="{ data }">
                     <div>
-                        <div class="mt-2"><strong>Username:</strong> <code>{{ data.username }}</code></div>
-                        <div class="mt-2"><strong>Username:</strong> <code>{{ data.password }}</code></div>
-                        <div class="mt-2"><strong>Username:</strong> <code>rdsm2.bsscommerce.com</code></div>
-                        <div class="mt-2"><strong>Username:</strong> <code>2222</code></div>
-                        <!-- <div class="mt-2"><strong>Password:</strong> {{ data.password }}</div>
-                        <div class="mt-2"><strong>Host:</strong> rdsm2.bsscommerce.com</div>
-                        <div class="mt-2"><strong>Port:</strong> 2222</div>
-                        <div class="mt-2"><strong>Command:</strong> denv shell</div> -->
+                        <div class="mt-2"><strong>Username:</strong> {{ data.username }}</div>
+                        <div class="mt-2"><strong>Password:</strong> {{ data.password }}</div>
+                        <div class="mt-2"><strong>Command:</strong> denv shell</div>
                     </div>
                 </template>
             </Column>
@@ -77,22 +72,47 @@
             </Column>
             <Column header="Action">
                 <template #body="{ data }">
-                    <ButtonGroup>
-                        <Button v-if="!data.status.includes('ing') && data.status === 'stopped'" label="Start" icon="pi pi-caret-right" severity="success" />
-                        <Button v-if="!data.status.includes('ing') && data.status === 'active'" label="Stop" icon="pi pi-stop-circle" severity="secondary" />
-                        <Button v-if="!data.status.includes('ing')" label="Delete" icon="pi pi-times" severity="danger"/>
+                    <ButtonGroup v-if="!progressDevsites[data.name]">
+                        <Button v-if="!data.status.includes('ing')" 
+                            label="Start" 
+                            icon="pi pi-caret-right" 
+                            severity="success"
+                            @click="startDevsite(data)">
+                        </Button>
+                        <Button v-if="!data.status.includes('ing')" 
+                            label="Stop"
+                            icon="pi pi-stop-circle"
+                            severity="secondary">
+                        </Button>
+                        <Button v-if="!data.status.includes('ing')"
+                            label="Delete" 
+                            con="pi pi-times"
+                            severity="danger">
+                        </Button>
                     </ButtonGroup>
+                    <ProgressBar
+                        style="height: 1rem"
+                        :value="progress"
+                        :showValue="true"
+                        v-if="progressDevsites[data.name]">
+                    </ProgressBar>
                 </template>
             </Column>
         </DataTable>
     </div>
+    <!-- <div class="progress-container" v-if="progressBar">
+        <ProgressBar :value="progress" :showValue="true" />
+        <span class="progress-text"></span>
+    </div> -->
 </template>
 
 <script setup>
 import { DevsiteDenvService } from '@/service/DevsiteDenvService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref } from 'vue';
+import { useToast } from "primevue/usetoast";
 
+const toast = useToast();
 const formatDate = (value) => {
     return value.toLocaleDateString('vi-VN', {
         day: '2-digit',
@@ -121,12 +141,12 @@ const statuses = ref(
         'deleting'
     ]
 );
-const loading = ref(true);
+const loadingDevsite = ref(true);
 
 onMounted(() => {
     DevsiteDenvService.getListDevsites().then((data) => {
             devsites.value = getListDevsites(data);
-            loading.value = false;
+            loadingDevsite.value = false;
         });
 });
 const getListDevsites = (data) => {
@@ -161,4 +181,103 @@ const getSeverity = (status) => {
     }
 }
 
+// const startDevsite = (data) => {
+//     progressDevsites.value[data.name] = true;
+//     progress.value = 0;
+//     progressBar.value = true;
+    
+//     data.status.value = "starting";
+
+//     progressInterval = setInterval(() => {
+//         progress.value += 10;
+        
+//         if (progress.value >= START_MAX_TIME.value) {
+//             clearInterval(progressInterval);
+//             progressDevsites.value[data.name] = false;
+//             progressBar.value = false;
+//             toast.add({
+//                 severity: 'success',
+//                 summary: 'Success',
+//                 detail: 'Devsite ' + data.name + ' started successfully'
+//             });
+//         }
+//     }, 1000);
+// };
+
+const progress = ref(0);
+const progressBar = ref(false);
+const STOP_MAX_TIME = ref(10000);
+const DELETE_MAX_TIME = ref(9000);
+const START_TIMEOUT = 10000;
+
+const progressDevsites = ref({});
+let progressInterval;
+
+const startDevsite = async (data) => {
+    if (!data?.name) {
+        throw new Error('Invalid devsite data');
+    }
+
+    try {
+        progressDevsites.value[data.name] = true;
+        progress.value = 0;
+        progressBar.value = true;
+        data.status = 'starting';
+        await new Promise((resolve, reject) => {
+            const startTime = Date.now();
+            
+            progressInterval = setInterval(() => {
+                const elapsedTime = Date.now() - startTime;
+                progress.value = Math.min((elapsedTime / START_TIMEOUT) * 100, 100);
+                
+                if (elapsedTime >= START_TIMEOUT) {
+                    clearInterval(progressInterval);
+                    resolve();
+                }
+            }, 100);
+        });
+
+        progressDevsites.value[data.name] = false;
+        progressBar.value = false;
+        data.status = 'active';
+        toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Devsite ${data.name} started successfully`
+        });
+    } catch (error) {
+        clearInterval(progressInterval);
+        progressDevsites.value[data.name] = false;
+        progressBar.value = false;
+        data.status = 'stopped';
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: `Failed to start devsite ${data.name}`
+        });
+    }
+};
+
+
 </script>
+
+<style scoped>
+.progress-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 300px;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 1000;
+}
+
+.progress-text {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #666;
+}
+</style>
