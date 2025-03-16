@@ -1,5 +1,6 @@
 <template>
     <div class="card">
+    <Toast position="bottom-right" group="br" />
         <DataTable v-model:filters="filters" :value="devsites" paginator :rows="5" dataKey="id" filterDisplay="row" :loading="loadingDevsite" :showGridlines="true">
             <template #empty> No devsite available. </template>
             <template #loading> Loading... Please wait. </template>
@@ -13,20 +14,14 @@
             </Column>
             <Column field="name" header="Info" style="min-width: 12rem">
                 <template #body="{ data }">
-                    <div class="mt-2 flex space-between">
+                    <div class="flex space-between justify-between items-center">
                         {{ data.name }}
-                        <a :href="`https://${data.name}.rdsm2.bsscommerce.com/`" target="_blank" class="mr-2">
-                            <i class="pi pi-external-link"></i> Frontend
-                        </a>
-                        <a :href="`https://${data.name}.rdsm2.bsscommerce.com/admin`" target="_blank" class="mr-2">
-                            <i class="pi pi-external-link"></i> Admin
-                        </a>
-                        <a :href="`https://${data.name}.rdsm2.bsscommerce.com/svc-adminer`" target="_blank" class="mr-2">
-                            <i class="pi pi-external-link"></i> Adminer
-                        </a>
-                        <a :href="`https://example.com/files/ansible/${data.name}.log`" target="_blank">
-                            <i class="pi pi-external-link"></i> Log
-                        </a>
+                        <div class="flex flex-col items-start">
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" href="https://${data.name}.rdsm2.bsscommerce.com/" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" href="https://${data.name}.rdsm2.bsscommerce.com/admin" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" href="https://${data.name}.rdsm2.bsscommerce.com/svc-adminer" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" href="https://example.com/files/ansible/${data.name}.log" target="_blank" rel="noopener" />
+                        </div>
                     </div>
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
@@ -70,9 +65,20 @@
                     </Select>
                 </template>
             </Column>
-            <Column header="Action">
+            <Column header="Action" style="min-width: 16rem">
                 <template #body="{ data }">
                     <ButtonGroup v-if="!progressDevsites[data.name]">
+                        <ConfirmPopup group="headless">
+                            <template #container="{ message, acceptCallback, rejectCallback }">
+                                <div class="rounded p-4">
+                                    <span>{{ message.message }}</span>
+                                    <div class="flex items-center gap-2 mt-4">
+                                        <Button label="Confirm" @click="acceptCallback" size="small"></Button>
+                                        <Button label="Cancel" outlined @click="rejectCallback" severity="secondary" size="small" text></Button>
+                                    </div>
+                                </div>
+                            </template>
+                        </ConfirmPopup>
                         <Button v-if="!data.status.includes('ing')" 
                             label="Start" 
                             icon="pi pi-caret-right" 
@@ -82,28 +88,27 @@
                         <Button v-if="!data.status.includes('ing')" 
                             label="Stop"
                             icon="pi pi-stop-circle"
-                            severity="secondary">
+                            severity="secondary"
+                            @click="stopDevsite($event, data)">
                         </Button>
                         <Button v-if="!data.status.includes('ing')"
                             label="Delete" 
                             con="pi pi-times"
-                            severity="danger">
+                            severity="danger"
+                            @click="deleteDevsite($event, data)">
                         </Button>
                     </ButtonGroup>
                     <ProgressBar
                         style="height: 1rem"
                         :value="progress"
                         :showValue="true"
+                        :mode="determinate"
                         v-if="progressDevsites[data.name]">
                     </ProgressBar>
                 </template>
             </Column>
         </DataTable>
     </div>
-    <!-- <div class="progress-container" v-if="progressBar">
-        <ProgressBar :value="progress" :showValue="true" />
-        <span class="progress-text"></span>
-    </div> -->
 </template>
 
 <script setup>
@@ -111,8 +116,10 @@ import { DevsiteDenvService } from '@/service/DevsiteDenvService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref } from 'vue';
 import { useToast } from "primevue/usetoast";
+import { useConfirm } from "primevue/useconfirm";
 
 const toast = useToast();
+const confirm = useConfirm();
 const formatDate = (value) => {
     return value.toLocaleDateString('vi-VN', {
         day: '2-digit',
@@ -181,34 +188,11 @@ const getSeverity = (status) => {
     }
 }
 
-// const startDevsite = (data) => {
-//     progressDevsites.value[data.name] = true;
-//     progress.value = 0;
-//     progressBar.value = true;
-    
-//     data.status.value = "starting";
-
-//     progressInterval = setInterval(() => {
-//         progress.value += 10;
-        
-//         if (progress.value >= START_MAX_TIME.value) {
-//             clearInterval(progressInterval);
-//             progressDevsites.value[data.name] = false;
-//             progressBar.value = false;
-//             toast.add({
-//                 severity: 'success',
-//                 summary: 'Success',
-//                 detail: 'Devsite ' + data.name + ' started successfully'
-//             });
-//         }
-//     }, 1000);
-// };
-
 const progress = ref(0);
 const progressBar = ref(false);
-const STOP_MAX_TIME = ref(10000);
-const DELETE_MAX_TIME = ref(9000);
-const START_TIMEOUT = 10000;
+const STOP_MAX_TIME = 10000;
+const DELETE_MAX_TIME = 9000;
+const START_TIMEOUT = 12000;
 
 const progressDevsites = ref({});
 let progressInterval;
@@ -225,16 +209,37 @@ const startDevsite = async (data) => {
         data.status = 'starting';
         await new Promise((resolve, reject) => {
             const startTime = Date.now();
-            
+
             progressInterval = setInterval(() => {
                 const elapsedTime = Date.now() - startTime;
-                progress.value = Math.min((elapsedTime / START_TIMEOUT) * 100, 100);
+                progress.value = Math.round((elapsedTime / START_TIMEOUT) * 100);
                 
                 if (elapsedTime >= START_TIMEOUT) {
+
                     clearInterval(progressInterval);
                     resolve();
                 }
-            }, 100);
+            }, 500);
+
+            fetch(`http://localhost:3000/devrds/start`, {
+            // fetch(process.env.DEVRDS_BASEURL + `devrds/start`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({id: data.id})
+            }).then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+            })
+            .catch(error => {
+                reject(error);
+            })
+            .finally(() => {
+                clearInterval(progressInterval);
+                resolve();
+            });
         });
 
         progressDevsites.value[data.name] = false;
@@ -250,10 +255,120 @@ const startDevsite = async (data) => {
         progressDevsites.value[data.name] = false;
         progressBar.value = false;
         data.status = 'stopped';
+        console.log(error);
         toast.add({
             severity: 'error',
             summary: 'Error',
             detail: `Failed to start devsite ${data.name}`
+        });
+    }
+};
+
+const stopDevsite = (event, data) => {
+    confirm.require({
+        target: event.currentTarget,
+        group: 'headless',
+        message: `Stop devsite ${data.name} ?`,
+        accept: () => {
+            stop(data);
+        },
+        reject: () => {
+            toast.add({
+                severity:'info',
+                summary:'Rejected',
+                detail:'Decline stop.',
+                life: 3000,
+                group: 'br'
+            });
+        }
+    });
+}
+
+const deleteDevsite = (event, data) => {
+    confirm.require({
+        target: event.currentTarget,
+        group: 'headless',
+        message: `Delete devsite ${data.name} ?`,
+        accept: () => {
+            detele(data);
+        },
+        reject: () => {
+            toast.add({
+                severity:'info',
+                summary:'Rejected',
+                detail:'Decline deletion.',
+                life: 3000,
+                group: 'br'
+            });
+        }
+    });
+}
+
+const stopAction = async (data) => {
+    if (!data?.name) {
+        throw new Error('Invalid devsite data');
+    }
+
+    try {
+        progressDevsites.value[data.name] = true;
+        progress.value = 0;
+        progressBar.value = true;
+        data.status = 'stopping';
+        await new Promise((resolve, reject) => {
+            const startTime = Date.now();
+
+            progressInterval = setInterval(() => {
+                const elapsedTime = Date.now() - startTime;
+                progress.value = Math.round((elapsedTime / START_TIMEOUT) * 100);
+                
+                if (elapsedTime >= START_TIMEOUT) {
+
+                    clearInterval(progressInterval);
+                    resolve();
+                }
+            }, 500);
+
+            fetch(`http://localhost:3000/devrds/stop`, {
+            // fetch(process.env.DEVRDS_BASEURL + `devrds/start`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({id: data.id})
+            }).then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+            })
+            .catch(error => {
+                reject(error);
+            })
+            .finally(() => {
+                clearInterval(progressInterval);
+                resolve();
+            });
+        });
+
+        progressDevsites.value[data.name] = false;
+        progressBar.value = false;
+        data.status = 'stopped';
+        toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Devsite ${data.name} stopped successfully`,
+            group: 'br'
+        });
+    } catch (error) {
+        clearInterval(progressInterval);
+        progressDevsites.value[data.name] = false;
+        progressBar.value = false;
+        data.status = 'stopped';
+        
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: `Failed to start devsite ${data.name}`,
+            group: 'br'
         });
     }
 };
