@@ -83,18 +83,21 @@
                             label="Start" 
                             icon="pi pi-caret-right" 
                             severity="success"
+                            raised
                             @click="startDevsite(data)">
                         </Button>
                         <Button v-if="!data.status.includes('ing')" 
                             label="Stop"
                             icon="pi pi-stop-circle"
                             severity="secondary"
+                            raised
                             @click="stopDevsite($event, data)">
                         </Button>
                         <Button v-if="!data.status.includes('ing')"
                             label="Delete" 
                             con="pi pi-times"
                             severity="danger"
+                            raised
                             @click="deleteDevsite($event, data)">
                         </Button>
                     </ButtonGroup>
@@ -112,7 +115,7 @@
 </template>
 
 <script setup>
-import { DevsiteDenvService } from '@/service/DevsiteDenvService';
+import { denvModel } from '@/service/devsite/ModelService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref } from 'vue';
 import { useToast } from "primevue/usetoast";
@@ -151,7 +154,7 @@ const statuses = ref(
 const loadingDevsite = ref(true);
 
 onMounted(() => {
-    DevsiteDenvService.getListDevsites().then((data) => {
+    denvModel.getListDevsites().then((data) => {
             devsites.value = getListDevsites(data);
             loadingDevsite.value = false;
         });

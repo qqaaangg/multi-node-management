@@ -43,7 +43,7 @@ const router = createRouter({
                     meta: {
                         title: 'Create New Devsite'
                     },
-                    component: () => import('@/views/pages/Log.vue')
+                    component: () => import('@/views/pages/devsite/Log.vue')
                 },
             ]
         },

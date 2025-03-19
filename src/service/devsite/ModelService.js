@@ -1,4 +1,4 @@
-export const DevsiteDenvService = {
+export const denvModel = {
     getData() {
         return [
             { 

@@ -2,7 +2,7 @@
 import { useToast } from 'primevue/usetoast';
 import { onMounted, ref } from 'vue';
 import { ModuleService } from "@/service/ModuleService";
-import { DevsiteDenvService } from "@/service/DevsiteDenvService";
+import { denvModel } from "@/service/devsite/ModelService";
 
 const toast = useToast();
 
