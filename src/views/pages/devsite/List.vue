@@ -17,10 +17,10 @@
                     <div class="flex space-between justify-between items-center">
                         {{ data.name }}
                         <div class="flex flex-col items-start">
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" href="https://${data.name}.rdsm2.bsscommerce.com/" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" href="https://${data.name}.rdsm2.bsscommerce.com/admin" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" href="https://${data.name}.rdsm2.bsscommerce.com/svc-adminer" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" href="https://example.com/files/ansible/${data.name}.log" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" :href="'https://' + data.name + '.rdsm2.bsscommerce.com/'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" :href="'https://' + data.name + '.rdsm2.bsscommerce.com/admin'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" :href="'https://' + data.name + '.rdsm2.bsscommerce.com/svc-adminer'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="'https://example.com/files/ansible/' + data.name + '.log'" target="_blank" rel="noopener" />
                         </div>
                     </div>
                 </template>

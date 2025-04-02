@@ -1,22 +1,40 @@
 <template>
     <div class="card">
-        <DataTable :value="logs" paginator :rows="5" dataKey="id" filterDisplay="row" :loading="loading">
+        <DataTable :value="logs" v-model:filters="filters" paginator :rows="20" dataKey="id" filterDisplay="row" :loading="loading">
             <template #empty> No logs available. </template>
             <template #loading> Loading... Please wait. </template>
             <Column field="date" header="Date">
                 <template #body="{ data }">
                     {{ formatDate(data.created_at) }}
                 </template>
-                <!-- <template #filter="{ filterModel }">
-                    <DatePicker v-model="filterModel.value" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" />
-                </template> -->
             </Column>
-            <Column field="name" header="Info" style="min-width: 12rem">
+            <Column field="name" header="Site" style="min-width: 12rem">
                 <template #body="{ data }">
                     {{ data.name }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by subdomain" />
+                </template>
+            </Column>
+            <Column field="created_by" header="Member" style="min-width: 12rem">
+                <template #body="{ data }">
+                    {{ data.created_by }}
+                </template>
+                <template #filter="{ filterModel, filterCallback }">
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by member" />
+                </template>
+            </Column>
+            <Column field="description" header="Action" style="min-width: 12rem">
+                <template #body="{ data }">
+                    {{ data.description }}
+                </template>
+                <template #filter="{ filterModel, filterCallback }">
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" />
+                </template>
+            </Column>
+            <Column field="link" header="Log" style="min-width: 12rem">
+                <template #body="{ data }">
+                    <Button as="a" icon="pi pi-external-link" variant="link" :label="data.link" :href="data.link" target="_blank" rel="noopener" />
                 </template>
             </Column>
         </DataTable>
@@ -41,17 +59,18 @@ const logs = ref();
 const filters = ref({
     date: { value: null, matchMode: FilterMatchMode.CONTAINS },
     name: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    created_by: { value: null, matchMode: FilterMatchMode.CONTAINS }
+    created_by: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    description: { value: null, matchMode: FilterMatchMode.CONTAINS }
 });
 const loading = ref(true);
 
 onMounted(() => {
-    LogService.getListDevsites().then((data) => {
-            logs.value = getListDevsites(data);
+    LogService.getDevsiteList().then((data) => {
+            logs.value = getLogs(data);
             loading.value = false;
-        });
+        }); 
 });
-const getListDevsites = (data) => {
+const getLogs = (data) => {
     return [...(data || [])].map((d) => {
         d.created_at = new Date(d.created_at);
 
