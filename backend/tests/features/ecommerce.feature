@@ -1,0 +1,21 @@
+Feature: view products
+    View products
+
+    Scenario: try top menu
+        Given I have not logged in
+        When I try random top menu item
+        And I go back
+        Then I see products
+        And nothing happen
+
+#Feature: checkout process
+#    In order to buy products
+#    As a customer
+#    I want to be able to buy several products
+#
+#    Scenario:
+#        Given I have product with $600 price in my cart
+#        And I have product with $1000 price in my cart
+#        When I go to checkout process
+#        Then I should see that total number of products is 2
+#        And my order amount is $1600

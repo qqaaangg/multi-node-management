@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model bot_admin {
+  id       Int     @id @default(autoincrement())
+  uid      String  @unique(map: "uid") @db.VarChar(100)
+  name     String? @db.VarChar(100)
+  status   Int
+  system   Int     @default(0)
+  skype_id String? @db.VarChar(100)
+}
+
+model bot_deployer {
+  id       Int     @id @default(autoincrement())
+  uid      String  @unique(map: "uid") @db.VarChar(100)
+  name     String? @db.VarChar(100)
+  status   Int
+  role     Int @default(1)
+  skype_id String? @db.VarChar(100)
+}
+
+model magento_demo {
+  id         Int       @id @default(autoincrement())
+  server_id  String    @db.VarChar(100)
+  server_ip  String    @db.VarChar(100)
+  dns        String    @db.VarChar(100)
+  created_at DateTime? @db.DateTime(0)
+  remove_at  DateTime? @db.DateTime(0)
+  status     Int       @db.SmallInt
+  info       String?   @db.Text
+
+  @@index([remove_at], map: "remove_at")
+  @@index([server_id], map: "server_id")
+  @@index([status], map: "status")
+}
+
+model options {
+  id    Int    @id @default(autoincrement())
+  name  String @unique(map: "name") @db.VarChar(100)
+  value String @db.VarChar(250)
+}
+
+model project {
+  id   Int      @id @default(autoincrement())
+  code String   @unique(map: "code") @db.VarChar(100)
+  gid  String   @db.VarChar(100)
+  url  String?  @db.VarChar(250)
+  sub  Boolean? @default(false)
+
+  @@index([sub], map: "sub")
+}
+
+model conversation_data {
+  id      Int      @id @default(autoincrement())
+  skypeId String   @db.Text
+  comment String   @db.Text
+  content String   @db.Text
+  date    DateTime @default(now())
+}
+
+model skype_user {
+  id      Int     @id @default(autoincrement())
+  skypeId String  @unique
+  name    String? @db.VarChar(100)
+}
+
+model category {
+  id           Int    @id @default(autoincrement())
+  categoryName String @db.VarChar(100)
+  description  String @db.Text
+}
+
+model tag {
+  id          Int      @id @default(autoincrement())
+  parentTag   Int?
+  tagName     String   @db.Text
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model members {
+  id          Int       @id @default(autoincrement())
+  memberId   String  @db.Text
+  memberName String  @db.Text
+  balance     Decimal? @db.Decimal(10, 2)
+  role        Decimal? @db.Decimal(10, 2)
+  createdAt   String?  @db.Text
+  updatedAt   String?  @db.Text
+  v           Decimal? @map("__v") @db.Decimal(10, 2)
+}
+
+model menu {
+  id        Int      @id @default(autoincrement())
+  expire    Boolean
+  menu      Json
+  createdAt DateTime @default(now())
+}
+
+model order {
+  id       Int    @id @default(autoincrement())
+  memberId String
+  name     String
+  dishes   String
+}
+
+model transaction {
+  id          Int    @id @default(autoincrement())
+  memberId    String
+  amount      String
+  description String @db.Text
+}

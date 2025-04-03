@@ -65,7 +65,7 @@ const filters = ref({
 const loading = ref(true);
 
 onMounted(() => {
-    LogService.getDevsiteList().then((data) => {
+    LogService.getList().then((data) => {
             logs.value = getLogs(data);
             loading.value = false;
         }); 
