@@ -1,15 +1,9 @@
-import {App} from '@/app';
-import {InternalRoute} from '@routes/internal.route';
-import {ValidateEnv} from '@utils/validateEnv';
-import {ExternalRoute} from '@routes/external.route';
-import {PostRoute} from '@routes/post.route';
-import {ListenerRoute} from '@routes/listener.route';
-import {BotUIRouter} from '@routes/botUI.route';
+import { App } from '@/app';
+import { AuthController } from '@controllers/auth.controller';
+import { UserController } from '@controllers/users.controller';
+import { ValidateEnv } from '@utils/validateEnv';
 
 ValidateEnv();
 
-const app = new App([
-    new InternalRoute()
-]);
-
+const app = new App([AuthController, UserController]);
 app.listen();

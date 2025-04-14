@@ -21,7 +21,7 @@ model bot_deployer {
   uid      String  @unique(map: "uid") @db.VarChar(100)
   name     String? @db.VarChar(100)
   status   Int
-  role     Int @default(1)
+  role     Int     @default(1)
   skype_id String? @db.VarChar(100)
 }
 
@@ -85,15 +85,15 @@ model tag {
   updatedAt   DateTime @updatedAt
 }
 
-model members {
-  id          Int       @id @default(autoincrement())
-  memberId   String  @db.Text
-  memberName String  @db.Text
-  balance     Decimal? @db.Decimal(10, 2)
-  role        Decimal? @db.Decimal(10, 2)
-  createdAt   String?  @db.Text
-  updatedAt   String?  @db.Text
-  v           Decimal? @map("__v") @db.Decimal(10, 2)
+model user {
+  id         Int      @id @default(autoincrement())
+  memberName String   @db.Text
+  email      String   @unique
+  password   String   @db.Text
+  roleName   String   @db.VarChar(100)
+  position   String   @db.VarChar(100)
+  createdAt  String?  @db.Text
+  updatedAt  String?  @db.Text
 }
 
 model menu {
@@ -105,14 +105,14 @@ model menu {
 
 model order {
   id       Int    @id @default(autoincrement())
-  memberId String
+  userId String
   name     String
   dishes   String
 }
 
 model transaction {
   id          Int    @id @default(autoincrement())
-  memberId    String
+  userId    String
   amount      String
   description String @db.Text
 }
