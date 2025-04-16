@@ -92,8 +92,38 @@ model user {
   password   String   @db.Text
   roleName   String   @db.VarChar(100)
   position   String   @db.VarChar(100)
-  createdAt  String?  @db.Text
+  createdAt  DateTime @default(now())
   updatedAt  String?  @db.Text
+}
+
+model magento_version {
+  versionId   Int      @id @default(autoincrement())
+  versionName String   @db.VarChar(100)
+  fileName    String   @db.VarChar(100)
+  createdAt   DateTime @default(now())
+}
+
+model magento_module {
+  moduleId       Int      @id @default(autoincrement())
+  name           String   @db.VarChar(100)
+  composerName   String?  @db.VarChar(100)
+  repoName       String?  @db.VarChar(100)
+  additionConfig String?  @db.VarChar(100)
+  custom_repo    String?  @db.VarChar(100)
+  createdAt      DateTime @default(now())
+}
+
+model magento_devsite_rdsm2 {
+  id              Int      @id @default(autoincrement())
+  name            String   @db.VarChar(100)
+  username        String   @db.VarChar(100)
+  magento_version String   @db.VarChar(100)
+  pass            String   @db.VarChar(100)
+  nginx_config    String?  @db.Text
+  user_id         Int
+  active          Int      @default(1)
+  modules         String?  @db.VarChar(100)
+  createdAt       DateTime @default(now())
 }
 
 model menu {
@@ -104,15 +134,15 @@ model menu {
 }
 
 model order {
-  id       Int    @id @default(autoincrement())
+  id     Int    @id @default(autoincrement())
   userId String
-  name     String
-  dishes   String
+  name   String
+  dishes String
 }
 
 model transaction {
   id          Int    @id @default(autoincrement())
-  userId    String
+  userId      String
   amount      String
   description String @db.Text
 }

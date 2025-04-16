@@ -1,12 +1,13 @@
 <template>
     <div class="card">
     <Toast position="bottom-right" group="br" />
-        <DataTable v-model:filters="filters" :value="devsites" paginator :rows="5" dataKey="id" filterDisplay="row" :loading="loadingDevsite" :showGridlines="true">
+        <DataTable v-model:filters="filters" :value="devsites" paginator :rows="10" dataKey="id" filterDisplay="row" :loading="loadingDevsite" :showGridlines="true">
             <template #empty> No devsite available. </template>
             <template #loading> Loading... Please wait. </template>
             <Column field="date" header="Date">
                 <template #body="{ data }">
-                    {{ formatDate(data.created_at) }}
+                    {{ (data.createdAt) }}
+                    <!-- {{ formatDate(data.createdAt) }} -->
                 </template>
                 <!-- <template #filter="{ filterModel }">
                     <DatePicker v-model="filterModel.value" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" />
@@ -32,7 +33,7 @@
                 <template #body="{ data }">
                     <div>
                         <div class="mt-2"><strong>Username:</strong> {{ data.username }}</div>
-                        <div class="mt-2"><strong>Password:</strong> {{ data.password }}</div>
+                        <div class="mt-2"><strong>Password:</strong> {{ data.pass }}</div>
                         <div class="mt-2"><strong>Command:</strong> denv shell</div>
                     </div>
                 </template>
@@ -45,24 +46,17 @@
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
             </Column>
-            <Column field="created_by" header="Created By">
+            <!-- <Column field="created_by" header="Created By">
                 <template #body="{ data }">
                     {{ data.created_by }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
-            </Column>
+            </Column> -->
             <Column field="status" header="Status" :showFilterMenu="false">
                 <template #body="{ data }">
-                    <Tag :value="data.status" :severity="getSeverity(data.status)" />
-                </template>
-                <template #filter="{ filterModel, filterCallback }">
-                    <Select v-model="filterModel.value" @change="filterCallback()" :options="statuses" placeholder="Select">
-                        <template #option="slotProps">
-                            <Tag :value="slotProps.option" :severity="getSeverity(slotProps.option)" />
-                        </template>
-                    </Select>
+                    <Tag :value="statuses[data.active]" :severity="getSeverity(statuses[data.active])" />
                 </template>
             </Column>
             <Column header="Action" style="min-width: 16rem">
@@ -79,21 +73,21 @@
                                 </div>
                             </template>
                         </ConfirmPopup>
-                        <Button v-if="!data.status.includes('ing')" 
+                        <Button
                             label="Start" 
                             icon="pi pi-caret-right" 
                             severity="success"
                             raised
                             @click="startDevsite(data)">
                         </Button>
-                        <Button v-if="!data.status.includes('ing')" 
+                        <Button
                             label="Stop"
                             icon="pi pi-stop-circle"
                             severity="secondary"
                             raised
                             @click="stopDevsite($event, data)">
                         </Button>
-                        <Button v-if="!data.status.includes('ing')"
+                        <Button
                             label="Delete" 
                             con="pi pi-times"
                             severity="danger"
@@ -115,11 +109,12 @@
 </template>
 
 <script setup>
-import { denvModel } from '@/service/devsite/ModelService';
+import { Rdsm2ModelService } from '@/service/devsite/ModelService';
 import { FilterMatchMode } from '@primevue/core/api';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, reactive } from 'vue';
 import { useToast } from "primevue/usetoast";
 import { useConfirm } from "primevue/useconfirm";
+import axios from 'axios';
 
 const toast = useToast();
 const confirm = useConfirm();
@@ -140,21 +135,21 @@ const filters = ref({
     status: { value: null, matchMode: FilterMatchMode.CONTAINS },
     magento_version: { value: null, matchMode: FilterMatchMode.CONTAINS }
 });
-const statuses = ref(
-    [
-        'active',
-        'stopped',
-        'creating',
-        'updating',
-        'starting',
-        'stopping',
-        'deleting'
-    ]
-);
+
+const statuses = reactive({
+    0: 'stopped',
+    1: 'active',
+    2: 'creating',
+    3: 'updating',
+    4: 'starting',
+    5: 'stopping',
+    6: 'deleting'
+});
+
 const loadingDevsite = ref(true);
 
 onMounted(() => {
-    denvModel.getListDevsites().then((data) => {
+    Rdsm2ModelService.getListDevsites().then((data) => {
             devsites.value = getListDevsites(data);
             loadingDevsite.value = false;
         });
@@ -209,7 +204,7 @@ const startDevsite = async (data) => {
         progressDevsites.value[data.name] = true;
         progress.value = 0;
         progressBar.value = true;
-        data.status = 'starting';
+        data.active = 'starting';
         await new Promise((resolve, reject) => {
             const startTime = Date.now();
 
@@ -224,17 +219,15 @@ const startDevsite = async (data) => {
                 }
             }, 500);
 
-            fetch(`http://localhost:3000/devrds/start`, {
-            // fetch(process.env.DEVRDS_BASEURL + `devrds/start`, {
-                method: 'POST',
+            axios.post('http://localhost:3000/devrds/start', {
+                id: data.id
+            }, {
                 headers: {
                     'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({id: data.id})
-            }).then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
                 }
+            })
+            .then(() => {
+
             })
             .catch(error => {
                 reject(error);
@@ -247,7 +240,7 @@ const startDevsite = async (data) => {
 
         progressDevsites.value[data.name] = false;
         progressBar.value = false;
-        data.status = 'active';
+        data.active = 'active';
         toast.add({
             severity: 'success',
             summary: 'Success',
@@ -257,7 +250,7 @@ const startDevsite = async (data) => {
         clearInterval(progressInterval);
         progressDevsites.value[data.name] = false;
         progressBar.value = false;
-        data.status = 'stopped';
+        data.active = 'stopped';
         console.log(error);
         toast.add({
             severity: 'error',
@@ -316,7 +309,7 @@ const stopAction = async (data) => {
         progressDevsites.value[data.name] = true;
         progress.value = 0;
         progressBar.value = true;
-        data.status = 'stopping';
+        data.active = 'stopping';
         await new Promise((resolve, reject) => {
             const startTime = Date.now();
 
@@ -331,17 +324,15 @@ const stopAction = async (data) => {
                 }
             }, 500);
 
-            fetch(`http://localhost:3000/devrds/stop`, {
-            // fetch(process.env.DEVRDS_BASEURL + `devrds/start`, {
-                method: 'POST',
+            axios.post('http://localhost:3000/devrds/start', {
+                id: data.id
+            }, {
                 headers: {
                     'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({id: data.id})
-            }).then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
                 }
+            })
+            .then(() => {
+                
             })
             .catch(error => {
                 reject(error);
@@ -354,7 +345,7 @@ const stopAction = async (data) => {
 
         progressDevsites.value[data.name] = false;
         progressBar.value = false;
-        data.status = 'stopped';
+        data.active = 'stopped';
         toast.add({
             severity: 'success',
             summary: 'Success',
@@ -365,7 +356,7 @@ const stopAction = async (data) => {
         clearInterval(progressInterval);
         progressDevsites.value[data.name] = false;
         progressBar.value = false;
-        data.status = 'stopped';
+        data.active = 'stopped';
         
         toast.add({
             severity: 'error',

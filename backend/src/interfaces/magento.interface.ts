@@ -7,8 +7,8 @@ interface Version {
 interface Modules {
     id?: number;
     name: string;
-    composerName: string;
-    repoName: string;
-    additionConfig: string;
-    customRepo: string;
+    composerName?: string;
+    repoName?: string;
+    additionConfig?: string;
+    customRepo?: string;
 }

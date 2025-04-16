@@ -1,7 +1,8 @@
 <template>
     <div class="card flex justify-center">
         <Toast />
-        <Form v-slot="$form" :initialValues :resolver class="grid lg:grid-cols-1 gap-4 w-1/2">
+        
+        <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
                 <label for="username">Devsite</label>
                 <div class="flex items-center gap-4">
@@ -11,6 +12,7 @@
                         :disabled="!updating"
                         optionLabel="name"
                         placeholder="Select devsite"
+                        v-model="formData.devsite"
                         fluid
                     />
                     <Checkbox
@@ -22,12 +24,10 @@
                     />
                     <label for="update">Update?</label>
                 </div>
-                <Message v-if="$form.devsite?.invalid" severity="error" size="small" variant="simple">{{ $form.devsite.error.message }}</Message>
                 <label for="subdomain">Subdomain</label>
-                <InputText name="subdomain" type="text" :disabled="updating" />
+                <InputText name="subdomain" type="text" :disabled="updating" v-model="formData.subdomain"/>
                 <label for="magento">Magento Version</label>
-                <Select name="magento" :options="magentos" optionLabel="name" placeholder="Select magento version" fluid />
-                <Message v-if="$form.devsite?.invalid" severity="error" size="small" variant="simple">{{ $form.devsite.error.message }}</Message>
+                <Select name="magento" :options="magentoVersions" optionLabel="name" placeholder="Select magento version" fluid />
                 <label for="module">Extension</label>
                 <div>
                 </div>
@@ -55,47 +55,83 @@
                     </Column>
                 </DataTable>
                 <label for="theme">Theme</label>
-                <Select name="theme" :options="themes" optionLabel="name" placeholder="Select theme version" fluid />
+                <Select
+                    name="theme"
+                    :options="themes"
+                    v-model="formData.theme"
+                    optionLabel="name"
+                    placeholder="Select theme version"
+                    fluid />
+                <Fieldset legend="Customize Hyva" v-if="formData.theme.code == 'hyva'">
+                    <div class="flex flex-col gap-2">
+                        <label for="hyvaversion">Hyva Default Theme Version</label>
+                        <InputText
+                            name="hyvaversion"
+                            type="text"
+                            v-model="formData.hyvaVersion"
+                            placeholder="Example: 1.3.9"/>
+                        <label for="hyvacheckout">Hyva Checkout Version</label>
+                        <InputText
+                            name="hyvacheckout"
+                            type="text"
+                            v-model="formData.hyvaCheckoutVersion"
+                            placeholder="Example: 1.1.17"/>
+                    </div>
+                </Fieldset>
+                <br>
+                <hr>
+                <ProgressBar
+                    style="height: 1rem"
+                    :value="progress"
+                    :showValue="true"
+                    :mode="determinate"
+                    v-if="progressBar">
+                </ProgressBar>
             </div>
-            <Fieldset legend="Form States" class="h-100 overflow-auto">
-                <pre class="whitespace-pre-wrap">{{ $form }}</pre>
-            </Fieldset>
-        </Form>
+        </div>
     </div>
     <div class="flex flex-row justify-center items-center gap-3">
-        <Button v-if="updating" type="submit" severity="info" label="Update" class="w-full sm:w-1/6" />
-        <Button v-if="!updating" type="submit" severity="primary" label="Submit" class="w-full sm:w-1/6" />
-        <Button v-if="!updating" type="submit" severity="info" label="Create Access" class="w-full sm:w-1/6" />
+        <Button v-if="updating" severity="info" label="Update" class="w-full sm:w-1/6" />
+        <Button v-if="!updating" severity="primary" label="Submit" class="w-full sm:w-1/6" />
+        <Button v-if="!updating" severity="info" label="Create Access" class="w-full sm:w-1/6" />
     </div>
 </template>
 
 <script setup>
 import { useToast } from 'primevue/usetoast';
-import { onMounted, ref } from 'vue';
-import { ModuleService } from "@/service/ModuleService";
-import { denvModel } from "@/service/devsite/ModelService";
+import { onMounted, ref, reactive } from 'vue';
+import { VersionService, ModuleService } from "@/service/MagentoService";
+import { Rdsm2ModelService } from "@/service/devsite/ModelService";
 
-const toast = useToast();
 
 onMounted(() => {
+    Rdsm2ModelService.getActiveList().then((data) => (devsites.value = data));
+    VersionService.getVersions().then((data) => (magentoVersions.value = data));
     ModuleService.getModules().then((data) => (modules.value = data));
-    denvModel.getActiveList().then((data) => (devsites.value = data));
 });
+const magentoVersions = ref([]);
+
+const toast = useToast();
+const modules = ref();
 
 const devsites = ref([]);
-
-const magentos = ref([
-    { name: 'Magento 2.4.7-p1 Community Edition', code: 'community-2.4.7-p1_sample_data.zip' },
-    { name: 'Magento 2.4.6-p1 Community Edition', code: 'community-2.4.6-p1_sample_data.zip' },
-    { name: 'Magento 2.4.5-p3 Community Edition', code: 'community-2.4.5-p3_sample_data.zip' },
-]);
 
 const themes = ref([
     { name: 'Luma', code: 'luma' },
     { name: 'Hyva', code: 'hyva' }
 ]);
 
-const modules = ref();
+
+const hyvaTheme = ref(false);
+
+const formData = reactive({
+  devsite: '',
+  domain: '',
+  magento: '',
+  theme: '',
+  hyvaVersion: '',
+  hyvaCheckoutVersion: ''
+});
 
 const selectedModule = ref();
 const selectedModules = ref([]);
@@ -115,10 +151,10 @@ const searchModule = (event) => {
 
 const addModule = (event) => {
     if (!selectedModules.value.find(m => m.name === event.value.name)) {
-    selectedModules.value.push({ ...event.value });
+        selectedModules.value.push({ ...event.value });
     }
-    selectedModule.value = null;
-    console.log(selectedModules.value);
+selectedModule.value = null;
+console.log(selectedModules.value);
 };
 
 const removeModule = (module) => {
@@ -131,8 +167,8 @@ const initialValues = ref({
 
 const updating = ref(false);
 
-const doUpdate = ()=>{
-  updating.value = updating.value ? true : false;
+const doUpdate = () => {
+    updating.value = updating.value ? true : false;
 }
 
 const tagBranchUpdate = (event) => {
@@ -142,13 +178,121 @@ const tagBranchUpdate = (event) => {
 };
 
 
+const INSTALL_MAGENTO = 105000;
+const INSTALL_MODULE = 100000;
+const INSTALL_THEME_HYVA = 192000;
+const INSTALL_THEME_PORTO = 66000;
+
+const progress = ref(0);
+const progressBar = ref(false);
+let progressInterval;
+const addNewDevsite = (event) => {
+    try {
+        progress.value = 0;
+        progressBar.value = true;
+        new Promise((resolve, reject) => {
+            const startTime = Date.now();
+
+            progressInterval = setInterval(() => {
+                const elapsedTime = Date.now() - startTime;
+                progress.value = Math.round((elapsedTime / START_TIMEOUT) * 100);
+                
+                if (elapsedTime >= START_TIMEOUT) {
+
+                    clearInterval(progressInterval);
+                    resolve();
+                }
+            }, 500);
+
+            axios.post('http://localhost:3000/devrds/start', {
+                id: data.id,
+                domain: data.id,
+                magento: data.id,
+                extensions: selectedModules.value,
+                theme: data.id,
+                nginx: data.id
+            }, {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(() => {
+                
+            })
+            .catch(error => {
+                reject(error);
+            })
+            .finally(() => {
+                clearInterval(progressInterval);
+                resolve();
+            });
+        });
+
+        progressBar.value = false;
+        toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Devsite started successfully`
+        });
+    } catch (error) {
+        clearInterval(progressInterval);
+        progressBar.value = false;
+        console.log(error);
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: `Failed to start devsite`
+        });
+    }
+}
+
+// const createAccessDevsite = (event, data) => {
+//     confirm.require({
+//         target: event.currentTarget,
+//         group: 'headless',
+//         message: `Stop devsite ${data.name} ?`,
+//         accept: () => {
+//             stop(data);
+//         },
+//         reject: () => {
+//             toast.add({
+//                 severity:'info',
+//                 summary:'Rejected',
+//                 detail:'Decline stop.',
+//                 life: 3000,
+//                 group: 'br'
+//             });
+//         }
+//     });
+// }
+
+// const updateDevsite = (event, data) => {
+//     confirm.require({
+//         target: event.currentTarget,
+//         group: 'headless',
+//         message: `Stop devsite ${data.name} ?`,
+//         accept: () => {
+//             stop(data);
+//         },
+//         reject: () => {
+//             toast.add({
+//                 severity:'info',
+//                 summary:'Rejected',
+//                 detail:'Decline stop.',
+//                 life: 3000,
+//                 group: 'br'
+//             });
+//         }
+//     });
+// }
+
 const resolver = ({ values }) => {
     const errors = { username: [] };
 
     if (!values.username) {
         errors.username.push({ type: 'required', message: 'Subdomain is required.' });
     }
-
+    
     if (values.username?.length < 3) {
         errors.username.push({ type: 'minimum', message: 'Subdomain must be at least 3 characters long.' });
     }
@@ -157,5 +301,4 @@ const resolver = ({ values }) => {
         errors
     };
 };
- 
 </script>
