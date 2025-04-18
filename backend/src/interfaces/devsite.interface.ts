@@ -2,10 +2,10 @@ interface Rdsm2 {
     id?: number;
     name: string;
     username: string;
-    magento_version: string;
+    magentoVersion: string;
     pass: string;
-    nginx_config?: string;
-    user_id: number;
+    nginxConfig?: string;
+    userId: number;
     active: number;
     modules?: string;
     createAt: string;

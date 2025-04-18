@@ -29,7 +29,7 @@
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by subdomain" />
                 </template>
             </Column>
-            <Column header="Access" field="username">
+            <Column header="Access" field="access">
                 <template #body="{ data }">
                     <div>
                         <div class="mt-2"><strong>Username:</strong> {{ data.username }}</div>
@@ -38,22 +38,22 @@
                     </div>
                 </template>
             </Column>
-            <Column header="Magento Version" filterField="magento_version" :filterMenuStyle="{ width: '15rem' }">
+            <Column header="Magento Version" filterField="magentoVersion" :filterMenuStyle="{ width: '15rem' }">
                 <template #body="{ data }">
-                    {{ data.magento_version }}
+                    {{ data.magentoVersion }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
             </Column>
-            <!-- <Column field="created_by" header="Created By">
+            <Column field="created_by" header="Created By">
                 <template #body="{ data }">
                     {{ data.created_by }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
-            </Column> -->
+            </Column>
             <Column field="status" header="Status" :showFilterMenu="false">
                 <template #body="{ data }">
                     <Tag :value="statuses[data.active]" :severity="getSeverity(statuses[data.active])" />
@@ -109,6 +109,7 @@
 </template>
 
 <script setup>
+import BACKEND_URL from '@/config/index.js'
 import { Rdsm2ModelService } from '@/service/devsite/ModelService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref, reactive } from 'vue';
@@ -133,7 +134,7 @@ const filters = ref({
     name: { value: null, matchMode: FilterMatchMode.CONTAINS },
     created_by: { value: null, matchMode: FilterMatchMode.CONTAINS },
     status: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    magento_version: { value: null, matchMode: FilterMatchMode.CONTAINS }
+    magentoVersion: { value: null, matchMode: FilterMatchMode.CONTAINS }
 });
 
 const statuses = reactive({
@@ -219,7 +220,7 @@ const startDevsite = async (data) => {
                 }
             }, 500);
 
-            axios.post('http://localhost:3000/devrds/start', {
+            axios.post(`${BACKEND_URL}devrds/start`, {
                 id: data.id
             }, {
                 headers: {
@@ -324,7 +325,7 @@ const stopAction = async (data) => {
                 }
             }, 500);
 
-            axios.post('http://localhost:3000/devrds/start', {
+            axios.post(`${BACKEND_URL}devrds/start`, {
                 id: data.id
             }, {
                 headers: {

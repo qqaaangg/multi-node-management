@@ -8,7 +8,6 @@ import { ValidationMiddleware } from '@middlewares/validation.middleware';
 
 @Controller()
 export class UserController {
-  public path = '/users'
   public user = Container.get(UserService);
 
   @Get('/users')
@@ -18,14 +17,14 @@ export class UserController {
     return { data: findAllUsersData, message: 'findAll' };
   }
 
-  @Get('/users/:id')
+  @Get('/user/:id')
   @OpenAPI({ summary: 'Return find a user' })
   async getUserById(@Param('id') userId: number) {
     const findOneUserData: User = await this.user.findUserById(userId);
     return { data: findOneUserData, message: 'findOne' };
   }
 
-  @Post('/users')
+  @Post('/user')
   @HttpCode(201)
   @UseBefore(ValidationMiddleware(CreateUserDto))
   @OpenAPI({ summary: 'Create a new user' })
