@@ -16,6 +16,11 @@ export class DevsiteRoute implements Routes {
   private initializeRoutes() {
     this.router.get(`${this.path}/rdsm2`, this.rdsm2.getDevsites);
     this.router.post(`${this.path}/rdsm2`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.createNew);
+    this.router.post(`${this.path}/rdsm2/access`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.createAccess);
+    this.router.put(`${this.path}/rdsm2/update`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.update);
+    this.router.put(`${this.path}/rdsm2/start`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.start);
+    this.router.put(`${this.path}/rdsm2/stop`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.stop);
+    this.router.delete(`${this.path}/rdsm2/delete`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.delete);
     // this.router.get(`${this.path}/modules`, this.magento.getModules);
     // this.router.get(`${this.path}/:id(\\d+)`, this.magento.getUserById);
     // this.router.put(`${this.path}/:id(\\d+)`, ValidationMiddleware(CreateUserDto, true), this.magento.updateUser);

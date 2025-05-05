@@ -1,13 +1,12 @@
 <template>
     <div class="card">
-    <Toast position="bottom-right" group="br" />
         <DataTable v-model:filters="filters" :value="devsites" paginator :rows="10" dataKey="id" filterDisplay="row" :loading="loadingDevsite" :showGridlines="true">
             <template #empty> No devsite available. </template>
             <template #loading> Loading... Please wait. </template>
-            <Column field="date" header="Date">
+            <Column field="date" header="Date" style="min-width: 8rem">
                 <template #body="{ data }">
-                    {{ (data.createdAt) }}
-                    <!-- {{ formatDate(data.createdAt) }} -->
+                    <!-- {{ (data.createdAt) }} -->
+                    {{ formatDate(data.createdAt) }}
                 </template>
                 <!-- <template #filter="{ filterModel }">
                     <DatePicker v-model="filterModel.value" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" />
@@ -16,12 +15,12 @@
             <Column field="name" header="Info" style="min-width: 12rem">
                 <template #body="{ data }">
                     <div class="flex space-between justify-between items-center">
-                        {{ data.name }}
+                        <div class="flex flex-col">{{ data.subdomain }}<Tag :value="statuses[data.status]" :severity="getSeverity(statuses[data.status])" /></div>
                         <div class="flex flex-col items-start">
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" :href="'https://' + data.name + '.rdsm2.bsscommerce.com/'" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" :href="'https://' + data.name + '.rdsm2.bsscommerce.com/admin'" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" :href="'https://' + data.name + '.rdsm2.bsscommerce.com/svc-adminer'" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="'https://example.com/files/ansible/' + data.name + '.log'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/admin'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/svc-adminer'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="'http://localhost:8080/job/rdsm2/'+data.jenkinsBuildId+'/pipeline-console/'" target="_blank" rel="noopener" />
                         </div>
                     </div>
                 </template>
@@ -34,7 +33,7 @@
                     <div>
                         <div class="mt-2"><strong>Username:</strong> {{ data.username }}</div>
                         <div class="mt-2"><strong>Password:</strong> {{ data.pass }}</div>
-                        <div class="mt-2"><strong>Command:</strong> denv shell</div>
+                        <div class="mt-2"><strong>Command:</strong><br>docker exec -it cli-{{data.username}}-docker bash</div>
                     </div>
                 </template>
             </Column>
@@ -46,6 +45,11 @@
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
             </Column>
+            <Column header="Modules">
+                <template #body="{ data }">
+                    <div style="white-space: pre;">- {{ formatModule(data.modules) }}</div>
+                </template>
+            </Column>
             <Column field="created_by" header="Created By">
                 <template #body="{ data }">
                     {{ data.created_by }}
@@ -54,14 +58,14 @@
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()"/>
                 </template>
             </Column>
-            <Column field="status" header="Status" :showFilterMenu="false">
+            <!-- <Column field="status" header="Status" :showFilterMenu="false">
                 <template #body="{ data }">
-                    <Tag :value="statuses[data.active]" :severity="getSeverity(statuses[data.active])" />
+                    <Tag :value="statuses[data.status]" :severity="getSeverity(statuses[data.status])" />
                 </template>
-            </Column>
+            </Column> -->
             <Column header="Action" style="min-width: 16rem">
                 <template #body="{ data }">
-                    <ButtonGroup v-if="!progressDevsites[data.name]">
+                    <ButtonGroup v-if="!progressDevsites[data.subdomain]">
                         <ConfirmPopup group="headless">
                             <template #container="{ message, acceptCallback, rejectCallback }">
                                 <div class="rounded p-4">
@@ -99,8 +103,7 @@
                         style="height: 1rem"
                         :value="progress"
                         :showValue="true"
-                        :mode="determinate"
-                        v-if="progressDevsites[data.name]">
+                        v-if="progressDevsites[data.subdomain]">
                     </ProgressBar>
                 </template>
             </Column>
@@ -109,7 +112,6 @@
 </template>
 
 <script setup>
-import BACKEND_URL from '@/config/index.js'
 import { Rdsm2ModelService } from '@/service/devsite/ModelService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref, reactive } from 'vue';
@@ -120,13 +122,14 @@ import axios from 'axios';
 const toast = useToast();
 const confirm = useConfirm();
 const formatDate = (value) => {
-    return value.toLocaleDateString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
+    return new Date(value).toLocaleString('en-GB', {
         year: 'numeric',
+        month: '2-digit', 
+        day: '2-digit',
         hour: '2-digit',
-        minute: '2-digit'
-    });
+        minute: '2-digit',
+        hour12: false
+    }).replace(/\//g, '-');
 };
 const devsites = ref();
 const filters = ref({
@@ -155,6 +158,7 @@ onMounted(() => {
             loadingDevsite.value = false;
         });
 });
+
 const getListDevsites = (data) => {
     return [...(data || [])].map((d) => {
         d.created_at = new Date(d.created_at);
@@ -162,6 +166,7 @@ const getListDevsites = (data) => {
         return d;
     });
 };
+
 const getSeverity = (status) => {
     switch (status) {
         case 'active':
@@ -187,76 +192,78 @@ const getSeverity = (status) => {
     }
 }
 
+const formatModule = (rawData) => {
+    return rawData?.replace(/,/g, '\n- ');
+}
+
 const progress = ref(0);
 const progressBar = ref(false);
-const STOP_MAX_TIME = 10000;
-const DELETE_MAX_TIME = 9000;
 const START_TIMEOUT = 12000;
+const STOP_TIMEOUT = 16000;
+const DELETE_TIMEOUT = 20000;
+
+const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const progressDevsites = ref({});
 let progressInterval;
 
 const startDevsite = async (data) => {
-    if (!data?.name) {
+    if (!data?.subdomain) {
         throw new Error('Invalid devsite data');
     }
 
     try {
-        progressDevsites.value[data.name] = true;
+        progressDevsites.value[data.subdomain] = true;
         progress.value = 0;
         progressBar.value = true;
-        data.active = 'starting';
-        await new Promise((resolve, reject) => {
-            const startTime = Date.now();
+        data.status = 4;
+        const startTime = Date.now();
+        
+        await axios.put(`${backendUrl}devsite/rdsm2/start/${data.id}`, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
 
+        await new Promise((resolve) => {
             progressInterval = setInterval(() => {
                 const elapsedTime = Date.now() - startTime;
                 progress.value = Math.round((elapsedTime / START_TIMEOUT) * 100);
                 
                 if (elapsedTime >= START_TIMEOUT) {
-
                     clearInterval(progressInterval);
                     resolve();
                 }
             }, 500);
-
-            axios.post(`${BACKEND_URL}devrds/start`, {
-                id: data.id
-            }, {
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-            .then(() => {
-
-            })
-            .catch(error => {
-                reject(error);
-            })
-            .finally(() => {
-                clearInterval(progressInterval);
-                resolve();
-            });
         });
 
-        progressDevsites.value[data.name] = false;
+        await Rdsm2ModelService.getListDevsites().then((data) => {
+            devsites.value = getListDevsites(data);
+            loadingDevsite.value = false;
+        });
+
+        progressDevsites.value[data.subdomain] = false;
         progressBar.value = false;
-        data.active = 'active';
+
         toast.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: `Devsite ${data.name} started successfully`
+            severity: 'success', 
+            summary: `Success`,
+            detail: `Devsite ${data.subdomain} started successfully`,
+            group: 'br',
+            life: 3000
         });
     } catch (error) {
         clearInterval(progressInterval);
-        progressDevsites.value[data.name] = false;
+        progressDevsites.value[data.subdomain] = false;
         progressBar.value = false;
-        data.active = 'stopped';
+        data.status = 0;
         console.log(error);
         toast.add({
             severity: 'error',
             summary: 'Error',
-            detail: `Failed to start devsite ${data.name}`
+            detail: `Failed to start devsite ${data.subdomain}`,
+            life: 3000,
+            group: 'br'
         });
     }
 };
@@ -265,15 +272,15 @@ const stopDevsite = (event, data) => {
     confirm.require({
         target: event.currentTarget,
         group: 'headless',
-        message: `Stop devsite ${data.name} ?`,
+        message: `Stop devsite ${data.subdomain} ?`,
         accept: () => {
-            stop(data);
+            stopAction(data);
         },
         reject: () => {
             toast.add({
                 severity:'info',
                 summary:'Rejected',
-                detail:'Decline stop.',
+                detail:'No action performed.',
                 life: 3000,
                 group: 'br'
             });
@@ -285,9 +292,9 @@ const deleteDevsite = (event, data) => {
     confirm.require({
         target: event.currentTarget,
         group: 'headless',
-        message: `Delete devsite ${data.name} ?`,
+        message: `Delete devsite ${data.subdomain} ?`,
         accept: () => {
-            detele(data);
+            deleteAction(data);
         },
         reject: () => {
             toast.add({
@@ -302,72 +309,118 @@ const deleteDevsite = (event, data) => {
 }
 
 const stopAction = async (data) => {
-    if (!data?.name) {
+    if (!data?.subdomain) {
         throw new Error('Invalid devsite data');
     }
 
     try {
-        progressDevsites.value[data.name] = true;
+        progressDevsites.value[data.subdomain] = true;
         progress.value = 0;
         progressBar.value = true;
-        data.active = 'stopping';
-        await new Promise((resolve, reject) => {
-            const startTime = Date.now();
+        data.status = 5;
+        const startTime = Date.now();
 
+        await axios.put(`${backendUrl}devsite/rdsm2/stop/${data.id}`, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        
+        await new Promise((resolve) => {
             progressInterval = setInterval(() => {
                 const elapsedTime = Date.now() - startTime;
-                progress.value = Math.round((elapsedTime / START_TIMEOUT) * 100);
+                progress.value = Math.round((elapsedTime / STOP_TIMEOUT) * 100);
                 
-                if (elapsedTime >= START_TIMEOUT) {
-
+                if (elapsedTime >= STOP_TIMEOUT) {
                     clearInterval(progressInterval);
                     resolve();
                 }
             }, 500);
-
-            axios.post(`${BACKEND_URL}devrds/start`, {
-                id: data.id
-            }, {
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-            .then(() => {
-                
-            })
-            .catch(error => {
-                reject(error);
-            })
-            .finally(() => {
-                clearInterval(progressInterval);
-                resolve();
-            });
         });
 
-        progressDevsites.value[data.name] = false;
+        await Rdsm2ModelService.getListDevsites().then((data) => {
+            devsites.value = getListDevsites(data);
+            loadingDevsite.value = false;
+        });
+
+        progressDevsites.value[data.subdomain] = false;
         progressBar.value = false;
-        data.active = 'stopped';
         toast.add({
             severity: 'success',
             summary: 'Success',
-            detail: `Devsite ${data.name} stopped successfully`,
-            group: 'br'
+            detail: `Devsite ${data.subdomain} stopped successfully`
         });
     } catch (error) {
         clearInterval(progressInterval);
-        progressDevsites.value[data.name] = false;
+        progressDevsites.value[data.subdomain] = false;
         progressBar.value = false;
-        data.active = 'stopped';
-        
+        data.status = 0;
+        console.log(error);
         toast.add({
             severity: 'error',
             summary: 'Error',
-            detail: `Failed to start devsite ${data.name}`,
-            group: 'br'
+            detail: `Failed to start devsite ${data.subdomain}`,
+            life: 3000
         });
     }
 };
 
+const deleteAction = async (data) => {
+    if (!data?.subdomain) {
+        throw new Error('Invalid devsite data');
+    }
+
+    try {
+        progressDevsites.value[data.subdomain] = true;
+        progress.value = 0;
+        progressBar.value = true;
+        data.status = 5;
+        const startTime = Date.now();
+
+        await axios.delete(`${backendUrl}devsite/rdsm2/delete/${data.id}`, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        
+        await new Promise((resolve) => {
+            progressInterval = setInterval(() => {
+                const elapsedTime = Date.now() - startTime;
+                progress.value = Math.round((elapsedTime / DELETE_TIMEOUT) * 100);
+                
+                if (elapsedTime >= DELETE_TIMEOUT) {
+                    clearInterval(progressInterval);
+                    resolve();
+                }
+            }, 500);
+        });
+
+        await Rdsm2ModelService.getListDevsites().then((data) => {
+            devsites.value = getListDevsites(data);
+            loadingDevsite.value = false;
+        });
+
+        progressDevsites.value[data.subdomain] = false;
+        progressBar.value = false;
+        toast.add({
+            severity: 'info',
+            summary: 'FYI',
+            detail: `Devsite ${data.subdomain} deleted`
+        });
+    } catch (error) {
+        clearInterval(progressInterval);
+        progressDevsites.value[data.subdomain] = false;
+        progressBar.value = false;
+        data.status = 0;
+        console.log(error);
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: `Failed to start devsite ${data.subdomain}`,
+            life: 3000
+        });
+    }
+};
 
 </script>
 

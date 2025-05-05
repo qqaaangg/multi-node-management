@@ -6,7 +6,8 @@ interface Rdsm2 {
     pass: string;
     nginxConfig?: string;
     userId: number;
-    active: number;
+    status: number;
+    latestBuild: number;
     modules?: string;
     createAt: string;
 }

@@ -1,17 +1,17 @@
 <template>
     <div class="card flex justify-center">
-        <Toast />
-        
+        <BlockUI :blocked="isLoading" :fullScreen="true"></BlockUI>
+        <ProgressSpinner v-show="isLoading" class="overlay"/>
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
-                <label for="username">Devsite</label>
+                <label for="devsite">Devsite</label>
                 <div class="flex items-center gap-4">
                     <Select 
                         name="devsite"
                         :options="devsites"
                         :disabled="!updateForm"
-                        optionLabel="name"
-                        placeholder="Select devsite"
+                        optionLabel="subdomain"
+                        placeholder="Select devsite by subdomain"
                         v-model="formData.devsite"
                         fluid
                     />
@@ -22,44 +22,49 @@
                         size="large"
                         binary
                     />
-                    <label for="update">Update?</label>
+                    <label for="update">Update</label>
                 </div>
                 <label for="subdomain" v-if="!updateForm">Subdomain</label>
                 <InputText name="subdomain" type="text" v-if="!updateForm" v-model="formData.subdomain"/>
-                <label for="magento">Magento Version</label>
+                <label for="magento" v-if="!updateForm">Magento Version</label>
                 <Select
                     name="magento"
                     :options="magentoVersions"
                     optionLabel="name"
                     placeholder="Select magento version"
                     fluid 
-                    v-model="formData.magento"/>
-                    
-                <div>
-                </div>
-                <AutoComplete
-                    v-model="selectedModule"
-                    optionLabel="name"
-                    :suggestions="filteredModules"
-                    @item-select="addModule"
-                    @complete="searchModule"
-                    dropdown
-                    size="medium"
-                    placeholder="Select Extension..."
-                />
-                <DataTable :value="selectedModules" showGridlines>
-                    <Column field="name" header="Name" style="width: 60%"></Column>
-                    <Column field="code" header="Version/Tag" style="width: 35%">
-                        <template #body="{ data }">
-                            <InputText v-model="data.version" autofocus fluid/>
-                        </template>
-                    </Column>
-                    <Column header="Action" style="width: 5%">
-                        <template #body="{ data }">
-                            <Button icon="pi pi-trash" class="p-button-danger" @click="removeModule(data)" />
-                        </template>
-                    </Column>
-                </DataTable>
+                    v-model="formData.magento"
+                    v-if="!updateForm"/>
+                <Fieldset legend="Modules">
+                    <AutoComplete
+                        v-model="selectedModule"
+                        optionLabel="name"
+                        :suggestions="filteredModules"
+                        @item-select="addModule"
+                        @complete="searchModule"
+                        dropdown
+                        size="medium"
+                        fluid
+                    />
+                    <DataTable :value="selectedModules" showGridlines>
+                        <Column field="name" header="Name" style="width: 50%"></Column>
+                        <Column field="branch" header="Branch" style="width: 25%">
+                            <template #body="{ data }">
+                                <InputText v-model="data.branch" autofocus fluid/>
+                            </template>
+                        </Column>
+                        <Column field="tag" header="Tag" style="width: 20%">
+                            <template #body="{ data }">
+                                <InputText v-model="data.tag" autofocus fluid/>
+                            </template>
+                        </Column>
+                        <Column header="Action" style="width: 5%">
+                            <template #body="{ data }">
+                                <Button icon="pi pi-trash" class="p-button-danger" @click="removeModule(data)" />
+                            </template>
+                        </Column>
+                    </DataTable>
+                </Fieldset>
                 <label for="theme">Theme</label>
                 <Select
                     name="theme"
@@ -86,13 +91,6 @@
                 </Fieldset>
                 <br>
                 <hr>
-                <ProgressBar
-                    style="height: 2rem"
-                    :value="progress"
-                    :showValue="true"
-                    v-if="progressBar"
-                    >
-                </ProgressBar>
                 <ResultLog :param="resultBlock" />
             </div>
         </div>
@@ -103,25 +101,24 @@
             severity="info"
             label="Update"
             class="w-full sm:w-1/6"
-            @click="updateDevsite(formData)"/>
+            @click="updateDevsite()"/>
         <Button
             v-if="!updateForm"
             severity="primary"
             label="Submit"
             class="w-full
             sm:w-1/6"
-            @click="createDevsite(formData)"/>
+            @click="createDevsite()"/>
         <Button
             v-if="!updateForm"
             severity="info"
             label="Create Access"
             class="w-full sm:w-1/6"
-            @click="createAccessDevsite(formData)"/>
+            @click="createAccessDevsite()"/>
     </div>
 </template>
 
 <script setup>
-import BACKEND_URL from '@/config/index.js'
 import ResultLog from "@/components/magento/ResultLog.vue";
 import { VersionService, ModuleService } from "@/service/MagentoService";
 import { Rdsm2ModelService } from "@/service/devsite/ModelService";
@@ -131,21 +128,21 @@ import axios from 'axios';
 
 const magentoVersions = ref([]);
 const toast = useToast();
+
 const modules = ref();
-const devsites = ref([]);const themes = ref([
+const devsites = ref([]);
+const isLoading = ref(false);
+const themes = ref([
     { name: 'Luma', code: 'luma' },
     { name: 'Hyva', code: 'hyva' }
 ]);
-
-
-const hyvaTheme = ref(false);
 
 const selectedModule = ref();
 const selectedModules = ref([]);
 const filteredModules = ref();
 
 const formData = reactive({
-  devsite: '',
+  devsite: devsites[0],
   subdomain: '',
   magento: {},
   theme: {
@@ -158,6 +155,7 @@ const formData = reactive({
 });
 onMounted(() => {
     Rdsm2ModelService.getActiveList().then((data) => (devsites.value = data));
+    
     ModuleService.getModules().then((data) => (modules.value = data));
     VersionService.getVersions().then((data) => {
         formData.magento = data[0];
@@ -166,6 +164,7 @@ onMounted(() => {
 });
 
 const searchModule = (event) => {
+    console.log(formData);
     setTimeout(() => {
         if (!event.query.trim().length) {
             filteredModules.value = [...modules.value];
@@ -179,10 +178,12 @@ const searchModule = (event) => {
 
 const addModule = (event) => {
     if (!selectedModules.value.find(m => m.name === event.value.name)) {
+        const defaultBranch = event.value.name.startsWith('Hyva') ? 'main' : 'master';
+        event.value.branch = defaultBranch;
         selectedModules.value.push({ ...event.value });
     }
-selectedModule.value = null;
-console.log(selectedModules.value);
+    selectedModule.value = null;
+    console.log(selectedModules.value);
 };
 
 const removeModule = (module) => {
@@ -199,46 +200,60 @@ const resultBlock = ref({
     "visible": false,
     "success": "",
     "link": "",
+    "link_log": "",
     "message": ""
 });
-// const resultBlock = ref({
-//     "visible": true,
-//     "success": true,
-//     "link": "https://xteam.bsscommerce.com/files/ansible-log/m2_b2b_regitration.log",
-//     "message": "jhjhjh"
-// });
 
-const INSTALL_MAGENTO = 105000;
-const INSTALL_MODULE = 100000;
-const INSTALL_THEME_HYVA = 192000;
-const INSTALL_THEME_PORTO = 66000;
+const SEARCH_MODULE = 1500;
+const CONFIG_SETUP = 4000;
 
-const progress = ref(0);
-const progressBar = ref(false);
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-const createDevsite = async (data) => {
-    let progressInterval;
+const validateForm = async () => {
+  const errors = [];
+  
+  if (!updateForm.value) {
+    if (!formData.subdomain) {
+      errors.push('Subdomain is required');
+    } else if (!/^[a-zA-Z0-9-]+$/.test(formData.subdomain)) {
+      errors.push('Subdomain can only contain letters, numbers and -');
+    }
+  }
+
+  if (errors.length > 0) {
+    errors.forEach(error => {
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            group: 'br',
+            detail: error,
+            life: 10000
+        });
+    });
+    return false;
+  }
+
+  return true;
+}
+
+const createDevsite = async () => {
+    const validate = await validateForm();
+    if (!validate) {
+        return;
+    }
+    const estimate = SEARCH_MODULE*selectedModules.value.length+CONFIG_SETUP;
+    isLoading.value = true;
+    setTimeout(() => {
+        isLoading.value = false;
+    }, estimate);
     try {
-        progress.value = 0;
-        progressBar.value = 1;
-        const startTime = Date.now();
-
-        progressInterval = setInterval(() => {
-            const elapsedTime = Date.now() - startTime;
-            
-            progress.value = Math.round((elapsedTime / INSTALL_MAGENTO) * 100);
-            
-            if (elapsedTime >= INSTALL_MAGENTO) {
-                console.log('done');
-                clearInterval(progressInterval);
-                resolve();
-            }
-        }, 500);
         const subdomain = formData.subdomain.toLowerCase();
-        await axios.post(`${BACKEND_URL}devsite/rdsm2`, {
+        const username = subdomain.replaceAll('-','_');
+        
+        const response = await axios.post(`${backendUrl}devsite/rdsm2`, {
             subdomain: subdomain,
-            username: subdomain.replace('-','_'),
-            magento: formData.magento.code,
+            username: username,
+            magentoVersion: formData.magento.code,
             theme: formData.theme.code,
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
@@ -248,48 +263,30 @@ const createDevsite = async (data) => {
             headers: {
                 'Content-Type': 'application/json'
             }
-        })
-        .then(() => {
-            // resultBlock.value.visible = true;
-            // resultBlock.value.success = true;
-            // resultBlock.value.link = `https://${subdomain}.rdsm2.com/admin`;
-            // resultBlock.value.message = "Devsite created successfully";
-            resultBlock.value = {
-                "visible": true,
-                "success": true,
-                "link": `https://${subdomain}.rdsm2.com/admin`,
-                "message": "Devsite created successfully"
-            }
-            console.log(resultBlock);
-            toast.add({
-                severity: 'success',
-                summary: 'Success',
-                detail: `Devsite created successfully`,
-                group: 'br',
-                life: 3000
-            });
-        })
-        .finally(() => {
-            clearInterval(progressInterval);
-            progressBar.value = false;
-            progress.value = 0;
+        });
+        
+        resultBlock.value = {
+            "visible": true,
+            "success": true,
+            "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
+            "link_log": response.data.data.link_log,
+            "message": "Devsite created successfully"
+        }
+        toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Devsite created successfully`,
+            group: 'br',
+            life: 3000
         });
     } catch (error) {
-        clearInterval(progressInterval);
-        progressBar.value = false;
-        progress.value = 0;
         console.log(error);
-        resultBlock.value.visible = true;
-        resultBlock.value.success = false;
-        resultBlock.value.link = "https://xteam.bsscommerce.com/files/ansible-log/m2_b2b_regitration.log";
-        resultBlock.value.message = error;
-        // resultBlock.value = {
-        //     "visible": true,
-        //     "success": false,
-        //     "link": "https://xteam.bsscommerce.com/files/ansible-log/m2_b2b_regitration.log",
-        //     "message": error
-        // }
-        console.log(resultBlock);
+        resultBlock.value = {
+            "visible": true,
+            "success": false,
+            "link": `error`,
+            "message": error.response.data.message
+        }
         
         toast.add({
             severity: 'error',
@@ -300,59 +297,129 @@ const createDevsite = async (data) => {
     }
 }
 
-const createAccessDevsite = (data) => {
-    // confirm.require({
-    //     target: event.currentTarget,
-    //     group: 'headless',
-    //     message: `Stop devsite ${data.name} ?`,
-    //     accept: () => {
-    //         stop(data);
-    //     },
-    //     reject: () => {
-    //         toast.add({
-    //             severity:'info',
-    //             summary:'Rejected',
-    //             detail:'Decline stop.',
-    //             life: 3000,
-    //             group: 'br'
-    //         });
-    //     }
-    // });
+const createAccessDevsite = async () => {
+    const validate = await validateForm();
+    if (!validate) {
+        return;
+    }
+    const estimate = SEARCH_MODULE*selectedModules.value.length+CONFIG_SETUP;
+    isLoading.value = true;
+    setTimeout(() => {
+        isLoading.value = false;
+    }, estimate);
+    try {
+        const subdomain = formData.subdomain.toLowerCase();
+        const username = subdomain.replaceAll('-','_');
+        const response = await axios.post(`${backendUrl}devsite/rdsm2/access`, {
+            subdomain: subdomain,
+            username: username,
+            magentoVersion: formData.magento.code,
+            nginx: formData.nginx,
+            userId: 1183
+        }, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        resultBlock.value = {
+            "visible": true,
+            "success": true,
+            "link": `https://${subdomain}.rdsm2.com/admin`,
+            "link_log": response.data.data.link_log,
+            "message": "Devsite created successfully"
+        }
+        toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Access created successfully`,
+            group: 'br',
+            life: 3000
+        });
+    } catch (error) {
+        console.log(error);
+        resultBlock.value = {
+            "visible": true,
+            "success": false,
+            "link": `error`,
+            "message": error.response.data.message
+        }
+        
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            group: 'br',
+            detail: `Failed to created devsite`
+        });
+    }
 }
 
-// const updateDevsite = (event, data) => {
-//     confirm.require({
-//         target: event.currentTarget,
-//         group: 'headless',
-//         message: `Stop devsite ${data.name} ?`,
-//         accept: () => {
-//             stop(data);
-//         },
-//         reject: () => {
-//             toast.add({
-//                 severity:'info',
-//                 summary:'Rejected',
-//                 detail:'Decline stop.',
-//                 life: 3000,
-//                 group: 'br'
-//             });
-//         }
-//     });
-// }
-
-const resolver = ({ values }) => {
-    const errors = { username: [] };
-
-    if (!values.username) {
-        errors.username.push({ type: 'required', message: 'Subdomain is required.' });
+const updateDevsite = async () => {
+    const validate = await validateForm();
+    if (!validate) {
+        return;
     }
-    
-    if (values.username?.length < 3) {
-        errors.username.push({ type: 'minimum', message: 'Subdomain must be at least 3 characters long.' });
+    const estimate = SEARCH_MODULE*selectedModules.value.length+CONFIG_SETUP;
+    isLoading.value = true;
+    setTimeout(() => {
+        isLoading.value = false;
+    }, estimate);
+    try {
+        const subdomain = formData.devsite.subdomain;
+        const username = subdomain.replaceAll('-','_');
+        
+        const response  = await axios.put(`${backendUrl}devsite/rdsm2/update`, {
+            subdomain: subdomain,
+            username: username,
+            theme: formData.theme.code,
+            hyvaVersion: formData.hyvaVersion,
+            hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
+            modules: selectedModules.value
+        }, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        resultBlock.value = {
+            "visible": true,
+            "success": true,
+            "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
+            "link_log": response.data.data.link_log,
+            "message": "Devsite created successfully"
+        }
+        toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Devsite created successfully`,
+            group: 'br',
+            life: 3000
+        });
+    } catch (error) {
+        console.log(error);
+        resultBlock.value = {
+            "visible": true,
+            "success": false,
+            "link": `error`,
+            "message": error.response.data.message
+        }
+        
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            group: 'br',
+            detail: `Failed to created devsite`
+        });
     }
-
-    return {
-        errors
-    };
-};
+}
 </script>
+<style scoped>
+
+.overlay {
+    position:fixed !important;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 100; /* this seems to work for me but may need to be higher*/
+}
+
+</style>

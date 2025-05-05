@@ -66,4 +66,5 @@ function isOutsideClicked(event) {
         <div class="layout-mask animate-fadein"></div>
     </div>
     <Toast />
+    <Toast position="bottom-right" group="br" />
 </template>

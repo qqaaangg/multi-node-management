@@ -18,7 +18,7 @@ services:
     image: dockette/adminer:dg
     container_name: adminer
     ports:
-      - 8080:80
+      - 8082:80
     environment:
       - MEMORY=512M
       - UPLOAD=4096M

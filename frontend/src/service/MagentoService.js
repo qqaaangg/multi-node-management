@@ -1,9 +1,8 @@
 import axios from 'axios';
-import BACKEND_URL from '@/config/index.js'
 export const VersionService = {
   async getData() {
     try {
-      const response = await axios.get(`${BACKEND_URL}magento/versions`, {
+      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}magento/versions`, {
         headers: {
           accept: 'application/json'
         }
@@ -27,7 +26,7 @@ export const VersionService = {
 export const ModuleService = {
   async getData() {
       try {
-          const response = axios.get(`${BACKEND_URL}magento/modules`, {
+          const response = axios.get(`${import.meta.env.VITE_BACKEND_URL}magento/modules`, {
               headers: {
                   accept: 'application/json'
               }

@@ -1,4 +1,4 @@
-import {config} from 'dotenv';
+import { config } from 'dotenv';
 
 config({path: `.env.${process.env.NODE_ENV || 'development'}.local`});
 
@@ -9,5 +9,9 @@ export const {
     SECRET_KEY,
     LOG_FORMAT,
     LOG_DIR,
-    ORIGIN
+    ORIGIN,
+    X_GITLAB_TOKEN,
+    HYVA_GITLAB_TOKEN,
+    JENKINS_AUTHENTICATION,
+    JENKINS_TOKEN
 } = process.env;

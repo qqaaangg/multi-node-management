@@ -7,84 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model bot_admin {
-  id       Int     @id @default(autoincrement())
-  uid      String  @unique(map: "uid") @db.VarChar(100)
-  name     String? @db.VarChar(100)
-  status   Int
-  system   Int     @default(0)
-  skype_id String? @db.VarChar(100)
-}
-
-model bot_deployer {
-  id       Int     @id @default(autoincrement())
-  uid      String  @unique(map: "uid") @db.VarChar(100)
-  name     String? @db.VarChar(100)
-  status   Int
-  role     Int     @default(1)
-  skype_id String? @db.VarChar(100)
-}
-
-model magento_demo {
-  id         Int       @id @default(autoincrement())
-  server_id  String    @db.VarChar(100)
-  server_ip  String    @db.VarChar(100)
-  dns        String    @db.VarChar(100)
-  created_at DateTime? @db.DateTime(0)
-  remove_at  DateTime? @db.DateTime(0)
-  status     Int       @db.SmallInt
-  info       String?   @db.Text
-
-  @@index([remove_at], map: "remove_at")
-  @@index([server_id], map: "server_id")
-  @@index([status], map: "status")
-}
-
-model options {
-  id    Int    @id @default(autoincrement())
-  name  String @unique(map: "name") @db.VarChar(100)
-  value String @db.VarChar(250)
-}
-
-model project {
-  id   Int      @id @default(autoincrement())
-  code String   @unique(map: "code") @db.VarChar(100)
-  gid  String   @db.VarChar(100)
-  url  String?  @db.VarChar(250)
-  sub  Boolean? @default(false)
-
-  @@index([sub], map: "sub")
-}
-
-model conversation_data {
-  id      Int      @id @default(autoincrement())
-  skypeId String   @db.Text
-  comment String   @db.Text
-  content String   @db.Text
-  date    DateTime @default(now())
-}
-
-model skype_user {
-  id      Int     @id @default(autoincrement())
-  skypeId String  @unique
-  name    String? @db.VarChar(100)
-}
-
-model category {
-  id           Int    @id @default(autoincrement())
-  categoryName String @db.VarChar(100)
-  description  String @db.Text
-}
-
-model tag {
-  id          Int      @id @default(autoincrement())
-  parentTag   Int?
-  tagName     String   @db.Text
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
 model magento_version {
   versionId   Int      @id @default(autoincrement())
   versionName String   @db.VarChar(100)
@@ -104,16 +26,17 @@ model magento_module {
 
 model magento_devsite_rdsm2 {
   id             Int      @id @default(autoincrement())
-  name           String   @unique @db.VarChar(100)
+  subdomain      String   @unique @db.VarChar(100)
   username       String   @unique @db.VarChar(100)
   pass           String   @db.VarChar(100)
   magentoVersion String   @db.VarChar(100)
   nginxConfig    String?  @db.Text
-  active         Int      @default(1)
+  status         Int      @default(1)
   modules        String?  @db.VarChar(255)
+  jenkinsBuildId Int
   createdAt      DateTime @default(now())
   userId         Int
-  user           user?   @relation(fields: [userId], references: [id])
+  user           user?    @relation(fields: [userId], references: [id])
 }
 
 model magento_demosite_demom2 {
@@ -121,7 +44,7 @@ model magento_demosite_demom2 {
   name      String   @unique @db.VarChar(100)
   domain    String   @db.VarChar(255)
   username  String   @unique @db.VarChar(100)
-  pass      String   @db.VarChar(100)
+  pass      String   @db.VarChar(24)
   db        String   @db.VarChar(100)
   path      String?  @db.VarChar(100)
   php       String   @db.VarChar(10)
@@ -131,11 +54,13 @@ model magento_demosite_demom2 {
 
 model action_log {
   id        Int      @id @default(autoincrement())
-  userId    Int
   name      String   @db.VarChar(100)
   action    String   @db.VarChar(100)
   category  Int
+  details   String   @db.VarChar(255)
   createdAt DateTime @default(now())
+  userId    Int
+  user      user?    @relation(fields: [userId], references: [id])
 }
 
 model user {
@@ -148,25 +73,5 @@ model user {
   createdAt             DateTime                @default(now())
   updatedAt             String?                 @db.Text
   magento_devsite_rdsm2 magento_devsite_rdsm2[]
-}
-
-model menu {
-  id        Int      @id @default(autoincrement())
-  expire    Boolean
-  menu      Json
-  createdAt DateTime @default(now())
-}
-
-model order {
-  id     Int    @id @default(autoincrement())
-  userId String
-  name   String
-  dishes String
-}
-
-model transaction {
-  id          Int    @id @default(autoincrement())
-  userId      String
-  amount      String
-  description String @db.Text
+  action_log            action_log[]
 }
