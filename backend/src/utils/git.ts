@@ -1,13 +1,51 @@
 import axios from 'axios';
 import { HYVA_GITLAB_TOKEN, X_GITLAB_TOKEN } from '@config';
+import { Container } from 'typedi';
+import { ModuleService } from '@services/magento.service';
 import { logger } from '@utils/logger';
+
+export const installModulesCommand = async (modules: Array<any>) => {
+  const moduleService = Container.get(ModuleService);
+  try {
+    let composerConfigCmd = ``;
+    let composerRequireCmd = `composer require `;
+    
+    for (const module of modules) {
+      const moduleModel = await moduleService.findById(module.code);
+      if (!moduleModel) continue;
+      const composerName = moduleModel.composerName;
+      if (composerName.includes('hyva-themes/')) {
+        const moduleInfo = await getHyvaGitlabModuleInfo(moduleModel.repoName, 'http_url_to_repo');
+        if (!moduleInfo) continue;
+        composerConfigCmd += `composer config repositories.${composerName} git ${moduleInfo.data.http_url_to_repo} && `;
+      }
+      
+      if (module.branch) {
+        composerRequireCmd += `${composerName}:dev-${module.branch} `;
+      } else if (module.tag) {
+        composerRequireCmd += `${composerName}:${module.tag} `;
+      } else {
+        composerRequireCmd += `${composerName} `;
+      }
+    }
+  
+    return `${composerConfigCmd} COMPOSER_MEMORY_LIMIT=-1 ${composerRequireCmd} --ignore-platform-reqs`;
+  } catch (error) {
+    logger.error(JSON.stringify(error));
+    return '';
+  }
+}
 
 const getGitlabModuleInfo = async (packageName: string, info: string, apiUrl: string, token: string) => {
     try {
         const headers = {
           'PRIVATE-TOKEN': token
         };
-        const { data: projectId } = await axios.get(`${apiUrl}/projects?search=${packageName}&sort=asc&order_by=name`, { headers });
+        const { data: projectId } = await axios.get(
+          `${apiUrl}/projects?search=${packageName}&sort=asc&order_by=name`,
+          { headers }
+        );
+        
         return {
           data: {
             [info]: projectId[0][info]
@@ -22,9 +60,74 @@ const getGitlabModuleInfo = async (packageName: string, info: string, apiUrl: st
 }
 
 export const getHyvaGitlabModuleInfo = async (packageName: string, info: string) => {
-    return await getGitlabModuleInfo(packageName, info, 'https://gitlab.hyva.io/api/v4', HYVA_GITLAB_TOKEN);
+    return await getGitlabModuleInfo(
+      packageName,
+      info,
+      'https://gitlab.hyva.io/api/v4',
+      HYVA_GITLAB_TOKEN
+    );
 }
 
 export const getXGitlabModuleInfo = async (packageName: string, info: string) => {
-    return await getGitlabModuleInfo(packageName, info, 'https://x-gitlab.bsscommerce.com/api/v4', X_GITLAB_TOKEN);
+    return await getGitlabModuleInfo(
+      packageName,
+      info,
+      'https://x-gitlab.bsscommerce.com/api/v4',
+      X_GITLAB_TOKEN
+    );
+}
+
+export const getGitlabBranchesAndTags = async (packageName: string, apiUrl: string, token: string) => {
+    try {
+        const headers = {
+            'PRIVATE-TOKEN': token
+        };
+        
+        const { data: projects } = await axios.get(
+            `${apiUrl}/projects?search=${packageName}&sort=asc&order_by=name`, 
+            { headers }
+        );
+        
+        if (!projects || !projects[0]) {
+            return {
+                branches: [],
+                tags: []
+            };
+        }
+
+        const projectId = projects[0].id;
+
+        const [branchesResponse, tagsResponse] = await Promise.all([
+            axios.get(`${apiUrl}/projects/${projectId}/repository/branches`, { headers }),
+            axios.get(`${apiUrl}/projects/${projectId}/repository/tags`, { headers })
+        ]);
+
+        return {
+            branches: branchesResponse.data.map((branch: any) => branch.name),
+            tags: tagsResponse.data.map((tag: any) => tag.name)
+        };
+
+    } catch (error) {
+        logger.error('Error in getGitlabBranchesAndTags:', error);
+        return {
+            branches: [],
+            tags: []
+        };
+    }
+}
+
+export const getHyvaGitlabBranchesAndTags = async (packageName: string) => {
+    return await getGitlabBranchesAndTags(
+        packageName, 
+        'https://gitlab.hyva.io/api/v4',
+        HYVA_GITLAB_TOKEN
+    );
+}
+
+export const getXGitlabBranchesAndTags = async (packageName: string) => {
+    return await getGitlabBranchesAndTags(
+        packageName,
+        'https://x-gitlab.bsscommerce.com/api/v4',
+        X_GITLAB_TOKEN
+    );
 }

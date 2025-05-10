@@ -1,8 +1,8 @@
 import axios from 'axios';
 export const VersionService = {
-  async getData() {
+  async getData(type) {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}magento/versions`, {
+      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}magento/versions/${type}`, {
         headers: {
           accept: 'application/json'
         }
@@ -14,8 +14,16 @@ export const VersionService = {
     }
   },
 
-  async getVersions() {
-    const data = await this.getData();
+  async getDevVersions() {
+    const data = await this.getData('dev');
+    return data.map(item => ({
+      name: item.versionName, 
+      code: item.fileName
+    }));
+  },
+
+  async getDemoVersions() {
+    const data = await this.getData('demo');
     return data.map(item => ({
       name: item.versionName, 
       code: item.fileName

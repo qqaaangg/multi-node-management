@@ -11,16 +11,13 @@ export class CreateRdsm2DTO {
   @IsNotEmpty()
   public username: string;
 
+  @IsInt()
   @IsNotEmpty()
-  public userId: string;
+  public userId: number;
 
   @IsString()
   @IsNotEmpty()
   public magentoVersion: string;
-
-  @IsInt()
-  @IsNotEmpty()
-  public jenkinsBuildId: number;
 
   @IsInt()
   public latestBuild: number;
@@ -52,12 +49,12 @@ export class UpdateRdsm2DTO {
   public modules?: object;
 }
 
-export class actionRdsm2DTO {
+export class ActionRdsm2DTO {
   @IsInt()
   @IsNotEmpty()
-  public id: string;
+  public id: number;
   
   @IsInt()
   @IsNotEmpty()
-  public jenkinsBuildId: number;
+  public latestBuild: number;
 }

@@ -20,7 +20,7 @@
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/'" target="_blank" rel="noopener" />
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/admin'" target="_blank" rel="noopener" />
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/svc-adminer'" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="'http://localhost:8080/job/rdsm2/'+data.jenkinsBuildId+'/pipeline-console/'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="'http://localhost:8080/job/rdsm2/'+data.latestBuild+'/pipeline-console/'" target="_blank" rel="noopener" />
                         </div>
                     </div>
                 </template>
@@ -93,7 +93,7 @@
                         </Button>
                         <Button
                             label="Delete" 
-                            con="pi pi-times"
+                            icon="pi pi-times"
                             severity="danger"
                             raised
                             @click="deleteDevsite($event, data)">

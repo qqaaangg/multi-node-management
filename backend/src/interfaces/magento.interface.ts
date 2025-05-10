@@ -1,10 +1,11 @@
-interface Version {
+export interface Version {
     id?: number;
     name: string;
     fileName: string;
+    type: string;
 }
 
-interface Modules {
+export interface Modules {
     id?: number;
     name: string;
     composerName?: string;

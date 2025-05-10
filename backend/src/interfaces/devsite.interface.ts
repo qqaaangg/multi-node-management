@@ -1,6 +1,7 @@
-interface Rdsm2 {
+export interface Rdsm2 {
     id?: number;
     name: string;
+    subdomain: string;
     username: string;
     magentoVersion: string;
     pass: string;

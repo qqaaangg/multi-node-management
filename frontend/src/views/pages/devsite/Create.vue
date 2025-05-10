@@ -157,7 +157,7 @@ onMounted(() => {
     Rdsm2ModelService.getActiveList().then((data) => (devsites.value = data));
     
     ModuleService.getModules().then((data) => (modules.value = data));
-    VersionService.getVersions().then((data) => {
+    VersionService.getDevVersions().then((data) => {
         formData.magento = data[0];
         magentoVersions.value = data;
     });
@@ -258,7 +258,8 @@ const createDevsite = async () => {
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
             modules: selectedModules.value,
-            nginx: formData.nginx
+            nginx: formData.nginx,
+            userId: 1183
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -373,7 +374,8 @@ const updateDevsite = async () => {
             theme: formData.theme.code,
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
-            modules: selectedModules.value
+            modules: selectedModules.value,
+            userId: 1183
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -419,7 +421,7 @@ const updateDevsite = async () => {
     left: 0;
     width: 100% !important;
     height: 100% !important;
-    z-index: 100; /* this seems to work for me but may need to be higher*/
+    z-index: 100;
 }
 
 </style>

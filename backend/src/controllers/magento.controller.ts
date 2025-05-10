@@ -13,10 +13,10 @@ export class MagentoController {
   public version = Container.get(VersionService);
   public module = Container.get(ModuleService);
 
-  @Get('/magento/versions')
+  @Get('/magento/versions/:type')
   @OpenAPI({ summary: 'Return a list of magento version' })
-  async getVersions() {
-    const findAll: Version[] = await this.version.findAll();
+  async getVersions(@Param('type') type: string) {
+    const findAll: Version[] = await this.version.findAll(type);
     return { data: findAll, message: 'findAllVersion' };
   }
 

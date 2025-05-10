@@ -14,7 +14,7 @@ export class MagentoRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}/versions`, this.magento.getVersions);
+    this.router.get(`${this.path}/versions/:type(\\d+)`, this.magento.getVersions);
     this.router.get(`${this.path}/modules`, this.magento.getModules);
     this.router.get(`${this.path}/module/details`, this.magento.getModuleInfo);
     this.router.get(`${this.path}/module/:id(\\d+)`, this.magento.getModuleById);

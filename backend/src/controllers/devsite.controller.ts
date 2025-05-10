@@ -34,7 +34,7 @@ export class Rdsm2Controller {
       ...rdsm2Data
     } = rawData;
     
-    rdsm2Data.jenkinsBuildId = await getLatestBuildId('rdsm2');
+    rdsm2Data.latestBuild = await getLatestBuildId('rdsm2');
     
     const createRdsm2 = await this.rdsm2.createRdsm2(rdsm2Data, themeData);
     return { data: createRdsm2, message: 'created' };
@@ -44,7 +44,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Create access only' })
   async createAccess(@Body() rawData) {
-    rawData.jenkinsBuildId = await getLatestBuildId('rdsm2');
+    rawData.latestBuild = await getLatestBuildId('rdsm2');
     const createRdsm2 = await this.rdsm2.createAccessRdsm2(rawData);
     return { data: createRdsm2, message: 'access created' };
   }
@@ -53,7 +53,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Update devsite' })
   async update(@Body() rawData) {
-    rawData.jenkinsBuildId = await getLatestBuildId('rdsm2');
+    rawData.latestBuild = await getLatestBuildId('rdsm2');
     const themeData = {
       name: rawData.theme,
       hyvaVersion: rawData.hyvaVersion || '*',
@@ -75,7 +75,7 @@ export class Rdsm2Controller {
   async start(@Param('id') rdsm2Id: number) {
     const rawData = {
       id: rdsm2Id,
-      jenkinsBuildId: await getLatestBuildId('rdsm2')
+      latestBuild: await getLatestBuildId('rdsm2')
     };
     const startRdsm2 = await this.rdsm2.startRdsm2(rawData);
     return { data: startRdsm2, message: 'started' };
@@ -87,7 +87,7 @@ export class Rdsm2Controller {
   async stop(@Param('id') rdsm2Id: number) {
     const rawData = {
       id: rdsm2Id,
-      jenkinsBuildId: await getLatestBuildId('rdsm2')
+      latestBuild: await getLatestBuildId('rdsm2')
     };
     const stopRdsm2 = await this.rdsm2.stopRdsm2(rawData);
     return { data: stopRdsm2, message: 'stopped' };
@@ -99,7 +99,7 @@ export class Rdsm2Controller {
   async delete(@Param('id') rdsm2Id: number) {
     const rawData = {
       id: rdsm2Id,
-      jenkinsBuildId: await getLatestBuildId('rdsm2')
+      latestBuild: await getLatestBuildId('rdsm2')
     };
     const deleteRdsm2 = await this.rdsm2.deleteRdsm2(rawData);
     return { data: deleteRdsm2, message: 'deleted' };

@@ -7,8 +7,10 @@ import { HttpException } from '@exceptions/httpException';
 export class VersionService {
   public version = new PrismaClient().magento_version;
 
-  public async findAll(): Promise<Version[]> {
-    const all: Version[] = await this.version.findMany();
+  public async findAll(type: string): Promise<Version[]> {
+    const all: Version[] = await this.version.findMany({
+      where: { type: type }
+    });
     return all;
   }
 

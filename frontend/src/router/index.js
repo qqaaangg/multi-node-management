@@ -48,6 +48,44 @@ const router = createRouter({
             ]
         },
         {
+            path: '/demo',
+            component: AppLayout,
+            children: [
+                {
+                    path: '',
+                    name: 'demoIndex',
+                    meta: {
+                        title: 'Create Magento Demosite'
+                    },
+                    component: () => import('@/views/pages/demo/Create.vue')
+                },
+                {
+                    path: 'create',
+                    name: 'demoCreate',
+                    meta: {
+                        title: 'Create Magento Demosite'
+                    },
+                    component: () => import('@/views/pages/demo/Create.vue')
+                },
+                {
+                    path: 'list',
+                    name: 'demoList',
+                    meta: {
+                        title: 'List Demosite'
+                    },
+                    component: () => import('@/views/pages/demo/List.vue')
+                },
+                {
+                    path: 'log',
+                    name: 'demoLog',
+                    meta: {
+                        title: 'Demosite Logs'
+                    },
+                    component: () => import('@/views/pages/demo/Log.vue')
+                },
+            ]
+        },
+        {
             path: '/pages/notfound',
             name: 'notfound',
             component: () => import('@/views/pages/NotFound.vue')

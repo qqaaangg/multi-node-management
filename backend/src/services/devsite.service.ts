@@ -2,11 +2,11 @@ import { hash } from 'bcrypt';
 import { Service } from 'typedi';
 import axios from 'axios';
 import { Rdsm2 } from '@interfaces/devsite.interface';
-import { CreateRdsm2DTO, UpdateRdsm2DTO, actionRdsm2DTO } from '@dtos/devsite.dto';
+import { CreateRdsm2DTO, UpdateRdsm2DTO, ActionRdsm2DTO } from '@dtos/devsite.dto';
 import { PrismaClient } from '@prisma/client';
 import { createPassword } from '@utils/password';
 import { getHyvaGitlabModuleInfo } from '@utils/git';
-import { JENKINS_TOKEN, JENKINS_AUTHENTICATION} from '@config';
+import { JENKINS_HOST, JENKINS_TOKEN_RDSM2, JENKINS_AUTHENTICATION} from '@config';
 import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
 import { createDenvEnvironment, vhostTemplate } from '@utils/rdsm2';
@@ -58,15 +58,12 @@ export class Rdsm2Service {
   }
 
   public async createRdsm2(rdsm2Data: CreateRdsm2DTO, themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string}): Promise<Rdsm2> {
-    // return {'heheh': 111};
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
     if (findOne) return {
       "code": 409,
       "message": `This devsite ${rdsm2Data.subdomain} already exists`
     };
-    // await new Promise(f => setTimeout(f, 20000));
     const newPassword = createPassword();
-    // const hashedPassword = hash(newPassword, 10);
     let modules = '';
     const modulesArray = Object.values(rdsm2Data.modules);
     if (modulesArray.length > 0) {
@@ -108,7 +105,7 @@ export class Rdsm2Service {
     });
     const jenkinBuildId = await getLatestBuildId('rdsm2');
     return {
-      link_log: `http://localhost:8080/job/rdsm2/${jenkinBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${jenkinBuildId}/pipeline-console/`
     };
   }
 
@@ -142,7 +139,8 @@ export class Rdsm2Service {
       where: { subdomain: rdsm2Data.subdomain },
       data: {
         ...rdsm2Data,
-        modules: modules
+        modules: modules,
+        latestBuild: rdsm2Data.latestBuild
       }
     });
     
@@ -160,7 +158,7 @@ export class Rdsm2Service {
       hyvaCheckoutVersion
     });
     return {
-      link_log: `http://localhost:8080/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
   
@@ -189,11 +187,11 @@ export class Rdsm2Service {
     const rdsm2Env = await createDenvEnvironment(rdsm2Data.magentoVersion);
     await this.jenkinCreateAccessRdsm2({...params, ...rdsm2Env});
     return {
-      link_log: `http://localhost:8080/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async startRdsm2(rdsm2Data: actionRdsm2DTO): Promise<Rdsm2> {
+  public async startRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<Rdsm2> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
     if (!findOne) return {
       "code": 409,
@@ -203,7 +201,8 @@ export class Rdsm2Service {
     await this.rdsm2.update({
       where: { id: rdsm2Data.id },
       data: {
-        status: 1
+        status: 1,
+        latestBuild: rdsm2Data.latestBuild
       }
     });
     const params = {
@@ -212,11 +211,11 @@ export class Rdsm2Service {
     }
     await this.jenkinStartRdsm2({ ...params });
     return {
-      link_log: `http://localhost:8080/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async stopRdsm2(rdsm2Data: actionRdsm2DTO): Promise<Rdsm2> {
+  public async stopRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<Rdsm2> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
     if (!findOne) return {
       "code": 409,
@@ -226,7 +225,8 @@ export class Rdsm2Service {
     await this.rdsm2.update({
       where: { id: rdsm2Data.id },
       data: {
-        status: 0
+        status: 0,
+        latestBuild: rdsm2Data.latestBuild
       }
     });
     const params = {
@@ -235,11 +235,11 @@ export class Rdsm2Service {
     }
     await this.jenkinStopRdsm2({ ...params });
     return {
-      link_log: `http://localhost:8080/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async deleteRdsm2(rdsm2Data: actionRdsm2DTO): Promise<Rdsm2> {
+  public async deleteRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<Rdsm2> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
     if (!findOne) return {
       "code": 409,
@@ -253,7 +253,7 @@ export class Rdsm2Service {
     }
     await this.jenkinDeleteRdsm2({ ...params });
     return {
-      link_log: `http://localhost:8080/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -261,7 +261,7 @@ export class Rdsm2Service {
     username: string,
     dir_name: string
   }): Promise<any> {
-    const jenkinsUrl = 'http://localhost:8080/job/rdsm2/buildWithParameters/';
+    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
     vhostTemplate(await this.findAllActive());
     try {
@@ -280,7 +280,7 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN
+          token: JENKINS_TOKEN_RDSM2
         }
       });
       if (response.status !== 201) {
@@ -298,7 +298,7 @@ export class Rdsm2Service {
     username: string,
     dir_name: string
   }): Promise<any> {
-    const jenkinsUrl = 'http://localhost:8080/job/rdsm2/buildWithParameters/';
+    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
     vhostTemplate(await this.findAllActive());
     try {
@@ -317,7 +317,7 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN
+          token: JENKINS_TOKEN_RDSM2
         }
       });
       if (response.status !== 201) {
@@ -335,7 +335,7 @@ export class Rdsm2Service {
     username: string,
     dir_name: string
   }): Promise<any> {
-    const jenkinsUrl = 'http://localhost:8080/job/rdsm2/buildWithParameters/';
+    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
     vhostTemplate(await this.findAllActive());
     try {
@@ -354,7 +354,7 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN
+          token: JENKINS_TOKEN_RDSM2
         }
       });
       if (response.status !== 201) {
@@ -377,7 +377,7 @@ export class Rdsm2Service {
     php_version: string,
     composer_version: string,
   }): Promise<any> {
-    const jenkinsUrl = 'http://localhost:8080/job/rdsm2/buildWithParameters/';
+    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
     try {
       const response = await axios.post(`${jenkinsUrl}}`, {
@@ -400,7 +400,7 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN
+          token: JENKINS_TOKEN_RDSM2
         }
       });
       if (response.status !== 201) {
@@ -431,7 +431,7 @@ export class Rdsm2Service {
     hyvaVersion: string,
     hyvaCheckoutVersion: string
   }): Promise<any> {
-    const jenkinsUrl = 'http://localhost:8080/job/rdsm2/buildWithParameters/';
+    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
     try {
       const response = await axios.post(`${jenkinsUrl}}`, {
@@ -462,7 +462,7 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN
+          token: JENKINS_TOKEN_RDSM2
         }
       });
 
@@ -486,7 +486,7 @@ export class Rdsm2Service {
     hyvaVersion: string,
     hyvaCheckoutVersion: string
   }): Promise<any> {
-    const jenkinsUrl = 'http://localhost:8080/job/rdsm2/buildWithParameters/';
+    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
     try {
       const response = await axios.post(`${jenkinsUrl}}`, {
@@ -510,7 +510,7 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN
+          token: JENKINS_TOKEN_RDSM2
         }
       });
 
