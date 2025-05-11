@@ -4,10 +4,10 @@ import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
 import { logger } from '@utils/logger';
 
-export const installModulesCommand = async (modules: Array<any>) => {
+export const installModulesCommand = async (modules: Array<any>, customConfig: string = '',  customRepo: string = '') => {
   const moduleService = Container.get(ModuleService);
   try {
-    let composerConfigCmd = ``;
+    let composerConfigCmd = customConfig;
     let composerRequireCmd = `composer require `;
     
     for (const module of modules) {
@@ -29,7 +29,7 @@ export const installModulesCommand = async (modules: Array<any>) => {
       }
     }
   
-    return `${composerConfigCmd} COMPOSER_MEMORY_LIMIT=-1 ${composerRequireCmd} --ignore-platform-reqs`;
+    return `${composerConfigCmd} COMPOSER_MEMORY_LIMIT=-1 ${composerRequireCmd} ${customRepo} --ignore-platform-reqs`;
   } catch (error) {
     logger.error(JSON.stringify(error));
     return '';

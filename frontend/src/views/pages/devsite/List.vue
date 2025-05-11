@@ -219,7 +219,11 @@ const startDevsite = async (data) => {
         data.status = 4;
         const startTime = Date.now();
         
-        await axios.put(`${backendUrl}devsite/rdsm2/start/${data.id}`, {
+        await axios.put(`${backendUrl}devsite/rdsm2/start`, {
+            id: data.id,
+            subdomain: data.subdomain,
+            userId: 1183
+        },{
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -262,8 +266,8 @@ const startDevsite = async (data) => {
             severity: 'error',
             summary: 'Error',
             detail: `Failed to start devsite ${data.subdomain}`,
-            life: 3000,
-            group: 'br'
+            group: 'br',
+            life: 3000
         });
     }
 };
@@ -281,8 +285,8 @@ const stopDevsite = (event, data) => {
                 severity:'info',
                 summary:'Rejected',
                 detail:'No action performed.',
-                life: 3000,
-                group: 'br'
+                group: 'br',
+                life: 3000
             });
         }
     });
@@ -301,8 +305,8 @@ const deleteDevsite = (event, data) => {
                 severity:'info',
                 summary:'Rejected',
                 detail:'Decline deletion.',
-                life: 3000,
-                group: 'br'
+                group: 'br',
+                life: 3000
             });
         }
     });
@@ -320,11 +324,15 @@ const stopAction = async (data) => {
         data.status = 5;
         const startTime = Date.now();
 
-        await axios.put(`${backendUrl}devsite/rdsm2/stop/${data.id}`, {
+        await axios.put(`${backendUrl}devsite/rdsm2/stop`, {
+            id: data.id,
+            subdomain: data.subdomain,
+            userId: 1183
+        }, {
             headers: {
                 'Content-Type': 'application/json'
             }
-        })
+        });
         
         await new Promise((resolve) => {
             progressInterval = setInterval(() => {
@@ -348,7 +356,9 @@ const stopAction = async (data) => {
         toast.add({
             severity: 'success',
             summary: 'Success',
-            detail: `Devsite ${data.subdomain} stopped successfully`
+            detail: `Devsite ${data.subdomain} stopped successfully`,
+            group: 'br',
+            life: 5000
         });
     } catch (error) {
         clearInterval(progressInterval);
@@ -359,7 +369,8 @@ const stopAction = async (data) => {
         toast.add({
             severity: 'error',
             summary: 'Error',
-            detail: `Failed to start devsite ${data.subdomain}`,
+            detail: `Failed to stop devsite ${data.subdomain}`,
+            group: 'br',
             life: 3000
         });
     }
@@ -376,12 +387,18 @@ const deleteAction = async (data) => {
         progressBar.value = true;
         data.status = 5;
         const startTime = Date.now();
-
-        await axios.delete(`${backendUrl}devsite/rdsm2/delete/${data.id}`, {
+        
+        await axios.delete(`${backendUrl}devsite/rdsm2/delete`, {
+            data: {
+                id: data.id,
+                subdomain: data.subdomain,
+                userId: 1183
+            }
+        }, {
             headers: {
                 'Content-Type': 'application/json'
             }
-        })
+        });
         
         await new Promise((resolve) => {
             progressInterval = setInterval(() => {
@@ -405,7 +422,9 @@ const deleteAction = async (data) => {
         toast.add({
             severity: 'info',
             summary: 'FYI',
-            detail: `Devsite ${data.subdomain} deleted`
+            detail: `Devsite ${data.subdomain} deleted`,
+            group: 'br',
+            life: 3000
         });
     } catch (error) {
         clearInterval(progressInterval);
@@ -416,7 +435,8 @@ const deleteAction = async (data) => {
         toast.add({
             severity: 'error',
             summary: 'Error',
-            detail: `Failed to start devsite ${data.subdomain}`,
+            detail: `Failed to delete devsite ${data.subdomain}`,
+            group: 'br',
             life: 3000
         });
     }

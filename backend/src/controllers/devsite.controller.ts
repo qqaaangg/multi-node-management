@@ -1,7 +1,8 @@
-import { Controller, Param, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
+import { Controller, Body, Get, Post, Put, Delete, HttpCode } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Rdsm2 } from '@interfaces/devsite.interface';
 import { Rdsm2Service } from '@services/devsite.service';
+import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { getLatestBuildId } from '@utils/jenkins';
 import { logger } from '@utils/logger';
@@ -10,6 +11,7 @@ import { logger } from '@utils/logger';
 export class Rdsm2Controller {
   public path = '/devsite'
   public rdsm2 = Container.get(Rdsm2Service);
+  public actionLog = new LogController();
 
   @Get('/devsite/rdsm2')
   @OpenAPI({ summary: 'Return a list of devsite' })
@@ -35,7 +37,6 @@ export class Rdsm2Controller {
     } = rawData;
     
     rdsm2Data.latestBuild = await getLatestBuildId('rdsm2');
-    
     const createRdsm2 = await this.rdsm2.createRdsm2(rdsm2Data, themeData);
     return { data: createRdsm2, message: 'created' };
   }
@@ -65,42 +66,34 @@ export class Rdsm2Controller {
       hyvaCheckoutVersion,
       ...rdsm2Data
     } = rawData;
+    rdsm2Data.latestBuild = await getLatestBuildId('rdsm2');
     const updateRdsm2 = await this.rdsm2.updateRdsm2(rdsm2Data, themeData);
     return { data: updateRdsm2, message: 'updated' };
   }
 
-  @Put('/devsite/rdsm2/start/:id')
+  @Put('/devsite/rdsm2/start')
   @HttpCode(201)
   @OpenAPI({ summary: 'Start devsite' })
-  async start(@Param('id') rdsm2Id: number) {
-    const rawData = {
-      id: rdsm2Id,
-      latestBuild: await getLatestBuildId('rdsm2')
-    };
+  async start(@Body() rawData) {
+    rawData.latestBuild = await getLatestBuildId('rdsm2');
     const startRdsm2 = await this.rdsm2.startRdsm2(rawData);
     return { data: startRdsm2, message: 'started' };
   }
 
-  @Put('/devsite/rdsm2/stop/:id')
+  @Put('/devsite/rdsm2/stop')
   @HttpCode(201)
   @OpenAPI({ summary: 'Start devsite' })
-  async stop(@Param('id') rdsm2Id: number) {
-    const rawData = {
-      id: rdsm2Id,
-      latestBuild: await getLatestBuildId('rdsm2')
-    };
+  async stop(@Body() rawData) {
+    rawData.latestBuild = await getLatestBuildId('rdsm2');
     const stopRdsm2 = await this.rdsm2.stopRdsm2(rawData);
     return { data: stopRdsm2, message: 'stopped' };
   }
 
-  @Delete('/devsite/rdsm2/delete/:id')
+  @Delete('/devsite/rdsm2/delete')
   @HttpCode(201)
-  @OpenAPI({ summary: 'Start devsite' })
-  async delete(@Param('id') rdsm2Id: number) {
-    const rawData = {
-      id: rdsm2Id,
-      latestBuild: await getLatestBuildId('rdsm2')
-    };
+  @OpenAPI({ summary: 'Delete devsite' })
+  async delete(@Body() rawData) {
+    rawData.latestBuild = await getLatestBuildId('rdsm2');
     const deleteRdsm2 = await this.rdsm2.deleteRdsm2(rawData);
     return { data: deleteRdsm2, message: 'deleted' };
   }

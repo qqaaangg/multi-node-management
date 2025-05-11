@@ -1,4 +1,3 @@
-import { hash } from 'bcrypt';
 import { Service } from 'typedi';
 import axios from 'axios';
 import { Rdsm2 } from '@interfaces/devsite.interface';
@@ -9,14 +8,16 @@ import { getHyvaGitlabModuleInfo } from '@utils/git';
 import { JENKINS_HOST, JENKINS_TOKEN_RDSM2, JENKINS_AUTHENTICATION} from '@config';
 import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
+import { LogService } from '@services/log.service';
+import { CreateLogDto } from '@dtos/log.dto';
 import { createDenvEnvironment, vhostTemplate } from '@utils/rdsm2';
-import { getLatestBuildId } from '@utils/jenkins';
 import { logger } from '@utils/logger';
 
 @Service()
 export class Rdsm2Service {
   public rdsm2 = new PrismaClient().magento_devsite_rdsm2;
   public moduleService = Container.get(ModuleService);
+  public logService = Container.get(LogService);
 
   public async findAll(): Promise<Rdsm2[]> {
     const all: Rdsm2[] = await this.rdsm2.findMany({
@@ -63,6 +64,13 @@ export class Rdsm2Service {
       "code": 409,
       "message": `This devsite ${rdsm2Data.subdomain} already exists`
     };
+    await this.addLog({
+      name: rdsm2Data.subdomain,
+      action: 'create',
+      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      category: 1,
+      userId: rdsm2Data.userId
+    });
     const newPassword = createPassword();
     let modules = '';
     const modulesArray = Object.values(rdsm2Data.modules);
@@ -73,7 +81,6 @@ export class Rdsm2Service {
           modules += index === modulesArray.length - 1 ? '' : ',';
       });
     }
-    
     await this.rdsm2.create({
       data: {
         ...rdsm2Data,
@@ -103,9 +110,8 @@ export class Rdsm2Service {
       hyvaVersion,
       hyvaCheckoutVersion
     });
-    const jenkinBuildId = await getLatestBuildId('rdsm2');
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${jenkinBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
@@ -115,7 +121,13 @@ export class Rdsm2Service {
       "code": 409,
       "message": `This devsite ${rdsm2Data.subdomain} doesn't exists`
     };
-
+    await this.addLog({
+      name: findOne.subdomain,
+      action: 'update',
+      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      category: 1,
+      userId: rdsm2Data.userId
+    });
     let modulesBefore = findOne.modules;
     let modules = '';
     const modulesArray = Object.values(rdsm2Data.modules);
@@ -168,8 +180,14 @@ export class Rdsm2Service {
       "code": 409,
       "message": `This devsite ${rdsm2Data.subdomain} already exists`
     };
+    await this.addLog({
+      name: rdsm2Data.subdomain,
+      action: 'create access',
+      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      category: 1,
+      userId: rdsm2Data.userId
+    });
     const newPassword = createPassword();
-    // const hashedPassword = hash(newPassword, 10);
     
     await this.rdsm2.create({
       data: {
@@ -195,8 +213,16 @@ export class Rdsm2Service {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
     if (!findOne) return {
       "code": 409,
-      "message": `This devsite with id = ${rdsm2Data.id} does not exist`
+      "message": `This devsite does not exist`
     };
+
+    await this.addLog({
+      name: findOne.subdomain,
+      action: 'start',
+      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      category: 1,
+      userId: rdsm2Data.userId
+    });
     
     await this.rdsm2.update({
       where: { id: rdsm2Data.id },
@@ -221,6 +247,14 @@ export class Rdsm2Service {
       "code": 409,
       "message": `This devsite with id = ${rdsm2Data.id} does not exist`
     };
+
+    await this.addLog({
+      name: findOne.subdomain,
+      action: 'stop',
+      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      category: 1,
+      userId: rdsm2Data.userId
+    });
     
     await this.rdsm2.update({
       where: { id: rdsm2Data.id },
@@ -245,7 +279,14 @@ export class Rdsm2Service {
       "code": 409,
       "message": `This devsite with id = ${rdsm2Data.id} has already been deleted.`
     };
-    
+
+    await this.addLog({
+      name: findOne.subdomain,
+      action: 'delete',
+      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      category: 1,
+      userId: rdsm2Data.userId
+    });
     await this.rdsm2.delete({ where: { id: rdsm2Data.id }} );
     const params = {
         username: findOne.username,
@@ -554,5 +595,9 @@ export class Rdsm2Service {
       logger.error(error);
       return '';
     }
+  }
+
+  private async addLog(logData: CreateLogDto) {
+    await this.logService.createLog(logData);
   }
 }

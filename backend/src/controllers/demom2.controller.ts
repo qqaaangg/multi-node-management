@@ -1,4 +1,4 @@
-import { Controller, Param, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
+import { Controller, Body, Get, Post, Put, Delete, HttpCode } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Demom2 } from '@interfaces/demom2.interface';
 import { Demom2Service } from '@services/demom2.service';
@@ -38,14 +38,7 @@ export class Demom2Controller {
       ...demom2Data
     } = rawData;
     const jenkinsBuildId = await getLatestBuildId('demom2');
-    await this.actionLog.createLog({
-      name: demom2Data.name,
-      action: 'create',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
-      category: 4,
-      userId: userId
-    });
-    const createDemom2 = await this.demom2.createDemom2(demom2Data, themeData, jenkinsBuildId);
+    const createDemom2 = await this.demom2.createDemom2(demom2Data, themeData, userId, jenkinsBuildId);
     return { data: createDemom2, message: 'created' };
   }
 
@@ -123,18 +116,11 @@ export class Demom2Controller {
   @OpenAPI({ summary: 'Reset demom2' })
   async delete(@Body() rawData) {
     const jenkinsBuildId = await getLatestBuildId('demom2');
-    await this.actionLog.createLog({
-      name: rawData.name,
-      action: 'delete',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
-      category: 4,
-      userId: rawData.userId
-    });
     const {
       domain,
       ...demom2Data
     } = rawData;
-    const reponse = await this.demom2.deleteDemom2({ ...demom2Data, jenkinsBuildId });
+    const reponse = await this.demom2.deleteDemom2(demom2Data, jenkinsBuildId);
     return { data: reponse, message: 'deleted' };
   }
 }

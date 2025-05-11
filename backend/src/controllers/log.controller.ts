@@ -5,6 +5,7 @@ import { LogService } from '@services/log.service';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { CreateLogDto } from '@dtos/log.dto';
 import { ValidationMiddleware } from '@middlewares/validation.middleware';
+import { logger } from '@utils/logger';
 
 @Controller()
 export class LogController {
@@ -22,6 +23,7 @@ export class LogController {
   @UseBefore(ValidationMiddleware(CreateLogDto))
   @OpenAPI({ summary: 'Create a new log' })
   async createLog(@Body() logData: Log) {
+    logger.info(JSON.stringify(logData));
     const createLogData: Log = await this.log.createLog(logData);
     return { data: createLogData, message: 'created' };
   }

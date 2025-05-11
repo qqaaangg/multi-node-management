@@ -36,8 +36,9 @@ export class UpdateRdsm2DTO {
   @IsNotEmpty()
   public username: string;
 
+  @IsInt()
   @IsNotEmpty()
-  public userId: string;
+  public userId: number;
 
   @IsInt()
   public latestBuild: number;
@@ -53,6 +54,10 @@ export class ActionRdsm2DTO {
   @IsInt()
   @IsNotEmpty()
   public id: number;
+
+  @IsInt()
+  @IsNotEmpty()
+  public userId: number;
   
   @IsInt()
   @IsNotEmpty()

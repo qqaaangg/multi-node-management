@@ -9,17 +9,14 @@ export class CreateDemom2DTO {
   @IsNotEmpty()
   public username: string;
 
+  @IsString()
   @IsNotEmpty()
-  public userId: string;
+  public name: string;
 
   @IsString()
   @IsNotEmpty()
   public magentoVersion: string;
 
-  @IsInt()
-  @IsNotEmpty()
-  public jenkinsBuildId: number;
-  
   public modules?: object;
 
   public path?: string;
@@ -73,6 +70,10 @@ export class DeleteDemom2DTO {
   @IsInt()
   @IsNotEmpty()
   public jenkinsBuildId: number;
+  
+  @IsInt()
+  @IsNotEmpty()
+  public userId: number;
   
   @IsString()
   @IsNotEmpty()

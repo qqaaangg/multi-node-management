@@ -31,15 +31,15 @@ const menuItems = ref([
         icon: 'pi pi-fw pi-server',
         items: [
             {
-                label: 'New',
-                icon: 'pi pi-fw pi-plus-circle',
+                label: 'Manage',
+                icon: 'pi pi-fw pi-list',
                 route: '/demo/create'
             },
-            {
-                label: 'List',
-                icon: 'pi pi-fw pi-list',
-                route: '/demo/list'
-            },
+            // {
+            //     label: 'List',
+            //     icon: 'pi pi-fw pi-list',
+            //     route: '/demo/list'
+            // },
             {
                 label: 'Action Log',
                 icon: 'pi pi-fw pi-user-edit',

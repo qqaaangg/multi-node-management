@@ -1,9 +1,10 @@
 import { hash } from 'bcrypt';
 import { Service } from 'typedi';
 import { CreateLogDto } from '@dtos/log.dto';
-import { HttpException } from '@exceptions/httpException';
 import { Log } from '@interfaces/log.interface';
 import { PrismaClient } from '@prisma/client';
+import { logger } from '@utils/logger';
+import { HttpException } from '@exceptions/httpException';
 
 @Service()
 export class LogService {

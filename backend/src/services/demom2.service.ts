@@ -7,6 +7,8 @@ import { installModulesCommand } from '@utils/git';
 import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION} from '@config';
 import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
+import { LogService } from '@services/log.service';
+import { CreateLogDto } from '@dtos/log.dto';
 import { createDenvEnvironment, vhostTemplate, vhostSslTemplate } from '@utils/demom2';
 import { logger } from '@utils/logger';
 
@@ -14,6 +16,7 @@ import { logger } from '@utils/logger';
 export class Demom2Service {
   public demom2 = new PrismaClient().magento_demosite_demom2;
   public moduleService = Container.get(ModuleService);
+  public logService = Container.get(LogService);
 
   public async findAll(): Promise<Demom2[]> {
     const all: Demom2[] = await this.demom2.findMany({
@@ -34,6 +37,7 @@ export class Demom2Service {
   public async createDemom2(
       demom2Data: CreateDemom2DTO,
       themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string},
+      userId: number,
       jenkinsBuildId: number
     ): Promise<Demom2> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { username: demom2Data.username } });
@@ -43,16 +47,41 @@ export class Demom2Service {
     };
     let modules = '';
     const modulesArray = Object.values(demom2Data.modules);
+    modulesArray.push(
+      {
+        code: 40,
+        name: "Core",
+        branch: "master"
+      }, {
+        code: 56,
+        name: "Demo Notices",
+        branch: "master"
+      }, {
+        code: 68,
+        name: "Form Key Update",
+        branch: "master"
+      }, {
+        code: 182,
+        name: "Reindex",
+        branch: "master"
+      }
+    );
+    let customConfig = 'composer config repositories.bsscommerce/formkey-update git https://x-gitlab.bsscommerce.com/bsssupport/package_m2_formkeyupdate.git && '
 
-    if (modulesArray.length > 0) {
-        modulesArray.forEach((item, index) => {
-          modules += item.name;
-          modules += item.branch ? ` branch ${item.branch}` : item.tag ? ` tag ${item.tag}` : '';
-          modules += index === modulesArray.length - 1 ? '' : ',';
-      });
-    }
+    modulesArray.forEach((item, index) => {
+      modules += item.name;
+      modules += item.branch ? ` branch ${item.branch}` : item.tag ? ` tag ${item.tag}` : '';
+      modules += index === modulesArray.length - 1 ? '' : ',';
+    });
     const demom2Env = createDenvEnvironment(demom2Data.magentoVersion);
-    await this.demom2.create({
+    await this.addLog({
+      name: demom2Data.name,
+      action: 'create',
+      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
+      category: 4,
+      userId: userId
+    });
+    const demom2Entity = await this.demom2.create({
       data: {
         ...demom2Data,
         php: demom2Env.php,
@@ -64,13 +93,27 @@ export class Demom2Service {
       username: demom2Data.username,
       dirName: demom2Data.path.replace('/var/www/html/', ''),      
       domain: demom2Data.domain,
-      magentoZip: demom2Data.magentoVersion
+      magentoZip: demom2Data.magentoVersion,
+      redisDb: demom2Entity.id
     };
-    
-    const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
 
+    if (themeData.name === 'hyva') {
+      modulesArray.push(
+        {
+          code: 95,
+          name: "Hyva Compat Demo Notice",
+          branch: "main"
+        }
+      );
+    }
+
+    vhostTemplate(await this.findAll());
+    vhostSslTemplate(await this.findAll());
+    const moduleCmd = await installModulesCommand(modulesArray, customConfig);
+    
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
     
+
     await this.jenkinCreateDemom2({
       ...params,
       ...demom2Env,
@@ -170,13 +213,24 @@ export class Demom2Service {
     };
   }
 
-  public async deleteDemom2(demom2Data: DeleteDemom2DTO): Promise<Demom2> {
+  public async deleteDemom2(demom2Data: DeleteDemom2DTO, jenkinsBuildId: number): Promise<Demom2> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { id: demom2Data.id } });
     if (!findOne) return {
       "code": 409,
       "message": `This demom2 does not exist`
     };
+    
+    await this.addLog({
+      name: findOne.name,
+      action: 'delete',
+      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
+      category: 4,
+      userId: demom2Data.userId
+    });
+
     await this.demom2.delete({ where: { id: demom2Data.id } });
+    vhostTemplate(await this.findAll());
+    vhostSslTemplate(await this.findAll());
 
     await this.jenkinDeleteDemom2({ 
       username: findOne.username,
@@ -306,7 +360,8 @@ export class Demom2Service {
     searchPrefix: string,
     moduleCmd: string,
     hyvaVersion: string,
-    hyvaCheckoutVersion: string
+    hyvaCheckoutVersion: string,
+    redisDb: number
   }): Promise<any> {
     const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
 
@@ -322,7 +377,8 @@ export class Demom2Service {
           search_prefix_config: parameters.searchPrefix,
           composer_config: parameters.moduleCmd,
           hyva_theme_version: parameters.hyvaVersion,
-          hyva_checkout_version: parameters.hyvaCheckoutVersion
+          hyva_checkout_version: parameters.hyvaCheckoutVersion,
+          redisDb: parameters.redisDb
         })
       }, {
         headers: {
@@ -391,5 +447,9 @@ export class Demom2Service {
     } catch (error) {
       throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
     }
+  }
+
+  private async addLog(logData: CreateLogDto) {
+    await this.logService.createLog(logData);
   }
 }

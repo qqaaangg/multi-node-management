@@ -57,7 +57,7 @@ const router = createRouter({
                     meta: {
                         title: 'Create Magento Demosite'
                     },
-                    component: () => import('@/views/pages/demo/Create.vue')
+                    component: () => import('@/views/pages/demo/Manage.vue')
                 },
                 {
                     path: 'create',
@@ -65,15 +65,7 @@ const router = createRouter({
                     meta: {
                         title: 'Create Magento Demosite'
                     },
-                    component: () => import('@/views/pages/demo/Create.vue')
-                },
-                {
-                    path: 'list',
-                    name: 'demoList',
-                    meta: {
-                        title: 'List Demosite'
-                    },
-                    component: () => import('@/views/pages/demo/List.vue')
+                    component: () => import('@/views/pages/demo/Manage.vue')
                 },
                 {
                     path: 'log',

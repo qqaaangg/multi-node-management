@@ -1,5 +1,6 @@
 import * as fs from 'fs'; 
-import { logger } from './logger'
+import { logger } from './logger';
+
 export const createDenvEnvironment = (
     magento_ver: string
 ) => {
@@ -193,6 +194,6 @@ server {
 }`;
     });
     
-    fs.writeFileSync('/home/quang/www/html/jenkins/pipeline-library/vars/vhost', siteConf);
+    fs.writeFileSync('/var/share/pipeline-library/vars/vhost', siteConf);
     return siteConf;
 }

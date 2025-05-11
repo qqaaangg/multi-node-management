@@ -89,6 +89,8 @@
                             placeholder="Example: 1.1.17"/>
                     </div>
                 </Fieldset>
+                <label for="nginx">Nginx</label>
+                <Textarea name="nginx" v-model="formData.nginx" rows="3" cols="30" />
                 <br>
                 <hr>
                 <ResultLog :param="resultBlock" />
@@ -151,7 +153,8 @@ const formData = reactive({
   },
   hyvaVersion: '',
   hyvaCheckoutVersion: '',
-  modules: selectedModules.value
+  modules: selectedModules.value,
+  nginx: ''
 });
 onMounted(() => {
     Rdsm2ModelService.getActiveList().then((data) => (devsites.value = data));
@@ -164,7 +167,6 @@ onMounted(() => {
 });
 
 const searchModule = (event) => {
-    console.log(formData);
     setTimeout(() => {
         if (!event.query.trim().length) {
             filteredModules.value = [...modules.value];
@@ -183,7 +185,6 @@ const addModule = (event) => {
         selectedModules.value.push({ ...event.value });
     }
     selectedModule.value = null;
-    console.log(selectedModules.value);
 };
 
 const removeModule = (module) => {
@@ -227,7 +228,7 @@ const validateForm = async () => {
             summary: 'Error',
             group: 'br',
             detail: error,
-            life: 10000
+            life: 5000
         });
     });
     return false;
@@ -281,7 +282,6 @@ const createDevsite = async () => {
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
@@ -293,7 +293,8 @@ const createDevsite = async () => {
             severity: 'error',
             summary: 'Error',
             group: 'br',
-            detail: `Failed to created devsite`
+            detail: `Failed to create devsite`,
+            life: 5000
         });
     }
 }
@@ -327,7 +328,7 @@ const createAccessDevsite = async () => {
             "success": true,
             "link": `https://${subdomain}.rdsm2.com/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Devsite created successfully"
+            "message": "Access created successfully"
         }
         toast.add({
             severity: 'success',
@@ -337,7 +338,6 @@ const createAccessDevsite = async () => {
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
@@ -349,7 +349,8 @@ const createAccessDevsite = async () => {
             severity: 'error',
             summary: 'Error',
             group: 'br',
-            detail: `Failed to created devsite`
+            detail: `Failed to create access`,
+            life: 5000
         });
     }
 }
@@ -386,17 +387,16 @@ const updateDevsite = async () => {
             "success": true,
             "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Devsite created successfully"
+            "message": "Devsite updated successfully"
         }
         toast.add({
             severity: 'success',
             summary: 'Success',
-            detail: `Devsite created successfully`,
+            detail: `Devsite updated successfully`,
             group: 'br',
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
@@ -408,7 +408,8 @@ const updateDevsite = async () => {
             severity: 'error',
             summary: 'Error',
             group: 'br',
-            detail: `Failed to created devsite`
+            detail: `Failed to update devsite`,
+            life: 5000
         });
     }
 }

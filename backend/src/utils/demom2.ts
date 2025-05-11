@@ -1,5 +1,6 @@
 import * as fs from 'fs'; 
-import { logger } from './logger'
+import { logger } from './logger';
+
 export const createDenvEnvironment = (
     magento_ver: string
 ) => {
@@ -254,7 +255,7 @@ server {
 }`;
     });
     
-    fs.writeFileSync('/home/quang/www/html/jenkins/pipeline-library/vars/vhost_demom2', siteConf);
+    fs.writeFileSync('/var/share/pipeline-library/vars/vhost_demom2', siteConf);
     return siteConf;
 }
 
@@ -643,6 +644,6 @@ server {
 }`;
     });
     
-    fs.writeFileSync('/home/quang/www/html/jenkins/pipeline-library/vars/vhost_demom2-ssl', siteConf);
+    fs.writeFileSync('/var/share/pipeline-library/vars/vhost_demom2-ssl', siteConf);
     return siteConf;
 }

@@ -131,7 +131,7 @@
         <Button
             v-if="!updateForm"
             severity="primary"
-            label="Submit"
+            label="Create"
             class="sm:w-64"
             @click="createDemo()"/>
     </div>
@@ -200,7 +200,6 @@ const addModule = (event) => {
         selectedModules.value.push({ ...event.value });
     }
     selectedModule.value = null;
-    console.log(selectedModules.value);
 };
 
 const removeModule = (module) => {
@@ -244,7 +243,7 @@ const validateForm = async () => {
             summary: 'Error',
             group: 'br',
             detail: error,
-            life: 10000
+            life: 5000
         });
     });
     return false;
@@ -301,7 +300,6 @@ const createDemo = async () => {
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
@@ -313,7 +311,8 @@ const createDemo = async () => {
             severity: 'error',
             summary: 'Error',
             group: 'br',
-            detail: `Failed to create demo`
+            detail: `Failed to create demo`,
+            life: 5000
         });
     }
 }
@@ -358,7 +357,6 @@ const updateDemo = async () => {
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
@@ -370,7 +368,8 @@ const updateDemo = async () => {
             severity: 'error',
             summary: 'Error',
             group: 'br',
-            detail: `Failed to update demo`
+            detail: `Failed to update demo`,
+            life: 5000
         });
     }
 }
@@ -382,7 +381,7 @@ const backupDemo = async () => {
             summary: 'Error',
             group: 'br',
             detail: 'Please select demosite.',
-            life: 10000
+            life: 5000
         });
         return;
     }
@@ -411,7 +410,7 @@ const resetDemo = async () => {
             summary: 'Error',
             group: 'br',
             detail: 'Please select demosite.',
-            life: 10000
+            life: 5000
         });
         return;
     }
@@ -463,7 +462,6 @@ const doBackup = async () => {
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
@@ -510,7 +508,6 @@ const doReset = async () => {
             life: 3000
         });
     } catch (error) {
-        console.log(error);
         resultBlock.value = {
             "visible": true,
             "success": false,
