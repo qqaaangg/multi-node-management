@@ -26,6 +26,14 @@ export class UpdateDemom2DTO {
   @IsString()
   @IsNotEmpty()
   public username: string;
+  
+  @IsInt()
+  @IsNotEmpty()
+  public jenkinsBuildId: number;
+
+  @IsInt()
+  @IsNotEmpty()
+  public userId: number;
 
   public modules?: object;
 }
@@ -42,6 +50,10 @@ export class BackupDemom2DTO {
   @IsInt()
   @IsNotEmpty()
   public jenkinsBuildId: number;
+  
+  @IsInt()
+  @IsNotEmpty()
+  public userId: number;
 }
 
 export class ResetDemom2DTO {
@@ -52,6 +64,10 @@ export class ResetDemom2DTO {
   @IsInt()
   @IsNotEmpty()
   public jenkinsBuildId: number;
+  
+  @IsInt()
+  @IsNotEmpty()
+  public userId: number;
   
   @IsString()
   @IsNotEmpty()

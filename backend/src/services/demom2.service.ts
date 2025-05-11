@@ -128,8 +128,7 @@ export class Demom2Service {
 
   public async updateDemom2(
     demom2Data: UpdateDemom2DTO,
-    themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string},
-    jenkinsBuildId: number
+    themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string}
   ): Promise<Demom2> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { username: demom2Data.username } });
     if (!findOne) return {
@@ -163,6 +162,14 @@ export class Demom2Service {
       }
     });
     
+    await this.addLog({
+      name: findOne.name,
+      action: 'update',
+      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      category: 4,
+      userId: demom2Data.userId
+    });
+    
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
   
@@ -175,7 +182,7 @@ export class Demom2Service {
       hyvaCheckoutVersion
     });
     return {
-      link_log: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`
+      link_log: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -185,6 +192,14 @@ export class Demom2Service {
       "code": 409,
       "message": `This demom2 does not exist`
     };
+    
+    await this.addLog({
+      name: findOne.name,
+      action: 'backup',
+      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      category: 4,
+      userId: demom2Data.userId
+    });
 
     await this.jenkinBackupDemom2({
       username: findOne.username,
@@ -201,6 +216,14 @@ export class Demom2Service {
       "code": 409,
       "message": `This demom2 does not exist`
     };
+
+    await this.addLog({
+      name: findOne.name,
+      action: 'reset',
+      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      category: 4,
+      userId: demom2Data.userId
+    });
     
     await this.jenkinResetDemom2({ 
       username: findOne.username,

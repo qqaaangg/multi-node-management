@@ -55,19 +55,11 @@ export class Demom2Controller {
       theme,
       hyvaVersion,
       hyvaCheckoutVersion,
-      userId,
       demoName,
       ...demom2Data
     } = rawData;
-    const jenkinsBuildId = await getLatestBuildId('demom2');
-    await this.actionLog.createLog({
-      name: demoName,
-      action: 'update',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
-      category: 4,
-      userId: userId
-    });
-    const updateDemom2 = await this.demom2.updateDemom2(demom2Data, themeData, jenkinsBuildId);
+    demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    const updateDemom2 = await this.demom2.updateDemom2(demom2Data, themeData);
     return { data: updateDemom2, message: 'updated' };
   }
 
@@ -75,19 +67,12 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Backup demom2' })
   async backup(@Body() rawData) {
-    const jenkinsBuildId = await getLatestBuildId('demom2');
-    await this.actionLog.createLog({
-      name: rawData.name,
-      action: 'backup',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
-      category: 4,
-      userId: rawData.userId
-    });
     const {
       domain,
       ...demom2Data
     } = rawData;
-    const reponse = await this.demom2.backupDemom2({ ...demom2Data, jenkinsBuildId});
+    demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    const reponse = await this.demom2.backupDemom2(demom2Data);
     return { data: reponse, message: 'reset' };
   }
 
@@ -95,19 +80,12 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Reset demom2' })
   async reset(@Body() rawData) {
-    const jenkinsBuildId = await getLatestBuildId('demom2');
-    await this.actionLog.createLog({
-      name: rawData.name,
-      action: 'reset',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
-      category: 4,
-      userId: rawData.userId
-    });
     const {
       domain,
       ...demom2Data
     } = rawData;
-    const reponse = await this.demom2.resetDemom2({ ...demom2Data, jenkinsBuildId });
+    demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    const reponse = await this.demom2.resetDemom2(demom2Data);
     return { data: reponse, message: 'reset' };
   }
 
