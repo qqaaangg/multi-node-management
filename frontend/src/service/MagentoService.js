@@ -1,8 +1,8 @@
-import axios from 'axios';
+import { api } from '@/service/HelperService';
 export const VersionService = {
   async getData(type) {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}magento/versions/${type}`, {
+      const response = await api.get(`magento/versions/${type}`, {
         headers: {
           accept: 'application/json'
         }
@@ -34,7 +34,7 @@ export const VersionService = {
 export const ModuleService = {
   async getData() {
       try {
-          const response = axios.get(`${import.meta.env.VITE_BACKEND_URL}magento/modules`, {
+          const response = api.get(`magento/modules`, {
               headers: {
                   accept: 'application/json'
               }

@@ -4,9 +4,10 @@ import { RequestWithUser } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
 import { AuthService } from '@services/auth.service';
 import { Controller, Req, Body, Post, UseBefore, HttpCode, Res } from 'routing-controllers';
-import { CreateUserDto } from '@dtos/users.dto';
+import { CreateUserDto, AuthUserDto } from '@dtos/users.dto';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { ValidationMiddleware } from '@middlewares/validation.middleware';
+import { logger } from '@/utils/logger';
 
 @Controller()
 export class AuthController {
@@ -21,10 +22,10 @@ export class AuthController {
   }
 
   @Post('/login')
-  @UseBefore(ValidationMiddleware(CreateUserDto))
+  @UseBefore(ValidationMiddleware(AuthUserDto))
   async logIn(@Res() res: Response, @Body() userData: User) {
     const { cookie, findUser } = await this.auth.login(userData);
-
+    
     res.setHeader('Set-Cookie', [cookie]);
     return { data: findUser, message: 'login' };
   }

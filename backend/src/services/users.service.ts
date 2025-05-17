@@ -21,6 +21,13 @@ export class UserService {
     return findUser;
   }
 
+  public async findUser(userData: User): Promise<User> {
+    const findUser: User = await this.user.findFirst({ where: { email: userData.email } });
+    if (!findUser) throw new HttpException(409, "User doesn't exist");
+
+    return findUser;
+  }
+
   public async createUser(userData: CreateUserDto): Promise<User> {
     const findUser: User = await this.user.findUnique({ where: { email: userData.email } });
     if (findUser) throw new HttpException(409, `This email ${userData.email} already exists`);

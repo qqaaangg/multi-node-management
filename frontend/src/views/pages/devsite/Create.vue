@@ -90,7 +90,7 @@
                     </div>
                 </Fieldset>
                 <label for="nginx">Nginx</label>
-                <Textarea name="nginx" v-model="formData.nginx" rows="3" cols="30" />
+                <Textarea name="nginx" v-model="formData.nginxConfig" rows="3" cols="30" />
                 <br>
                 <hr>
                 <ResultLog :param="resultBlock" />
@@ -126,7 +126,8 @@ import { VersionService, ModuleService } from "@/service/MagentoService";
 import { Rdsm2ModelService } from "@/service/devsite/ModelService";
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
-import axios from 'axios';
+import { api } from '@/service/HelperService';
+import { getCookie } from '@/service/HelperService';
 
 const magentoVersions = ref([]);
 const toast = useToast();
@@ -154,8 +155,10 @@ const formData = reactive({
   hyvaVersion: '',
   hyvaCheckoutVersion: '',
   modules: selectedModules.value,
-  nginx: ''
+  nginxConfig: ''
 });
+
+const userId = parseInt(getCookie('userId'));
 onMounted(() => {
     Rdsm2ModelService.getActiveList().then((data) => (devsites.value = data));
     
@@ -208,8 +211,6 @@ const resultBlock = ref({
 const SEARCH_MODULE = 1500;
 const CONFIG_SETUP = 4000;
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
 const validateForm = async () => {
   const errors = [];
   
@@ -251,7 +252,7 @@ const createDevsite = async () => {
         const subdomain = formData.subdomain.toLowerCase();
         const username = subdomain.replaceAll('-','_');
         
-        const response = await axios.post(`${backendUrl}devsite/rdsm2`, {
+        const response = await api.post(`devsite/rdsm2`, {
             subdomain: subdomain,
             username: username,
             magentoVersion: formData.magento.code,
@@ -259,8 +260,8 @@ const createDevsite = async () => {
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
             modules: selectedModules.value,
-            nginx: formData.nginx,
-            userId: 1183
+            nginxConfig: formData.nginxConfig,
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -312,12 +313,12 @@ const createAccessDevsite = async () => {
     try {
         const subdomain = formData.subdomain.toLowerCase();
         const username = subdomain.replaceAll('-','_');
-        const response = await axios.post(`${backendUrl}devsite/rdsm2/access`, {
+        const response = await api.post(`devsite/rdsm2/access`, {
             subdomain: subdomain,
             username: username,
             magentoVersion: formData.magento.code,
-            nginx: formData.nginx,
-            userId: 1183
+            nginxConfig: formData.nginxConfig,
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -369,14 +370,14 @@ const updateDevsite = async () => {
         const subdomain = formData.devsite.subdomain;
         const username = subdomain.replaceAll('-','_');
         
-        const response  = await axios.put(`${backendUrl}devsite/rdsm2/update`, {
+        const response  = await api.put(`devsite/rdsm2/update`, {
             subdomain: subdomain,
             username: username,
             theme: formData.theme.code,
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
             modules: selectedModules.value,
-            userId: 1183
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'

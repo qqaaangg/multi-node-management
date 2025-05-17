@@ -5,7 +5,6 @@ import { Demom2Service } from '@services/demom2.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { getLatestBuildId } from '@utils/jenkins';
-import { JENKINS_HOST } from '@config';
 import { logger } from '@utils/logger';
 
 @Controller()
@@ -93,12 +92,12 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Reset demom2' })
   async delete(@Body() rawData) {
-    const jenkinsBuildId = await getLatestBuildId('demom2');
     const {
       domain,
       ...demom2Data
     } = rawData;
-    const reponse = await this.demom2.deleteDemom2(demom2Data, jenkinsBuildId);
+    demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    const reponse = await this.demom2.deleteDemom2(demom2Data);
     return { data: reponse, message: 'deleted' };
   }
 }

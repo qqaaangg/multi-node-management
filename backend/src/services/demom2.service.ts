@@ -6,7 +6,6 @@ import { PrismaClient } from '@prisma/client';
 import { installModulesCommand } from '@utils/git';
 import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION} from '@config';
 import { Container } from 'typedi';
-import { ModuleService } from '@services/magento.service';
 import { LogService } from '@services/log.service';
 import { CreateLogDto } from '@dtos/log.dto';
 import { createDenvEnvironment, vhostTemplate, vhostSslTemplate } from '@utils/demom2';
@@ -15,7 +14,6 @@ import { logger } from '@utils/logger';
 @Service()
 export class Demom2Service {
   public demom2 = new PrismaClient().magento_demosite_demom2;
-  public moduleService = Container.get(ModuleService);
   public logService = Container.get(LogService);
 
   public async findAll(): Promise<Demom2[]> {
@@ -39,7 +37,7 @@ export class Demom2Service {
       themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string},
       userId: number,
       jenkinsBuildId: number
-    ): Promise<Demom2> {
+  ): Promise<{code?: number, message?: string, link_log?: string}> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { username: demom2Data.username } });
     if (findOne) return {
       "code": 409,
@@ -236,7 +234,7 @@ export class Demom2Service {
     };
   }
 
-  public async deleteDemom2(demom2Data: DeleteDemom2DTO, jenkinsBuildId: number): Promise<Demom2> {
+  public async deleteDemom2(demom2Data: DeleteDemom2DTO): Promise<Demom2> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { id: demom2Data.id } });
     if (!findOne) return {
       "code": 409,
@@ -246,7 +244,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'delete',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
+      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -258,7 +256,7 @@ export class Demom2Service {
     await this.jenkinDeleteDemom2({ 
       username: findOne.username,
       db: findOne.db
-     });
+    });
     return {
       link_log: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
@@ -401,7 +399,7 @@ export class Demom2Service {
           composer_config: parameters.moduleCmd,
           hyva_theme_version: parameters.hyvaVersion,
           hyva_checkout_version: parameters.hyvaCheckoutVersion,
-          redisDb: parameters.redisDb
+          redis_db: parameters.redisDb
         })
       }, {
         headers: {

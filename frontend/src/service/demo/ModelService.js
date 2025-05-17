@@ -1,8 +1,9 @@
-import axios from 'axios';
+
+import { api } from '@/service/HelperService';
 export const Demom2ModelService = {
     async getData() {
       try {
-        const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}demo`, {
+        const response = await api.get(`demo`, {
           headers: {
             accept: 'application/json'
           }

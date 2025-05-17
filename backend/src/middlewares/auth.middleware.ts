@@ -4,6 +4,7 @@ import { verify } from 'jsonwebtoken';
 import { SECRET_KEY } from '@config';
 import { HttpException } from '@exceptions/httpException';
 import { DataStoredInToken, RequestWithUser } from '@interfaces/auth.interface';
+import { logger } from '@/utils/logger';
 
 const getAuthorization = (req) => {
   const cookie = req.cookies['Authorization'];
@@ -31,7 +32,7 @@ export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: 
         next(new HttpException(401, 'Wrong authentication token'));
       }
     } else {
-      next(new HttpException(404, 'Authentication token missing'));
+      next(new HttpException(401, 'Authentication token missing'));
     }
   } catch (error) {
     next(new HttpException(401, 'Wrong authentication token'));

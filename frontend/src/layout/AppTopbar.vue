@@ -1,5 +1,8 @@
 <script setup>
 import { ref } from 'vue';
+import { getCookie } from '@/service/HelperService';
+
+const fullName = getCookie('fullName');
 
 const menu = ref(null);
 const menuUser = ref(null);
@@ -32,7 +35,7 @@ const menuItems = ref([
         items: [
             {
                 label: 'Manage',
-                icon: 'pi pi-fw pi-list',
+                icon: 'pi pi-fw pi-briefcase',
                 route: '/demo/create'
             },
             // {
@@ -54,7 +57,7 @@ const menuItems = ref([
             {
                 label: 'Build Composer',
                 icon: 'pi pi-fw pi-link',
-                route: '/composer/composer'
+                route: '/composer'
             },
             {
                 label: 'Build Package',
@@ -73,11 +76,13 @@ const menuItems = ref([
 const menuUserItems = ref([
     {
         label: 'Edit',
-        icon: 'pi pi-fw pi-cog'
+        icon: 'pi pi-fw pi-cog',
+        route: '/user/update'
     },
     {
         label: 'Logout',
-        icon: 'pi pi-fw pi-sign-out'
+        icon: 'pi pi-fw pi-sign-out',
+        route: '/auth/logout'
     }
 ]);
 const toggleUser = (event) => {
@@ -111,14 +116,28 @@ const toggleUser = (event) => {
                 <template #end>
                     <Button 
                         type="button"
-                        label="Profile"
+                        :label=fullName
                         icon="pi pi-user"
                         @click="toggleUser"
                         aria-haspopup="true"
                         aria-controls="overlay_menu"
                         severity="info"
                     />
-                    <Menu ref="menuUser" id="overlay_menu" :model="menuUserItems" :popup="true" />
+                    <Menu ref="menuUser" id="overlay_menu" :model="menuUserItems" :popup="true" >
+                        <template #item="{ item, props, hasSubmenu }">
+                            <router-link v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
+                                <a v-ripple :href="href" v-bind="props.action" @click="navigate">
+                                    <span :class="item.icon" />
+                                    <span>{{ item.label }}</span>
+                                </a>
+                            </router-link>
+                            <a v-else v-ripple :href="item.url" :target="item.target" v-bind="props.action">
+                                <span :class="item.icon" />
+                                <span>{{ item.label }}</span>
+                                <span v-if="hasSubmenu" class="pi pi-fw pi-angle-down" />
+                            </a>
+                        </template>
+                    </Menu>
                 </template>
             </Menubar>
         </div>

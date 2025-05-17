@@ -63,9 +63,9 @@
                     <Tag :value="statuses[data.status]" :severity="getSeverity(statuses[data.status])" />
                 </template>
             </Column> -->
-            <Column header="Action" style="min-width: 16rem">
+            <Column header="Action">
                 <template #body="{ data }">
-                    <ButtonGroup v-if="!progressDevsites[data.subdomain]">
+                    <div class="flex flex-col">
                         <ConfirmPopup group="headless">
                             <template #container="{ message, acceptCallback, rejectCallback }">
                                 <div class="rounded p-4">
@@ -98,13 +98,13 @@
                             raised
                             @click="deleteDevsite($event, data)">
                         </Button>
-                    </ButtonGroup>
-                    <ProgressBar
-                        style="height: 1rem"
-                        :value="progress"
-                        :showValue="true"
-                        v-if="progressDevsites[data.subdomain]">
-                    </ProgressBar>
+                        <ProgressBar
+                            style="height: 1rem"
+                            :value="progress"
+                            :showValue="true"
+                            v-if="progressDevsites[data.subdomain]">
+                        </ProgressBar>
+                    </div>
                 </template>
             </Column>
         </DataTable>
@@ -117,7 +117,8 @@ import { FilterMatchMode } from '@primevue/core/api';
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from "primevue/usetoast";
 import { useConfirm } from "primevue/useconfirm";
-import axios from 'axios';
+import { api } from '@/service/HelperService';
+import { getCookie } from '@/service/HelperService';
 
 const toast = useToast();
 const confirm = useConfirm();
@@ -151,6 +152,8 @@ const statuses = reactive({
 });
 
 const loadingDevsite = ref(true);
+
+const userId = parseInt(getCookie('userId'));
 
 onMounted(() => {
     Rdsm2ModelService.getListDevsites().then((data) => {
@@ -202,8 +205,6 @@ const START_TIMEOUT = 12000;
 const STOP_TIMEOUT = 16000;
 const DELETE_TIMEOUT = 20000;
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL
-
 const progressDevsites = ref({});
 let progressInterval;
 
@@ -219,10 +220,10 @@ const startDevsite = async (data) => {
         data.status = 4;
         const startTime = Date.now();
         
-        await axios.put(`${backendUrl}devsite/rdsm2/start`, {
+        await api.put(`devsite/rdsm2/start`, {
             id: data.id,
             subdomain: data.subdomain,
-            userId: 1183
+            userId: userId
         },{
             headers: {
                 'Content-Type': 'application/json'
@@ -324,10 +325,10 @@ const stopAction = async (data) => {
         data.status = 5;
         const startTime = Date.now();
 
-        await axios.put(`${backendUrl}devsite/rdsm2/stop`, {
+        await api.put(`devsite/rdsm2/stop`, {
             id: data.id,
             subdomain: data.subdomain,
-            userId: 1183
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -388,11 +389,11 @@ const deleteAction = async (data) => {
         data.status = 5;
         const startTime = Date.now();
         
-        await axios.delete(`${backendUrl}devsite/rdsm2/delete`, {
+        await api.delete(`devsite/rdsm2/delete`, {
             data: {
                 id: data.id,
                 subdomain: data.subdomain,
-                userId: 1183
+                userId: userId
             }
         }, {
             headers: {

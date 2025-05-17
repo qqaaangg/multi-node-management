@@ -144,7 +144,8 @@ import { Demom2ModelService } from "@/service/demo/ModelService";
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from "primevue/useconfirm";
-import axios from 'axios';
+import { api } from '@/service/HelperService';
+import { getCookie } from '@/service/HelperService';
 
 const magentoVersions = ref([]);
 const toast = useToast();
@@ -173,6 +174,9 @@ const formData = reactive({
   hyvaCheckoutVersion: '',
   modules: selectedModules.value
 });
+
+const userId = parseInt(getCookie('userId')) || 494;
+
 onMounted(() => {
     Demom2ModelService.getListDemo().then((data) => (demos.value = data));
     
@@ -223,8 +227,6 @@ const resultBlock = ref({
 const SEARCH_MODULE = 1500;
 const CONFIG_SETUP = 4000;
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
 const validateForm = async () => {
   const errors = [];
   
@@ -267,7 +269,7 @@ const createDemo = async () => {
         const domain = `https://${subdomain}.demom2.bsscommerce.com/`;
         const username = subdomain.replaceAll('-','_');
         const name = username.replaceAll('_',' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');        
-        const response = await axios.post(`${backendUrl}demo`, {
+        const response = await api.post(`demo`, {
             domain: domain,
             name: name,
             username: username,
@@ -278,7 +280,7 @@ const createDemo = async () => {
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
             modules: selectedModules.value,
-            userId: 1183
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -328,7 +330,7 @@ const updateDemo = async () => {
         isLoading.value = false;
     }, estimate);
     try {
-        const response = await axios.put(`${backendUrl}demo/update`, {
+        const response = await api.put(`demo/update`, {
             username: formData.demo.username,
             name: formData.demo.name,
             domain: formData.demo.domain,
@@ -336,7 +338,7 @@ const updateDemo = async () => {
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
             modules: selectedModules.value,
-            userId: 1183
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -438,10 +440,10 @@ const doBackup = async () => {
         isLoading.value = false;
     }, CONFIG_SETUP);
     try {
-        const response = await axios.put(`${backendUrl}demo/backup`, {
+        const response = await api.put(`demo/backup`, {
             id: formData.demo.id,
             name: formData.demo.name,
-            userId: 1183
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -484,10 +486,10 @@ const doReset = async () => {
         isLoading.value = false;
     }, CONFIG_SETUP);
     try {
-        const response = await axios.put(`${backendUrl}demo/reset`, {
+        const response = await api.put(`demo/reset`, {
             id: formData.demo.id,
             name: formData.demo.name,
-            userId: 1183
+            userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'

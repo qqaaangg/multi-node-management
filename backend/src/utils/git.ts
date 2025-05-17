@@ -77,7 +77,7 @@ export const getXGitlabModuleInfo = async (packageName: string, info: string) =>
     );
 }
 
-export const getGitlabBranchesAndTags = async (packageName: string, apiUrl: string, token: string) => {
+export const getGitlabBranches = async (packageName: string, apiUrl: string, token: string) => {
     try {
         const headers = {
             'PRIVATE-TOKEN': token
@@ -89,43 +89,80 @@ export const getGitlabBranchesAndTags = async (packageName: string, apiUrl: stri
         );
         
         if (!projects || !projects[0]) {
-            return {
-                branches: [],
-                tags: []
-            };
+            return [];
         }
 
         const projectId = projects[0].id;
 
-        const [branchesResponse, tagsResponse] = await Promise.all([
-            axios.get(`${apiUrl}/projects/${projectId}/repository/branches`, { headers }),
-            axios.get(`${apiUrl}/projects/${projectId}/repository/tags`, { headers })
-        ]);
+        const branchesResponse = await axios.get(
+            `${apiUrl}/projects/${projectId}/repository/branches?per_page=10`, 
+            { headers }
+        );
 
-        return {
-            branches: branchesResponse.data.map((branch: any) => branch.name),
-            tags: tagsResponse.data.map((tag: any) => tag.name)
-        };
+        return branchesResponse.data.map((branch: any) => branch.name);
 
     } catch (error) {
-        logger.error('Error in getGitlabBranchesAndTags:', error);
-        return {
-            branches: [],
-            tags: []
-        };
+        logger.error('Error in getGitlabBranches:', error);
+        return [];
     }
 }
 
-export const getHyvaGitlabBranchesAndTags = async (packageName: string) => {
-    return await getGitlabBranchesAndTags(
+export const getGitlabTags = async (packageName: string, apiUrl: string, token: string) => {
+    try {
+        const headers = {
+            'PRIVATE-TOKEN': token
+        };
+        
+        const { data: projects } = await axios.get(
+            `${apiUrl}/projects?search=${packageName}&sort=asc&order_by=name`, 
+            { headers }
+        );
+        
+        if (!projects || !projects[0]) {
+            return [];
+        }
+
+        const projectId = projects[0].id;
+
+        const tagsResponse = await axios.get(
+            `${apiUrl}/projects/${projectId}/repository/tags?per_page=10`, 
+            { headers }
+        );
+
+        return tagsResponse.data.map((tag: any) => tag.name);
+
+    } catch (error) {
+        logger.error('Error in getGitlabTags:', error);
+        return [];
+    }
+}
+
+export const getHyvaGitlabBranches = async (packageName: string) => {
+    return await getGitlabBranches(
         packageName, 
         'https://gitlab.hyva.io/api/v4',
         HYVA_GITLAB_TOKEN
     );
 }
 
-export const getXGitlabBranchesAndTags = async (packageName: string) => {
-    return await getGitlabBranchesAndTags(
+export const getHyvaGitlabTags = async (packageName: string) => {
+  return await getGitlabTags(
+      packageName, 
+      'https://gitlab.hyva.io/api/v4',
+      HYVA_GITLAB_TOKEN
+  );
+}
+
+export const getXGitlabBranches = async (packageName: string) => {
+    return await getGitlabBranches(
+        packageName,
+        'https://x-gitlab.bsscommerce.com/api/v4',
+        X_GITLAB_TOKEN
+    );
+}
+
+export const getXGitlabTags = async (packageName: string) => {
+    return await getGitlabTags(
         packageName,
         'https://x-gitlab.bsscommerce.com/api/v4',
         X_GITLAB_TOKEN

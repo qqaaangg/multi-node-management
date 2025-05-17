@@ -1,6 +1,10 @@
-import { IsEmail, IsString, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsString, IsInt, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
 
 export class CreateUserDto {
+  @IsInt()
+  @IsNotEmpty()
+  public id: number;
+
   @IsEmail()
   public email: string;
 
@@ -12,15 +16,11 @@ export class CreateUserDto {
 
   @IsString()
   @IsNotEmpty()
-  public memberName: string;
+  public fullName: string;
   
-  @IsString()
-  @IsNotEmpty()
-  public roleName: string;
+  public roleId?: number;
   
-  @IsString()
-  @IsNotEmpty()
-  public position: string;
+  public positionId?: number;
 }
 
 export class UpdateUserDto {
@@ -30,11 +30,22 @@ export class UpdateUserDto {
   @MaxLength(32)
   public password: string;
   
-  @IsString()
-  @IsNotEmpty()
-  public roleName: string;
+  public userId?: number;
   
+  public roleId?: number;
+
+  public positionId?: number;
+}
+
+export class AuthUserDto {
   @IsString()
   @IsNotEmpty()
-  public position: string;
+  @MinLength(6)
+  @MaxLength(32)
+  public password: string;
+  
+  @IsEmail()
+  @IsNotEmpty()
+  public email: string;
 }
+

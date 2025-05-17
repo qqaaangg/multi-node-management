@@ -1,8 +1,8 @@
-import axios from 'axios';
+import { api } from '@/service/HelperService';
 export const LogService = {
   async getData(category) {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}logs/${category}`, {
+      const response = await api.get(`logs/${category}`, {
         headers: {
           accept: 'application/json'
         }
@@ -20,5 +20,9 @@ export const LogService = {
 
   async getDemom2Log() {
     return Promise.resolve(this.getData(4));
+  },
+
+  async getComposerLog() {
+    return Promise.resolve(this.getData(7));
   }
 }

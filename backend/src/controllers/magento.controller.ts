@@ -1,8 +1,9 @@
-import { Controller, Param, Get } from 'routing-controllers';
+import { Controller, Param, Get, UseBefore } from 'routing-controllers';
 import { Container } from 'typedi';
-import { Version, Modules } from '@interfaces/magento.interface';
+import { Version, Module } from '@interfaces/magento.interface';
 import { VersionService, ModuleService } from '@services/magento.service';
 import { OpenAPI } from 'routing-controllers-openapi';
+import { AuthMiddleware } from '@middlewares/auth.middleware';
 
 @Controller()
 export class MagentoController {
@@ -12,6 +13,7 @@ export class MagentoController {
 
   @Get('/magento/versions/:type')
   @OpenAPI({ summary: 'Return a list of magento version' })
+  // @UseBefore(AuthMiddleware)
   async getVersions(@Param('type') type: string) {
     const findAll: Version[] = await this.version.findAll(type);
     return { data: findAll, message: 'findAllVersion' };
@@ -19,8 +21,8 @@ export class MagentoController {
 
   @Get('/magento/modules')
   @OpenAPI({ summary: 'Return a list of module' })
-  async getModules() {
-    const findAll: Modules[] = await this.module.findAll();
+  async getModule() {
+    const findAll: Module[] = await this.module.findAll();
     return { data: findAll, message: 'findAllModule' };
   }
 
@@ -34,7 +36,7 @@ export class MagentoController {
   @Get('/magento/module/:id')
   @OpenAPI({ summary: 'Return a module by id' })
   async getModuleById(@Param('id') moduleId: number) {
-    const findOne: Modules = await this.module.findById(moduleId);
+    const findOne: Module = await this.module.findById(moduleId);
     return { data: findOne, message: 'findOneModule' };
   }
 }

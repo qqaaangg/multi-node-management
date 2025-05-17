@@ -1,3 +1,4 @@
+import { api } from '@/service/HelperService';
 import AppLayout from '@/layout/AppLayout.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
@@ -7,17 +8,19 @@ const router = createRouter({
         {
             path: '/',
             name: 'index',
-            component: () => import('@/views/pages/Landing.vue')
+            redirect: '/devsite/create'
         },
         {
             path: '/devsite',
             component: AppLayout,
+            meta: { requiresAuth: true },
             children: [
                 {
                     path: '',
                     name: 'devsiteIndex',
                     meta: {
-                        title: 'Create Magento Devsite'
+                        title: 'Create Magento Devsite',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/devsite/Create.vue')
                 },
@@ -25,7 +28,8 @@ const router = createRouter({
                     path: 'create',
                     name: 'devsiteCreate',
                     meta: {
-                        title: 'Create Magento Devsite'
+                        title: 'Create Magento Devsite',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/devsite/Create.vue')
                 },
@@ -33,7 +37,8 @@ const router = createRouter({
                     path: 'list',
                     name: 'devsiteList',
                     meta: {
-                        title: 'List Devsite'
+                        title: 'List Devsite',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/devsite/List.vue')
                 },
@@ -41,7 +46,8 @@ const router = createRouter({
                     path: 'log',
                     name: 'devsiteLog',
                     meta: {
-                        title: 'Create New Devsite'
+                        title: 'Create New Devsite',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/devsite/Log.vue')
                 },
@@ -50,12 +56,14 @@ const router = createRouter({
         {
             path: '/demo',
             component: AppLayout,
+            meta: { requiresAuth: true },
             children: [
                 {
                     path: '',
                     name: 'demoIndex',
                     meta: {
-                        title: 'Create Magento Demosite'
+                        title: 'Create Magento Demosite',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/demo/Manage.vue')
                 },
@@ -63,7 +71,8 @@ const router = createRouter({
                     path: 'create',
                     name: 'demoCreate',
                     meta: {
-                        title: 'Create Magento Demosite'
+                        title: 'Create Magento Demosite',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/demo/Manage.vue')
                 },
@@ -71,9 +80,44 @@ const router = createRouter({
                     path: 'log',
                     name: 'demoLog',
                     meta: {
-                        title: 'Demosite Logs'
+                        title: 'Demosite Logs',
+                        requiresAuth: true
                     },
                     component: () => import('@/views/pages/demo/Log.vue')
+                },
+            ]
+        },
+        {
+            path: '/composer',
+            component: AppLayout,
+            meta: { requiresAuth: true },
+            children: [
+                {
+                    path: '',
+                    name: 'composer',
+                    meta: {
+                        title: 'Build Composer',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/composer/Composer.vue')
+                },
+                {
+                    path: 'package',
+                    name: 'composerPackage',
+                    meta: {
+                        title: 'Build Composer Package',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/composer/Package.vue')
+                },
+                {
+                    path: 'log',
+                    name: 'composerLog',
+                    meta: {
+                        title: 'Composer Logs',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/composer/Log.vue')
                 },
             ]
         },
@@ -85,19 +129,69 @@ const router = createRouter({
         {
             path: '/auth/login',
             name: 'login',
+            meta: {
+                title: 'Login'
+            },
             component: () => import('@/views/pages/auth/Login.vue')
+        },
+        {
+            path: '/auth/logout',
+            name: 'logout',
+            component: () => import('@/views/pages/auth/Logout.vue')
+        },
+        {
+            path: '/auth/signup',
+            name: 'signup',
+            meta: {
+                title: 'Register Account'
+            },
+            component: () => import('@/views/pages/auth/Signup.vue')
         },
         {
             path: '/auth/access',
             name: 'accessDenied',
+            meta: {
+                title: 'Deny'
+            },
             component: () => import('@/views/pages/auth/AccessDenied.vue')
         },
         {
             path: '/auth/error',
             name: 'error',
+            meta: {
+                title: 'Error'
+            },
             component: () => import('@/views/pages/auth/Error.vue')
         }
     ]
 });
+
+let user = null;
+
+async function fetchUser() {
+    try {
+        const res = await api.get('/user');
+        
+        user = res.data.user;
+        return true;
+    } catch (err) {
+        return false;
+    }
+}
+
+router.beforeEach(async (to, from, next) => {
+    if (to.meta.requiresAuth) {
+        const isAuthenticated = await fetchUser();
+        
+        if (isAuthenticated) {
+            next();
+        } else {
+            next({ path: 'auth/login' });
+        }
+    } else {
+        next();
+    }
+});
+  
 
 export default router;

@@ -1,5 +1,5 @@
 import { Service } from 'typedi';
-import { Version, Module } from '@interfaces/magentos.interface';
+import { Version, Module } from '@interfaces/magento.interface';
 import { PrismaClient } from '@prisma/client';
 import { HttpException } from '@exceptions/httpException';
 

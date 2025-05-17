@@ -1,10 +1,13 @@
-import { Controller, Param, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
+import { Controller, Param, Body, Get, Post, Put, Delete, HttpCode, UseBefore, Req } from 'routing-controllers';
 import { Container } from 'typedi';
 import { User } from '@interfaces/users.interface';
+import { RequestWithUser } from '@interfaces/auth.interface';
 import { UserService } from '@services/users.service';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { CreateUserDto } from '@dtos/users.dto';
+import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { ValidationMiddleware } from '@middlewares/validation.middleware';
+import { logger } from '@/utils/logger';
 
 @Controller()
 export class UserController {
@@ -15,6 +18,14 @@ export class UserController {
   async getUsers() {
     const findAllUsersData: User[] = await this.user.findAllUser();
     return { data: findAllUsersData, message: 'findAll' };
+  }
+  
+  @Get('/user')
+  @UseBefore(AuthMiddleware)
+  async getCurrentUser(@Req() req: RequestWithUser) {
+    const rawData: User = req.user;
+    const userData: User = await this.user.findUser(rawData);
+    return { data: userData, message: 'logout' };;
   }
 
   @Get('/user/:id')

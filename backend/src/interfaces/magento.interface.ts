@@ -5,7 +5,7 @@ export interface Version {
     type: string;
 }
 
-export interface Modules {
+export interface Module {
     id?: number;
     name: string;
     composerName?: string;

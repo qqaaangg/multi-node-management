@@ -16,4 +16,5 @@ dist
 api-generator/typedoc.json
 **/.DS_Store
 public/
+private/
 .vscode/
