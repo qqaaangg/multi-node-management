@@ -1,0 +1,69 @@
+services:
+  frontend:
+    image: rds-system-frontend
+    container_name: frontend
+    ports:
+      - 80:80
+    networks:
+      - internal
+
+  backend:
+    image: rds-system-backend
+    container_name: backend
+    networks:
+      - internal
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: rds_system
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    container_name: db
+    ports:
+      - 3306:3306
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./rds_system.sql:/docker-entrypoint-initdb.d/rds_system.sql
+    networks:
+      - internal
+  adminer:
+    image: dockette/adminer:dg
+    container_name: adminer
+    ports:
+      - 8082:80
+    environment:
+      - MEMORY=512M
+      - UPLOAD=4096M
+    networks:
+      - internal
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: jenkins
+    privileged: true
+    user: root
+    ports:
+      - 8081:8080
+      - 50000:50000
+    environment:
+      - JAVA_OPTS="-Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true"
+    volumes:
+      - ./data:/var/jenkins_home
+      - ./vars:/var/www/html/
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - internal
+networks:
+  internal:
+    driver: bridge
+    name: internal
+
+volumes:
+  db_data:
+
+# To enable remote triggering of Jenkins jobs, you need to:
+# 1. Add authentication token in Jenkins job configuration
+# 2. Enable TCP port for JNLP agents
+# 3. Configure Jenkins URL in system settings
+# 4. The URL format should be: http://JENKINS_USER:JENKINS_TOKEN@jenkins:8081/job/JOB_NAME/build?token=JOB_TOKEN
+# 5. Add authentication credentials to environment

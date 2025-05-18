@@ -33,18 +33,16 @@ export class ComposerController {
   @UseBefore(AuthMiddleware)
   async buildPackage(@Body() packageData) {
     const listPackage = await this.composer.buildPackage(packageData.id, packageData.version, packageData.userId);
-    
+
     return { data: listPackage, message: 'built' };
   }
 
-   @Get('/composer/download')
-   @UseBefore(AuthMiddleware)
-   async downloadPackage(@Body() packageData, @Res() response: Response) {
-     try {
-       const moduleItem = await this.moduleService.findById(packageData.moduleId);
-       const prefixPath = moduleItem.name.toLowerCase().replace(/\s+/g, '_');
-       logger.info(prefixPath);
-       return;
+  @Get('/composer/download')
+  @UseBefore(AuthMiddleware)
+  async downloadPackage(@Body() packageData, @Res() response: Response) {
+    try {
+      const moduleItem = await this.moduleService.findById(packageData.moduleId);
+      const prefixPath = moduleItem.name.toLowerCase().replace(/\s+/g, '_');
       const filePath = path.join(process.cwd(), 'public', 'download', 'module-package', prefixPath, packageData.fileName);
       if (!fs.existsSync(filePath)) {
         throw new Error('File not found');
@@ -52,7 +50,7 @@ export class ComposerController {
       response.setHeader('Content-Encoding', 'identity');
       const stat = fs.statSync(filePath);
       response.setHeader('Content-Length', stat.size);
-      response.download(filePath, packageData.fileName, { headers: {'Content-Type': 'application/zip'}}, (err) => {
+      response.download(filePath, packageData.fileName, { headers: { 'Content-Type': 'application/zip' } }, (err) => {
         if (err) {
           logger.error('Error downloading file:', err);
         } else {
@@ -60,10 +58,10 @@ export class ComposerController {
         }
       });
     } catch (error) {
-      logger.info(JSON.stringify(213));
+      logger.error(JSON.stringify(error));
     }
   }
-  
+
   @Get('/composer/package/get')
   async getPackage(@QueryParam('file') fileName: string, @Res() response: Response) {
     try {

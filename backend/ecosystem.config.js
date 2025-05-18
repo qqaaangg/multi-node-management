@@ -6,7 +6,9 @@
  */
  module.exports = {
   apps: [
-    {
+    // Node run command equivalent:
+    // node dist/server.js --port 3000 --env production --max-memory 1024M --cluster 2
+{
       name: 'prod', // pm2 start App name
       script: 'dist/server.js',
       exec_mode: 'cluster', // 'cluster' or 'fork'

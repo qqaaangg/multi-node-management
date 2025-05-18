@@ -51,11 +51,13 @@
         "swagger-ui-express": "^4.5.0",
         "typedi": "^0.10.0",
         "winston": "^3.8.1",
-        "winston-daily-rotate-file": "^4.7.1"
-    },
-    "devDependencies": {
+        "winston-daily-rotate-file": "^4.7.1",
         "@swc/cli": "^0.1.57",
         "@swc/core": "^1.2.220",
+        "pm2": "^5.2.0",
+        "tsconfig-paths": "^4.0.0"
+    },
+    "devDependencies": {
         "@types/bcrypt": "^5.0.0",
         "@types/compression": "^1.7.2",
         "@types/cookie-parser": "^1.4.3",
@@ -81,7 +83,6 @@
         "node-config": "^0.0.2",
         "node-gyp": "^9.1.0",
         "nodemon": "^2.0.19",
-        "pm2": "^5.2.0",
         "prettier": "^2.7.1",
         "supertest": "^6.2.4",
         "ts-jest": "^28.0.7",

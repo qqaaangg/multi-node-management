@@ -6,13 +6,9 @@ export const ErrorMiddleware = (error: HttpException, req: Request, res: Respons
     try {
         const status: number = error.status || 500;
         const message: string = error.message || 'Something went wrong';
-        // logger.error(JSON.stringify(error))
-        logger.error((req.params))
-        logger.error((req.body))
         logger.error(`[${req.method}] ${req.path} >> StatusCode:: ${status}, Message:: ${message}`);
         res.status(status).json({message});
     } catch (error) {
-        // logger.info(JSON.stringify(error));
         next(error);
     }
 };

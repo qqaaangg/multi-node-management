@@ -77,6 +77,9 @@ importers:
       routing-controllers-openapi:
         specifier: ^5.0.0
         version: 5.0.0(routing-controllers@0.11.2(class-transformer@0.5.1)(class-validator@0.14.1))
+      shelljs:
+        specifier: ^0.10.0
+        version: 0.10.0
       simple-git:
         specifier: ^3.27.0
         version: 3.27.0
@@ -5067,6 +5070,10 @@ packages:
   shell-quote@1.8.2:
     resolution: {integrity: sha512-AzqKpGKjrj7EM6rKVQEPpB288oCfnrEIuyoT9cyF4nmGa7V8Zk6f7RRqYisX8X9m+Q7bd632aZW4ky7EhbQztA==}
     engines: {node: '>= 0.4'}
+
+  shelljs@0.10.0:
+    resolution: {integrity: sha512-Jex+xw5Mg2qMZL3qnzXIfaxEtBaC4n7xifqaqtrZDdlheR70OGkydrPJWT0V1cA1k3nanC86x9FwAmQl6w3Klw==}
+    engines: {node: '>=18'}
 
   shimmer@1.2.1:
     resolution: {integrity: sha512-sQTKC1Re/rM6XyFM6fIAGHRPVGvyXfgzIDvzoq608vM+jeyVD0Tu1E6Np0Kc2zAIFWIj963V2800iF/9LPieQw==}
@@ -12170,6 +12177,11 @@ snapshots:
 
   shell-quote@1.8.2:
     optional: true
+
+  shelljs@0.10.0:
+    dependencies:
+      execa: 5.1.1
+      fast-glob: 3.3.3
 
   shimmer@1.2.1: {}
 
