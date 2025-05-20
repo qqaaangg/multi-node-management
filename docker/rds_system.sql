@@ -158,11 +158,11 @@ CREATE TABLE `magento_demosite_demom2` (
   `domain` text,
   `php` text,
   `path` text,
-  `modules` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `magentoVersion` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `modules` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `magentoVersion` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `updatedAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `magento_demosite_demom2` (`id`, `name`, `username`, `db`, `domain`, `php`, `path`, `modules`, `magentoVersion`, `updatedAt`) VALUES
 (1,	'Add Multiple Products To Cart',	'm2addmulticart',	'magento2_add_muntiple_product_to_cart',	'https://add-multiple-products-to-cart.demom2.bsscommerce.com/men/tops-men/hoodies-and-sweatshirts-men.html',	'php8.1',	'/var/www/html/magento2-add-multiple-products-to-cart\r\n',	'',	'',	'2025-05-06 10:14:36'),
@@ -339,10 +339,10 @@ INSERT INTO `magento_demosite_demom2` (`id`, `name`, `username`, `db`, `domain`,
 DROP TABLE IF EXISTS `magento_devsite_rdsm2`;
 CREATE TABLE `magento_devsite_rdsm2` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `subdomain` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `subdomain` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `username` text NOT NULL,
   `magentoVersion` text NOT NULL,
-  `pass` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `pass` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `nginxConfig` text,
   `createdAt` datetime DEFAULT NULL,
   `status` tinyint DEFAULT '1',
@@ -350,7 +350,7 @@ CREATE TABLE `magento_devsite_rdsm2` (
   `latestBuild` int DEFAULT '1',
   `userId` smallint DEFAULT '1183',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `magento_devsite_rdsm2` (`id`, `subdomain`, `username`, `magentoVersion`, `pass`, `nginxConfig`, `createdAt`, `status`, `modules`, `latestBuild`, `userId`) VALUES
 (207,	'devm2-b2b-196',	'devm2_b2b_196',	'community-2.4.7-p1',	'RMiVPS7RKKO0y4ih',	'',	'2024-12-05 17:46:34',	1,	NULL,	1,	1183),
@@ -632,7 +632,7 @@ CREATE TABLE `magento_version` (
   `type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'dev',
   `createdAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`versionId`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `magento_version` (`versionId`, `versionName`, `fileName`, `type`, `createdAt`) VALUES
 (1,	'2.4.8 Community Edition',	'community-2.4.8_sample_data.zip',	'dev',	'2025-04-26 06:53:22'),
@@ -698,7 +698,7 @@ CREATE TABLE `permission` (
   `content` text,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 DROP TABLE IF EXISTS `project`;
@@ -726,7 +726,7 @@ CREATE TABLE `role` (
   `content` text,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 DROP TABLE IF EXISTS `role_permission`;
@@ -740,7 +740,7 @@ CREATE TABLE `role_permission` (
   KEY `idx_rp_permission` (`permissionId`),
   CONSTRAINT `fk_rp_permission` FOREIGN KEY (`permissionId`) REFERENCES `permission` (`id`),
   CONSTRAINT `fk_rp_role` FOREIGN KEY (`roleId`) REFERENCES `role` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 DROP TABLE IF EXISTS `skype_user`;
@@ -808,7 +808,7 @@ CREATE TABLE `user_position` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`),
   KEY `status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `user_position` (`id`, `code`, `name`, `status`, `created_at`, `updated_at`) VALUES
 (1,	'HR',	'Human Resource',	0,	NULL,	'1598410666'),

@@ -1,0 +1,31 @@
+groups:
+- name: Server Health
+  rules:
+      - alert: HighCpuLoad
+        expr: sum(irate(node_cpu_seconds_total{instance="node-exporter:9100", mode="idle"}[5m])) / scalar(count(count(node_cpu_seconds_total{instance="node-exporter:9100"}) by (cpu))) < 0.1
+        for: 5m
+        labels:
+          server: https://monitor.rdsm2.bsscommerce.com/
+        annotations:
+          summary: High CPU load
+          description: "[High CPU Usage] CPU load is over 80% for 5 minutes."
+
+      - alert: HighRamUsage
+        expr: node_memory_MemFree_bytes{instance="node-exporter:9100"} + node_memory_SwapFree_bytes{instance="node-exporter:9100"} < 1e9
+        for: 5m
+        labels:
+          server: https://monitor.rdsm2.bsscommerce.com/
+        annotations:
+          summary: High RAM Usage
+          description: "[High RAM Usage] RAM Free is under 1GB for 5 minutes."
+      
+      - alert: StorageUsageHigh
+        expr: 100 * (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) > 98
+        for: 5m
+        labels:
+          server: https://monitor.rdsm2.bsscommerce.com/
+        annotations:
+          summary: "Server is running out of storage"
+          description: "[High Disk Usage] Storage has exceeded 98%."
+          # description: "Storage usage on {{ $labels.mountpoint }} has exceeded 98%."
+      

@@ -1,0 +1,14 @@
+services:
+  api:
+    image: rdsops/node-api
+    build: .
+    container_name: api
+    environment:
+      - NODE_ENV=production
+    networks:
+      - monitoring_internal
+    ports:
+      - 8001:8001
+networks:
+  monitoring_internal:
+        external: true

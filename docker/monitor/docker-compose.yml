@@ -1,0 +1,109 @@
+x-logging:
+    logging: &logging
+        options:
+            max-size: "10m"
+            max-file: "3"
+x-restart:
+    restart: &restart unless-stopped
+
+services:
+    cadvisor:
+        image: gcr.io/cadvisor/cadvisor:v0.47.2
+        container_name: cadvisor
+        command:
+            - '--housekeeping_interval=30s'
+            - '--docker_only=true'
+        networks:
+            internal:
+        volumes:
+            - /:/rootfs:ro
+            - /var/run:/var/run:ro
+            - /sys:/sys:ro
+            - /dev/disk/:/dev/disk:ro
+            - /var/lib/docker/:/var/lib/docker:ro
+        privileged: true
+        restart: *restart
+        logging: *logging
+
+    prometheus:
+        image: prom/prometheus
+        container_name: prometheus
+        networks:
+            internal:
+        expose:
+            - 9090
+        command:
+            - '--config.file=/etc/prometheus/prometheus.yml'
+            - '--storage.tsdb.path=/prometheus'
+            - '--storage.tsdb.retention.time=15d'
+        volumes:
+            - ./prometheus/config.yml:/etc/prometheus/prometheus.yml:ro
+            - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+            - prometheus_data:/prometheus
+        restart: *restart
+        logging: *logging
+        depends_on:
+            - cadvisor
+
+    grafana:
+        image: grafana/grafana
+        container_name: grafana
+        expose:
+            - 3000
+        environment:
+            VIRTUAL_HOST: monitor.rdsm2.bsscommerce.com
+        networks:
+            proxy:
+            internal:
+        volumes:
+            - ./grafana/dashboard.yaml:/etc/grafana/provisioning/dashboards/main.yaml
+            - ./grafana/dashboards:/var/lib/grafana-dashboards
+            - ./grafana/datasources:/etc/grafana/provisioning/datasources
+            - grafana_data:/var/lib/grafana
+        restart: *restart
+        logging: *logging
+        depends_on:
+            - prometheus
+
+    node-exporter:
+        image: prom/node-exporter:latest
+        container_name: node-exporter
+        restart: unless-stopped
+        volumes:
+            - /proc:/host/proc:ro
+            - /sys:/host/sys:ro
+            - /:/rootfs:ro
+        command:
+            - '--path.procfs=/host/proc'
+            - '--path.rootfs=/rootfs'
+            - '--path.sysfs=/host/sys'
+            - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+        expose:
+            - 9100
+        networks:
+            - internal
+
+    alertmanager:
+        image: prom/alertmanager
+        expose:
+            - 9093
+        volumes:
+            - ./alertmanager/:/etc/alertmanager/
+        command:
+            - '--config.file=/etc/alertmanager/config.yml'
+            - '--storage.path=/alertmanager'
+        container_name: alertmanager
+        networks:
+            internal:
+            proxy:
+        restart: *restart
+        logging: *logging
+networks:
+    internal:
+        driver: bridge
+    proxy:
+        external: true
+
+volumes:
+    ? grafana_data
+    ? prometheus_data
