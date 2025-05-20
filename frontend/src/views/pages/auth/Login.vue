@@ -67,7 +67,8 @@ const onFormSubmit = async ({ valid }) => {
         document.cookie = `userId=${response.data.data.id}; path=/`;
         document.cookie = `fullName=${response.data.data.fullName}; path=/`;
         
-        router.push('/devsite/create');
+        const referrer = router.currentRoute.value.query.redirect || '/devsite/create';
+        router.push(referrer);
     } catch (error) {
         if (error.status == 409) {
             toast.add({

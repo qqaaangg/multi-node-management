@@ -186,7 +186,10 @@ router.beforeEach(async (to, from, next) => {
         if (isAuthenticated) {
             next();
         } else {
-            next({ path: 'auth/login' });
+            next({ 
+                path: 'auth/login',
+                query: { redirect: to.fullPath }
+            });
         }
     } else {
         next();
