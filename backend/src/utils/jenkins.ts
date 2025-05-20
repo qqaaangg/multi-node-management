@@ -4,7 +4,7 @@ import fs from 'fs';
 import { JENKINS_HOST, JENKINS_AUTHENTICATION} from '@config';
 import { logger } from '@utils/logger';
 
-export const getLatestBuildId = async (job: string) => {
+const getLatestBuildId = async (job: string): Promise<number> => {
   try {
     const response = await axios.get(`${JENKINS_HOST}/job/${job}/lastBuild/api/json`, {
       headers: {
@@ -24,7 +24,7 @@ export const getLatestBuildId = async (job: string) => {
   }
 }
 
-export const resetJobConfiguration = async (job: string) => {
+const resetJobConfiguration = async (job: string): Promise<void> => {
   try {
     const xmlConfig = fs.readFileSync(`/var/share/pipeline-library/config/${job}.xml`, 'utf8');
     await axios.post(`${JENKINS_HOST}/job/${job}/config.xml`, xmlConfig, {
@@ -38,6 +38,26 @@ export const resetJobConfiguration = async (job: string) => {
     });
   } catch (error) {
     logger.error(JSON.stringify(error));
-    return 1;
   }
 }
+
+const checkJobParameterization = async (job: string): Promise<void> => {
+  try {
+    const response = await axios.get(`${JENKINS_HOST}/job/${job}/config.xml`, {
+      auth: {
+        username: 'admin',
+        password: JENKINS_AUTHENTICATION
+      }
+    });
+
+    const configXml = response.data;
+    const hasParameters = configXml.includes('<hudson.model.StringParameterDefinition>');
+    
+    if (!hasParameters) {
+      await resetJobConfiguration(job);
+    }
+  } catch (error) {
+    logger.error(JSON.stringify(error));
+  }
+} 
+export { getLatestBuildId, checkJobParameterization }

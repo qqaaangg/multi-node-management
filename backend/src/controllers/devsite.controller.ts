@@ -4,7 +4,7 @@ import { Rdsm2 } from '@interfaces/devsite.interface';
 import { Rdsm2Service } from '@services/devsite.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
-import { getLatestBuildId } from '@utils/jenkins';
+import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@utils/logger';
 
 @Controller()
@@ -24,6 +24,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Create new devsite' })
   async createNew(@Body() rawData) {
+    await checkJobParameterization('rdsm2');
     const themeData = {
       name: rawData.theme,
       hyvaVersion: rawData.hyvaVersion || '*',
@@ -45,6 +46,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Create access only' })
   async createAccess(@Body() rawData) {
+    await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
     const createRdsm2 = await this.rdsm2.createAccessRdsm2(rawData);
     return { data: createRdsm2, message: 'access created' };
@@ -54,6 +56,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Update devsite' })
   async update(@Body() rawData) {
+    await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
     const themeData = {
       name: rawData.theme,
@@ -75,6 +78,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Start devsite' })
   async start(@Body() rawData) {
+    await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
     const startRdsm2 = await this.rdsm2.startRdsm2(rawData);
     return { data: startRdsm2, message: 'started' };
@@ -84,6 +88,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Start devsite' })
   async stop(@Body() rawData) {
+    await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
     const stopRdsm2 = await this.rdsm2.stopRdsm2(rawData);
     return { data: stopRdsm2, message: 'stopped' };
@@ -93,6 +98,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Delete devsite' })
   async delete(@Body() rawData) {
+    await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
     const deleteRdsm2 = await this.rdsm2.deleteRdsm2(rawData);
     return { data: deleteRdsm2, message: 'deleted' };

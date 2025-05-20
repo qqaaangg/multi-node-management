@@ -4,7 +4,7 @@ import { Demom2 } from '@interfaces/demom2.interface';
 import { Demom2Service } from '@services/demom2.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
-import { getLatestBuildId } from '@utils/jenkins';
+import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@utils/logger';
 
 @Controller()
@@ -24,6 +24,7 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Create new demo' })
   async createNew(@Body() rawData) {
+    await checkJobParameterization('demom2');
     const themeData = {
       name: rawData.theme,
       hyvaVersion: rawData.hyvaVersion || '*',
@@ -45,6 +46,7 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Update demom2' })
   async update(@Body() rawData) {
+    await checkJobParameterization('demom2');
     const themeData = {
       name: rawData.theme,
       hyvaVersion: rawData.hyvaVersion || '*',
@@ -66,6 +68,7 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Backup demom2' })
   async backup(@Body() rawData) {
+    await checkJobParameterization('demom2');
     const {
       domain,
       ...demom2Data
@@ -79,6 +82,7 @@ export class Demom2Controller {
   @HttpCode(201)
   @OpenAPI({ summary: 'Reset demom2' })
   async reset(@Body() rawData) {
+    await checkJobParameterization('demom2');
     const {
       domain,
       ...demom2Data
@@ -90,8 +94,9 @@ export class Demom2Controller {
 
   @Delete('/demo/delete')
   @HttpCode(201)
-  @OpenAPI({ summary: 'Reset demom2' })
+  @OpenAPI({ summary: 'Delete demom2' })
   async delete(@Body() rawData) {
+    await checkJobParameterization('demom2');
     const {
       domain,
       ...demom2Data

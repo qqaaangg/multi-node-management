@@ -8,18 +8,22 @@ export const createDenvEnvironment = (
         '2.4.5': {
             php: 'php8.1',
             searchPrefix: 'catalog/search/elasticsearch7_index_prefix',
+            composerVersion: '2.2.12'
         },
         '2.4.6': {
             php: 'php8.2',
             searchPrefix: 'catalog/search/opensearch_index_prefix',
+            composerVersion: '2.2.12'
         },
         '2.4.7': {
             php: 'php8.3',
             searchPrefix: 'catalog/search/opensearch_index_prefix',
+            composerVersion: '2.7.8'
         },
         '2.4.8': {
             php: 'php8.4',
             searchPrefix: 'catalog/search/opensearch_index_prefix',
+            composerVersion: '2.8.2'
         }
     };
 

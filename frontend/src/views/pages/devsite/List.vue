@@ -12,7 +12,7 @@
                     <DatePicker v-model="filterModel.value" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" />
                 </template> -->
             </Column>
-            <Column field="name" header="Info" style="min-width: 12rem">
+            <Column field="subdomain" header="Info" style="min-width: 12rem">
                 <template #body="{ data }">
                     <div class="flex space-between justify-between items-center">
                         <div class="flex flex-col">{{ data.subdomain }}<Tag :value="statuses[data.status]" :severity="getSeverity(statuses[data.status])" /></div>
@@ -65,7 +65,7 @@
             </Column> -->
             <Column header="Action">
                 <template #body="{ data }">
-                    <div class="flex flex-col">
+                    <div>
                         <ConfirmPopup group="headless">
                             <template #container="{ message, acceptCallback, rejectCallback }">
                                 <div class="rounded p-4">
@@ -77,27 +77,29 @@
                                 </div>
                             </template>
                         </ConfirmPopup>
-                        <Button
-                            label="Start" 
-                            icon="pi pi-caret-right" 
-                            severity="success"
-                            raised
-                            @click="startDevsite(data)">
-                        </Button>
-                        <Button
-                            label="Stop"
-                            icon="pi pi-stop-circle"
-                            severity="secondary"
-                            raised
-                            @click="stopDevsite($event, data)">
-                        </Button>
-                        <Button
-                            label="Delete" 
-                            icon="pi pi-times"
-                            severity="danger"
-                            raised
-                            @click="deleteDevsite($event, data)">
-                        </Button>
+                        <div class="flex flex-col" v-if="!progressDevsites[data.subdomain]">
+                            <Button
+                                label="Start" 
+                                icon="pi pi-caret-right" 
+                                severity="success"
+                                raised
+                                @click="startDevsite(data)">
+                            </Button>
+                            <Button
+                                label="Stop"
+                                icon="pi pi-stop-circle"
+                                severity="secondary"
+                                raised
+                                @click="stopDevsite($event, data)">
+                            </Button>
+                            <Button
+                                label="Delete" 
+                                icon="pi pi-times"
+                                severity="danger"
+                                raised
+                                @click="deleteDevsite($event, data)">
+                            </Button>
+                        </div>
                         <ProgressBar
                             style="height: 1rem"
                             :value="progress"
@@ -135,7 +137,7 @@ const formatDate = (value) => {
 const devsites = ref();
 const filters = ref({
     date: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    name: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    subdomain: { value: null, matchMode: FilterMatchMode.CONTAINS },
     created_by: { value: null, matchMode: FilterMatchMode.CONTAINS },
     status: { value: null, matchMode: FilterMatchMode.CONTAINS },
     magentoVersion: { value: null, matchMode: FilterMatchMode.CONTAINS }
@@ -386,7 +388,7 @@ const deleteAction = async (data) => {
         progressDevsites.value[data.subdomain] = true;
         progress.value = 0;
         progressBar.value = true;
-        data.status = 5;
+        data.status = 6;
         const startTime = Date.now();
         
         await api.delete(`devsite/rdsm2/delete`, {
