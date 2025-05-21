@@ -199,39 +199,6 @@ server {
 
 server {
     listen 80;
-    server_name b2b-wholesale-package-basic.demom2.bsscommerce.com;
-    set $MAGE_ROOT /var/www/html/b2b-wholesale-package-basic;
-    include /var/www/html/b2b-wholesale-package-basic/nginx.conf.sample;
-    location = /favicon.ico {
-        log_not_found off;
-        access_log off;
-    }
-}
-
-server {
-    listen 80;
-    server_name b2b-wholesale-package-pro.demom2.bsscommerce.com;
-    set $MAGE_ROOT /var/www/html/b2b-wholesale-package-pro;
-    include /var/www/html/b2b-wholesale-package-pro/nginx.conf.sample;
-    location = /favicon.ico {
-        log_not_found off;
-        access_log off;
-    }
-}
-
-server {
-    listen 80;
-    server_name b2b-wholesale-package-premium.demom2.bsscommerce.com;
-    set $MAGE_ROOT /var/www/html/b2b-wholesale-package-premium;
-    include /var/www/html/b2b-wholesale-package-premium/nginx.conf.sample;
-    location = /favicon.ico {
-        log_not_found off;
-        access_log off;
-    }
-}
-
-server {
-    listen 80;
     server_name b2b-porto-demom2.bsscommerce.com;
     set $MAGE_ROOT /var/www/html/b2b-porto-pro-package;
     include /var/www/html/b2b-porto-pro-package/nginx.conf.sample;
@@ -250,8 +217,8 @@ server {
 server {
     listen 80;
     server_name ${domain};
-    set $MAGE_ROOT ${item.path};
-    include ${item.path}/nginx.conf.sample;
+    set $MAGE_ROOT ${item.path.trim()};
+    include ${item.path.trim()}/nginx.conf.sample;
     location = /favicon.ico {
         log_not_found off;
         access_log off;
@@ -494,96 +461,6 @@ server {
 }
 server {
     listen 443 ssl http2;
-    server_name b2b-wholesale-package-basic.demom2.bsscommerce.com;
-    ssl_certificate /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/fullchain.pem;
-    ssl_certificate_key /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    location / {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;   
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;      
-        proxy_pass http://haproxy:80/;
-    }
-    location /health_check.php {
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_pass http://haproxy:80/health_check.php;
-        proxy_read_timeout 20s;
-        proxy_connect_timeout 20s;
-        proxy_send_timeout 20s;
-    }
-    include /etc/nginx/bots.d/ddos.conf;
-    include /etc/nginx/bots.d/blockbots.conf;
-}
-server {
-    listen 443 ssl http2;
-    server_name b2b-wholesale-package-pro.demom2.bsscommerce.com;
-    ssl_certificate /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/fullchain.pem;
-    ssl_certificate_key /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    location / {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;   
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;      
-        proxy_pass http://haproxy:80/;
-    }
-    location /health_check.php {
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_pass http://haproxy:80/health_check.php;
-        proxy_read_timeout 20s;
-        proxy_connect_timeout 20s;
-        proxy_send_timeout 20s;
-    }
-    include /etc/nginx/bots.d/ddos.conf;
-    include /etc/nginx/bots.d/blockbots.conf;
-}
-server {
-    listen 443 ssl http2;
-    server_name b2b-wholesale-package-premium.demom2.bsscommerce.com;
-    ssl_certificate /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/fullchain.pem;
-    ssl_certificate_key /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    location / {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;   
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;      
-        proxy_pass http://haproxy:80/;
-    }
-    location /health_check.php {
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_pass http://haproxy:80/health_check.php;
-        proxy_read_timeout 20s;
-        proxy_connect_timeout 20s;
-        proxy_send_timeout 20s;
-    }
-    include /etc/nginx/bots.d/ddos.conf;
-    include /etc/nginx/bots.d/blockbots.conf;
-}
-server {
-    listen 443 ssl http2;
     server_name b2b-porto-demom2.bsscommerce.com;
     ssl_certificate /etc/nginx/cert/docker-certbot/live/b2b-porto-demom2.bsscommerce.com/fullchain.pem;
     ssl_certificate_key /etc/nginx/cert/docker-certbot/live/b2b-porto-demom2.bsscommerce.com/privkey.pem;
@@ -627,7 +504,7 @@ server {
         proxy_buffer_size 128k;
         proxy_buffers 4 256k;
         proxy_busy_buffers_size 256k;
-        proxy_set_header Host $host;
+        proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

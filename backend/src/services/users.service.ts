@@ -4,6 +4,7 @@ import { CreateUserDto } from '@dtos/users.dto';
 import { HttpException } from '@exceptions/httpException';
 import { User } from '@interfaces/users.interface';
 import { PrismaClient } from '@prisma/client';
+import { logger } from '@/utils/logger';
 
 @Service()
 export class UserService {

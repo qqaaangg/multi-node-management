@@ -6,7 +6,7 @@ import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
 import { logger } from '@utils/logger';
 import { getXGitlabModuleInfo, getXGitlabTags } from '@utils/git';
-import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION, X_GITLAB_TOKEN } from '@config';
+import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION, X_GITLAB_TOKEN, LINK_LOG } from '@config';
 import { getLatestBuildId } from '@utils/jenkins';
 import simpleGit, { SimpleGit } from 'simple-git';
 import { LogService } from '@services/log.service';
@@ -26,7 +26,7 @@ export class ComposerService {
         sshUrl: sshUrl
       });
       const jenkinsBuildId = await getLatestBuildId('composer');
-      const linkLog = `${JENKINS_HOST}/job/composer/${jenkinsBuildId}/pipeline-console/`;
+      const linkLog = `${LINK_LOG}/job/composer/${jenkinsBuildId}/pipeline-console/`;
       await this.addLog({
         name: findOne.name,
         action: 'composer',
@@ -45,12 +45,7 @@ export class ComposerService {
       const jenkinsUrl = `${JENKINS_HOST}/job/composer/buildWithParameters/`;
   
       try {
-        const response = await axios.post(`${jenkinsUrl}}`, {
-          infor: JSON.stringify({
-            type: "composer",
-            ssh_link_to_repo: parameters.sshUrl
-          })
-        }, {
+        const response = await axios.post(`${jenkinsUrl}`, {}, {
           headers: {
             'Content-Type': 'multipart/form-data'
           },
@@ -59,7 +54,11 @@ export class ComposerService {
             password: JENKINS_AUTHENTICATION
           },
           params: {
-            token: JENKINS_TOKEN_DEMOM2
+            token: JENKINS_TOKEN_DEMOM2,
+            infor: JSON.stringify({
+              type: "composer",
+              ssh_link_to_repo: parameters.sshUrl
+            })
           }
         });
         if (response.status !== 201) {

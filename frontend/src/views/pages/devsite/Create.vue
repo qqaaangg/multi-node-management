@@ -327,7 +327,7 @@ const createAccessDevsite = async () => {
         resultBlock.value = {
             "visible": true,
             "success": true,
-            "link": `https://${subdomain}.rdsm2.com/admin`,
+            "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
             "link_log": response.data.data.link_log,
             "message": "Access created successfully"
         }

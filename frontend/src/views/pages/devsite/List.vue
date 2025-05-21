@@ -20,7 +20,7 @@
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Frontend" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/'" target="_blank" rel="noopener" />
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Admin" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/admin'" target="_blank" rel="noopener" />
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer" :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/svc-adminer'" target="_blank" rel="noopener" />
-                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="'http://localhost:8080/job/rdsm2/'+data.latestBuild+'/pipeline-console/'" target="_blank" rel="noopener" />
+                            <Button as="a" icon="pi pi-external-link" variant="link" label="Log" :href="logLink + 'rdsm2/'+data.latestBuild+'/pipeline-console/'" target="_blank" rel="noopener" />
                         </div>
                     </div>
                 </template>
@@ -124,6 +124,7 @@ import { getCookie } from '@/service/HelperService';
 
 const toast = useToast();
 const confirm = useConfirm();
+const logLink = reactive(import.meta.env.VITE_BASE_URL + 'jenkins/job/')
 const formatDate = (value) => {
     return new Date(value).toLocaleString('en-GB', {
         year: 'numeric',

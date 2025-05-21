@@ -13,7 +13,7 @@
           target="_blank"
           rel="noopener" />
       </span>
-      <p>Access: devbss/bss123@#</p>
+      <p>Access: {{ access }}</p>
       <hr>
       <span>Link admin: 
         <Button
@@ -49,4 +49,5 @@ const success = computed(() => props.param.success);
 const link = computed(() => props.param.link);
 const message = computed(() => props.param.message);
 const link_log = computed(() => props.param.link_log);
+const access = computed(() => props.param.access) || 'admin/admin123';
 </script>

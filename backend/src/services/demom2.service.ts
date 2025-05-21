@@ -4,7 +4,7 @@ import { Demom2 } from '@interfaces/demom2.interface';
 import { CreateDemom2DTO, UpdateDemom2DTO, BackupDemom2DTO, ResetDemom2DTO, DeleteDemom2DTO } from '@dtos/demom2.dto';
 import { PrismaClient } from '@prisma/client';
 import { installModulesCommand } from '@utils/git';
-import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION} from '@config';
+import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION, LINK_LOG } from '@config';
 import { Container } from 'typedi';
 import { LogService } from '@services/log.service';
 import { CreateLogDto } from '@dtos/log.dto';
@@ -75,7 +75,7 @@ export class Demom2Service {
     await this.addLog({
       name: demom2Data.name,
       action: 'create',
-      detail: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
       category: 4,
       userId: userId
     });
@@ -120,7 +120,7 @@ export class Demom2Service {
       hyvaCheckoutVersion
     });
     return {
-      link_log: `${JENKINS_HOST}/job/demom2/${jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -141,6 +141,16 @@ export class Demom2Service {
     const newModuleNames = modulesArray.map(m => m.name);
     
     const filteredExisting = existingModules.filter(m => !newModuleNames.includes(m.split(' ')[0]));
+    
+    if (themeData.name === 'hyva') {
+      modulesArray.push(
+        {
+          code: 95,
+          name: "Hyva Compat Demo Notice",
+          branch: "main"
+        }
+      );
+    }
     
     if (modulesArray.length > 0) {
       const combinedModules = [...filteredExisting];
@@ -163,7 +173,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'update',
-      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -171,16 +181,18 @@ export class Demom2Service {
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
   
+    const demom2Env = createDenvEnvironment(findOne.magentoVersion);
     await this.jenkinUpdateDemom2({
       username: findOne.username,
       dirName: findOne.path.replace('/var/www/html/', ''),
       php: findOne.php,
       moduleCmd,
+      composerVersion: demom2Env.composerVersion,
       hyvaVersion,
       hyvaCheckoutVersion
     });
     return {
-      link_log: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -194,7 +206,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'backup',
-      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -204,7 +216,7 @@ export class Demom2Service {
       db: findOne.db,
     });
     return {
-      link_log: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -218,7 +230,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'reset',
-      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -230,7 +242,7 @@ export class Demom2Service {
       dirName: findOne.path.replace('/var/www/html/', '')
      });
     return {
-      link_log: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -244,7 +256,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'delete',
-      detail: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -258,7 +270,7 @@ export class Demom2Service {
       db: findOne.db
     });
     return {
-      link_log: `${JENKINS_HOST}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
@@ -268,13 +280,7 @@ export class Demom2Service {
   }): Promise<any> {
     const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "delete",
-          username: parameters.username,
-          db: parameters.db
-        })
-      }, {
+      const response = await axios.post(`${jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -283,7 +289,12 @@ export class Demom2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_DEMOM2
+          token: JENKINS_TOKEN_DEMOM2,
+          infor: JSON.stringify({
+            action: "delete",
+            username: parameters.username,
+            db: parameters.db
+          })
         }
       });
       if (response.status !== 201) {
@@ -303,13 +314,7 @@ export class Demom2Service {
   }): Promise<any> {
     const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "backup",
-          username: parameters.username,
-          db: parameters.db
-        })
-      }, {
+      const response = await axios.post(`${jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -318,7 +323,12 @@ export class Demom2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_DEMOM2
+          token: JENKINS_TOKEN_DEMOM2,
+          infor: JSON.stringify({
+            action: "backup",
+            username: parameters.username,
+            db: parameters.db
+          })
         }
       });
       if (response.status !== 201) {
@@ -341,15 +351,7 @@ export class Demom2Service {
     const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
 
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "reset",
-          username: parameters.username,
-          dir_name: parameters.dirName,
-          db: parameters.db,
-          php: parameters.php
-        })
-      }, {
+      const response = await axios.post(`${jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -358,7 +360,14 @@ export class Demom2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_DEMOM2
+          token: JENKINS_TOKEN_DEMOM2,
+          infor: JSON.stringify({
+            action: "reset",
+            username: parameters.username,
+            dir_name: parameters.dirName,
+            db: parameters.db,
+            php: parameters.php
+          })
         }
       });
       if (response.status !== 201) {
@@ -380,6 +389,7 @@ export class Demom2Service {
     php: string,
     searchPrefix: string,
     moduleCmd: string,
+    composerVersion: string,
     hyvaVersion: string,
     hyvaCheckoutVersion: string,
     redisDb: number
@@ -387,21 +397,7 @@ export class Demom2Service {
     const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
 
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: 'create',
-          username: parameters.username,
-          dir_name: parameters.dirName,
-          domain: parameters.domain, 
-          magento2_source: parameters.magentoZip,
-          php: parameters.php,
-          search_prefix_config: parameters.searchPrefix,
-          composer_config: parameters.moduleCmd,
-          hyva_theme_version: parameters.hyvaVersion,
-          hyva_checkout_version: parameters.hyvaCheckoutVersion,
-          redis_db: parameters.redisDb
-        })
-      }, {
+      const response = await axios.post(`${jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -410,7 +406,21 @@ export class Demom2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_DEMOM2
+          token: JENKINS_TOKEN_DEMOM2,
+          infor: JSON.stringify({
+            action: 'create',
+            username: parameters.username,
+            dir_name: parameters.dirName,
+            domain: parameters.domain, 
+            magento2_source: parameters.magentoZip,
+            php: parameters.php,
+            search_prefix_config: parameters.searchPrefix,
+            composer_config: parameters.moduleCmd,
+            composer_version: parameters.composerVersion,
+            hyva_theme_version: parameters.hyvaVersion,
+            hyva_checkout_version: parameters.hyvaCheckoutVersion,
+            redis_db: parameters.redisDb
+          })
         }
       });
 
@@ -431,22 +441,13 @@ export class Demom2Service {
     php: string,
     moduleCmd: string,
     hyvaVersion: string,
+    composerVersion: string,
     hyvaCheckoutVersion: string
   }): Promise<any> {
     const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
 
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "update",
-          username: parameters.username,
-          dir_name: parameters.dirName,
-          php: parameters.php,
-          composer_config: parameters.moduleCmd,
-          hyva_theme_version: parameters.hyvaVersion,
-          hyva_checkout_version: parameters.hyvaCheckoutVersion
-        })
-      }, {
+      const response = await axios.post(`${jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -455,7 +456,17 @@ export class Demom2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_DEMOM2
+          token: JENKINS_TOKEN_DEMOM2,
+          infor: JSON.stringify({
+            action: "update",
+            username: parameters.username,
+            dir_name: parameters.dirName,
+            php: parameters.php,
+            composer_config: parameters.moduleCmd,
+            composer_version: parameters.composerVersion,
+            hyva_theme_version: parameters.hyvaVersion,
+            hyva_checkout_version: parameters.hyvaCheckoutVersion
+          })
         }
       });
 

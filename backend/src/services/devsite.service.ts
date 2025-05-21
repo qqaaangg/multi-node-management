@@ -5,7 +5,7 @@ import { CreateRdsm2DTO, UpdateRdsm2DTO, ActionRdsm2DTO } from '@dtos/devsite.dt
 import { PrismaClient } from '@prisma/client';
 import { createPassword } from '@utils/password';
 import { getHyvaGitlabModuleInfo } from '@utils/git';
-import { JENKINS_HOST, JENKINS_TOKEN_RDSM2, JENKINS_AUTHENTICATION} from '@config';
+import { JENKINS_HOST, JENKINS_TOKEN_RDSM2, JENKINS_AUTHENTICATION, LINK_LOG } from '@config';
 import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
 import { LogService } from '@services/log.service';
@@ -18,6 +18,7 @@ export class Rdsm2Service {
   public rdsm2 = new PrismaClient().magento_devsite_rdsm2;
   public moduleService = Container.get(ModuleService);
   public logService = Container.get(LogService);
+  private jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
 
   public async findAll(): Promise<Rdsm2[]> {
     const all: Rdsm2[] = await this.rdsm2.findMany({
@@ -67,7 +68,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create',
-      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -111,7 +112,7 @@ export class Rdsm2Service {
       hyvaCheckoutVersion
     });
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
@@ -124,7 +125,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'update',
-      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -170,7 +171,7 @@ export class Rdsm2Service {
       hyvaCheckoutVersion
     });
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
   
@@ -183,7 +184,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create access',
-      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -205,7 +206,7 @@ export class Rdsm2Service {
     const rdsm2Env = await createDenvEnvironment(rdsm2Data.magentoVersion);
     await this.jenkinCreateAccessRdsm2({...params, ...rdsm2Env});
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
@@ -219,7 +220,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'start',
-      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -237,7 +238,7 @@ export class Rdsm2Service {
     }
     await this.jenkinStartRdsm2({ ...params });
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
@@ -251,7 +252,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'stop',
-      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -269,7 +270,7 @@ export class Rdsm2Service {
     }
     await this.jenkinStopRdsm2({ ...params });
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
@@ -283,7 +284,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'delete',
-      detail: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -294,7 +295,7 @@ export class Rdsm2Service {
     }
     await this.jenkinDeleteRdsm2({ ...params });
     return {
-      link_log: `${JENKINS_HOST}/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
@@ -302,32 +303,28 @@ export class Rdsm2Service {
     username: string,
     dir_name: string
   }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
-
     vhostTemplate(await this.findAllActive());
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "start",
-          username: parameters.username,
-          dir_name: parameters.dir_name
-        })
-      }, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'application/json'
         },
         auth: {
           username: 'admin', 
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_RDSM2
+          token: JENKINS_TOKEN_RDSM2,
+          infor: JSON.stringify({
+            action: "start",
+            username: parameters.username,
+            dir_name: parameters.dir_name
+          })
         }
       });
       if (response.status !== 201) {
         throw new Error(`Jenkins API call failed with status ${response.status}`);
       }
-
       return;
 
     } catch (error) {
@@ -339,17 +336,9 @@ export class Rdsm2Service {
     username: string,
     dir_name: string
   }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
-
     vhostTemplate(await this.findAllActive());
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "stop",
-          username: parameters.username,
-          dir_name: parameters.dir_name
-        })
-      }, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -358,7 +347,12 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_RDSM2
+          token: JENKINS_TOKEN_RDSM2,
+          infor: JSON.stringify({
+            action: "stop",
+            username: parameters.username,
+            dir_name: parameters.dir_name
+          })
         }
       });
       if (response.status !== 201) {
@@ -376,17 +370,9 @@ export class Rdsm2Service {
     username: string,
     dir_name: string
   }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
-
     vhostTemplate(await this.findAllActive());
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "delete",
-          username: parameters.username,
-          dir_name: parameters.dir_name
-        })
-      }, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -395,7 +381,12 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_RDSM2
+          token: JENKINS_TOKEN_RDSM2,
+          infor: JSON.stringify({
+            action: "delete",
+            username: parameters.username,
+            dir_name: parameters.dir_name
+          })
         }
       });
       if (response.status !== 201) {
@@ -418,21 +409,8 @@ export class Rdsm2Service {
     php_version: string,
     composer_version: string,
   }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
-
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "create_access",
-          username: parameters.username,
-          password: parameters.password,
-          dir_name: parameters.dir_name,
-          domain: parameters.domain,
-          php_version: parameters.php_version,
-          mariadb_version: parameters.mariadb_version,
-          composer_version: parameters.composer_version,
-        })
-      }, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -441,7 +419,17 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_RDSM2
+          token: JENKINS_TOKEN_RDSM2,
+          infor: JSON.stringify({
+            action: "create_access",
+            username: parameters.username,
+            password: parameters.password,
+            dir_name: parameters.dir_name,
+            domain: parameters.domain,
+            php_version: parameters.php_version,
+            mariadb_version: parameters.mariadb_version,
+            composer_version: parameters.composer_version,
+          })
         }
       });
       if (response.status !== 201) {
@@ -472,29 +460,8 @@ export class Rdsm2Service {
     hyvaVersion: string,
     hyvaCheckoutVersion: string
   }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
-
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: 'setup',
-          username: parameters.username,
-          password: parameters.password,
-          dir_name: parameters.dirName,
-          domain: parameters.domain, 
-          magento2_source: parameters.magentoZip,
-          db_name: parameters.dbName,
-          db_password: parameters.dbPassword,
-          db_host: parameters.dbHost,
-          mariadb_version: parameters.mariadbVersion,
-          php_version: parameters.phpVersion,
-          composer_version: parameters.composerVersion,
-          search_prefix_config: parameters.searchPrefix,
-          composer_config: parameters.moduleCmd,
-          hyva_theme_version: parameters.hyvaVersion,
-          hyva_checkout_version: parameters.hyvaCheckoutVersion
-        })
-      }, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -503,7 +470,25 @@ export class Rdsm2Service {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_RDSM2
+          token: JENKINS_TOKEN_RDSM2,
+          infor: JSON.stringify({
+            action: 'setup',
+            username: parameters.username,
+            password: parameters.password,
+            dir_name: parameters.dirName,
+            domain: parameters.domain, 
+            magento2_source: parameters.magentoZip,
+            db_name: parameters.dbName,
+            db_password: parameters.dbPassword,
+            db_host: parameters.dbHost,
+            mariadb_version: parameters.mariadbVersion,
+            php_version: parameters.phpVersion,
+            composer_version: parameters.composerVersion,
+            search_prefix_config: parameters.searchPrefix,
+            composer_config: parameters.moduleCmd,
+            hyva_theme_version: parameters.hyvaVersion,
+            hyva_checkout_version: parameters.hyvaCheckoutVersion
+          })
         }
       });
 
@@ -527,31 +512,28 @@ export class Rdsm2Service {
     hyvaVersion: string,
     hyvaCheckoutVersion: string
   }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/rdsm2/buildWithParameters/`;
-
     try {
-      const response = await axios.post(`${jenkinsUrl}}`, {
-        infor: JSON.stringify({
-          action: "update",
-          username: parameters.username,
-          dir_name: parameters.dirName,
-          db_name: parameters.dbName,
-          db_password: parameters.dbPassword,
-          db_host: parameters.dbHost,
-          composer_config: parameters.moduleCmd,
-          hyva_theme_version: parameters.hyvaVersion,
-          hyva_checkout_version: parameters.hyvaCheckoutVersion
-        })
-      }, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'application/json'
         },
         auth: {
           username: 'admin', 
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_RDSM2
+          token: JENKINS_TOKEN_RDSM2,
+          infor: JSON.stringify({
+            action: "update",
+            username: parameters.username,
+            dir_name: parameters.dirName,
+            db_name: parameters.dbName,
+            db_password: parameters.dbPassword,
+            db_host: parameters.dbHost,
+            composer_config: parameters.moduleCmd,
+            hyva_theme_version: parameters.hyvaVersion,
+            hyva_checkout_version: parameters.hyvaCheckoutVersion
+          })
         }
       });
 

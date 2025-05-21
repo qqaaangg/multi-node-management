@@ -221,7 +221,8 @@ const resultBlock = ref({
     "success": "",
     "link": "",
     "link_log": "",
-    "message": ""
+    "message": "",
+    "access": "admin/demom123@#"
 });
 
 const SEARCH_MODULE = 1500;
