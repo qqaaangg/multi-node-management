@@ -293,7 +293,8 @@ const createDemo = async () => {
             "success": true,
             "link": `https://${subdomain}.demom2.bsscommerce.com/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Demo created successfully"
+            "message": "Demo created successfully",
+            "access": "admin/demo123@#"
         }
         toast.add({
             severity: 'success',
@@ -350,7 +351,8 @@ const updateDemo = async () => {
             "success": true,
             "link": `${formData.demo.domain}/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Demo updated successfully"
+            "message": "Demo updated successfully",
+            "access": "admin/demo123@#"
         }
         toast.add({
             severity: 'success',
@@ -455,7 +457,8 @@ const doBackup = async () => {
             "success": true,
             "link": `${formData.demo.domain}/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Demo backup successfully"
+            "message": "Demo backup successfully",
+            "access": "admin/demo123@#"
         }
         toast.add({
             severity: 'success',
@@ -501,12 +504,13 @@ const doReset = async () => {
             "success": true,
             "link": `${formData.demo.domain}/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Demo backup successfully"
+            "message": "Demo reset successfully",
+            "access": "admin/demo123@#"
         }
         toast.add({
             severity: 'success',
             summary: 'Success',
-            detail: `Demo backup successfully`,
+            detail: `Demo reset successfully`,
             group: 'br',
             life: 3000
         });
@@ -522,7 +526,7 @@ const doReset = async () => {
             severity: 'error',
             summary: 'Error',
             group: 'br',
-            detail: `Failed to backup demo`
+            detail: `Failed to reset demo`
         });
     }
 }

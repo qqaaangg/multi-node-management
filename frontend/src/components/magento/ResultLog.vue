@@ -13,7 +13,7 @@
           target="_blank"
           rel="noopener" />
       </span>
-      <p>Access: {{ access }}</p>
+      <p>Access: devbss/bss123@#</p>
       <hr>
       <span>Link admin: 
         <Button
@@ -24,7 +24,7 @@
           target="_blank"
           rel="noopener" />
       </span>
-      <p>Access: admin/admin123</p>
+      <p>Access: {{ access }}</p>
     </Fieldset>
     <Fieldset legend="Result" v-if="!success">
       <p class="m-0">Status: <span class="font-bold text-red-500">failed</span></p>

@@ -273,7 +273,8 @@ const createDevsite = async () => {
             "success": true,
             "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Devsite created successfully"
+            "message": "Devsite created successfully",
+            "access": "admin/admin123"
         }
         toast.add({
             severity: 'success',
@@ -329,7 +330,8 @@ const createAccessDevsite = async () => {
             "success": true,
             "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Access created successfully"
+            "message": "Access created successfully",
+            "access": "Not set yet"
         }
         toast.add({
             severity: 'success',
@@ -388,7 +390,8 @@ const updateDevsite = async () => {
             "success": true,
             "link": `https://${subdomain}.rdsm2.bsscommerce.com/admin`,
             "link_log": response.data.data.link_log,
-            "message": "Devsite updated successfully"
+            "message": "Devsite updated successfully",
+            "access": "admin/admin123"
         }
         toast.add({
             severity: 'success',

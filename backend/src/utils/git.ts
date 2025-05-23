@@ -28,7 +28,6 @@ export const installModulesCommand = async (modules: Array<any>, customConfig: s
         composerRequireCmd += `${composerName} `;
       }
     }
-  
     return `${composerConfigCmd} COMPOSER_MEMORY_LIMIT=-1 ${composerRequireCmd} ${customRepo} --ignore-platform-reqs`;
   } catch (error) {
     logger.error(JSON.stringify(error));

@@ -140,7 +140,9 @@ export class Demom2Service {
     const existingModules = modulesBefore ? modulesBefore.split(',') : [];
     const newModuleNames = modulesArray.map(m => m.name);
     
-    const filteredExisting = existingModules.filter(m => !newModuleNames.includes(m.split(' ')[0]));
+    const filteredExisting = existingModules.filter(m => {
+      !newModuleNames.includes(m.split('branch')[0]) || !newModuleNames.includes(m.split('tag')[0])
+    });
     
     if (themeData.name === 'hyva') {
       modulesArray.push(

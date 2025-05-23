@@ -6,7 +6,7 @@ import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
 import { logger } from '@utils/logger';
 import { getXGitlabModuleInfo, getXGitlabTags } from '@utils/git';
-import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION, X_GITLAB_TOKEN, LINK_LOG } from '@config';
+import { JENKINS_HOST, JENKINS_TOKEN_COMPOSER, JENKINS_AUTHENTICATION, X_GITLAB_TOKEN, LINK_LOG } from '@config';
 import { getLatestBuildId } from '@utils/jenkins';
 import simpleGit, { SimpleGit } from 'simple-git';
 import { LogService } from '@services/log.service';
@@ -22,26 +22,25 @@ export class ComposerService {
     public async build(composerData: { moduleId: number, userId: number }): Promise<Object> {
       const findOne: Module = await this.moduleService.findById(composerData.moduleId);
       const sshUrl = await getXGitlabModuleInfo(findOne.repoName, 'ssh_url_to_repo');
-      await this.jenkinBuildComposer({ 
-        sshUrl: sshUrl
-      });
+      if (!sshUrl) {
+        await this.addLog({
+          name: findOne.name,
+          action: 'composer',
+          detail: "Failed: ssh_url_to_repo doensn't exist.",
+          category: 7,
+          userId: composerData.userId
+        });
+        return;
+      }
+      await this.jenkinBuildComposer(sshUrl.data.ssh_url_to_repo);
       const jenkinsBuildId = await getLatestBuildId('composer');
       const linkLog = `${LINK_LOG}/job/composer/${jenkinsBuildId}/pipeline-console/`;
-      await this.addLog({
-        name: findOne.name,
-        action: 'composer',
-        detail: linkLog,
-        category: 7,
-        userId: composerData.userId
-      });
       return {
-        link_log: linkLog
+        linkLog: linkLog
       };
     }
 
-    private async jenkinBuildComposer(parameters: {
-      sshUrl: string
-    }): Promise<any> {
+    private async jenkinBuildComposer(sshUrl: string): Promise<any> {
       const jenkinsUrl = `${JENKINS_HOST}/job/composer/buildWithParameters/`;
   
       try {
@@ -54,10 +53,10 @@ export class ComposerService {
             password: JENKINS_AUTHENTICATION
           },
           params: {
-            token: JENKINS_TOKEN_DEMOM2,
+            token: JENKINS_TOKEN_COMPOSER,
             infor: JSON.stringify({
-              type: "composer",
-              ssh_link_to_repo: parameters.sshUrl
+              action: "build",
+              ssh_link_to_repo: sshUrl
             })
           }
         });
@@ -72,17 +71,26 @@ export class ComposerService {
       }
     }
 
-    public async showPackage(moduleId: number): Promise<Object[]> {
+    public async showPackage(moduleId: number, freeModule: number): Promise<Object[]> {
       try {
         const findOne: Module = await this.moduleService.findById(moduleId);
         const repoName = findOne.name.toLowerCase().replace(/\s+/g, '_');
-        const listPackage = (await shell.exec(`cd ${path.join(
+        const rootFolder = freeModule ? path.join(
           process.cwd(),
+          '..',
+          'frontend',
           'public',
           'download',
           'module-package',
           repoName
-        )} && ls -r`).stdout.trim().split('\n')).map(
+        ) : path.join(
+          process.cwd(),
+          'private',
+          'download',
+          'module-package',
+          repoName
+        );
+        const listPackage = (await shell.exec(`cd ${rootFolder} && ls -r`).stdout.trim().split('\n')).map(
           item => ({
             dir: path.join(repoName, item),
             fileName: item
@@ -95,16 +103,23 @@ export class ComposerService {
       }
     }
 
-    public async buildPackage(moduleId: number, versions: string[], userId: number): Promise< Object[]> {
+    public async buildPackage(moduleId: number, versions: string[], userId: number, freeModule: number): Promise< Object[]> {
       try {
         const findOne: Module = await this.moduleService.findById(moduleId);
         const gitInfo = await getXGitlabModuleInfo(findOne.repoName, 'http_url_to_repo');
         const listVersion = versions.length > 0 ? versions : await getXGitlabTags(findOne.repoName);
         const repoUrl = gitInfo.data?.http_url_to_repo.replace('https://', `https://composer:${X_GITLAB_TOKEN}@`);
-        const listPackage = this.createPackage(
+        const repoName = findOne.name.toLowerCase().replace(/\s+/g, '_');
+        const listPackage = freeModule ? this.buildSource(
           findOne.name.toLowerCase().replace(/\s+/g, '_'),
           repoUrl, 
-          listVersion
+          listVersion,
+          path.join(process.cwd(), '..', 'frontend', 'public', 'download', 'module-package', repoName)
+        ) : this.buildSource(
+          findOne.name.toLowerCase().replace(/\s+/g, '_'),
+          repoUrl,
+          listVersion,
+          path.join(process.cwd(), 'private', 'download', 'module-package', repoName)
         );
         await this.addLog({
           name: findOne.name,
@@ -120,11 +135,32 @@ export class ComposerService {
       }
     }
 
+    private async createFreePackage(repoName: string, repoUrl: string, versions: string[]): Promise<Object[]> {
+      try {
+        const packagePath = path.join(process.cwd(), '..', 'frontend', 'public', 'download', 'module-package', repoName);
+        const listPackage = await this.buildSource(repoName, repoUrl, versions, packagePath);
+        return listPackage;
+      } catch (error) {
+        logger.error('Error creating package:', error);
+        throw error;
+      }
+    }
+
     private async createPackage(repoName: string, repoUrl: string, versions: string[]): Promise<Object[]> {
       try {
-        const paths: { fileName: string }[] = [];
+        const packagePath = path.join(process.cwd(), 'private', 'download', 'module-package', repoName);
+        const listPackage = await this.buildSource(repoName, repoUrl, versions, packagePath);
+        return listPackage;
+      } catch (error) {
+        logger.error('Error creating package:', error);
+        throw error;
+      }
+    }
+
+    private async buildSource(repoName: string, repoUrl: string, versions: string[], packagePath: string): Promise<Object[]> {
+      try {
+        const paths: { dir: string, fileName: string }[] = [];
         let moduleName: string = '';
-        const packagePath = path.join(process.cwd(), 'public', 'download', 'module-package', repoName);
         await shell.rm('-rf', packagePath);
         await shell.mkdir('-p', packagePath);
         for (const version of versions) {

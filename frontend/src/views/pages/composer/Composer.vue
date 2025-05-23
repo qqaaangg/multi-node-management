@@ -31,7 +31,7 @@
                             as="a"
                             icon="pi pi-external-link"
                             variant="link"
-                            :href="jenkinLink.linkLog"
+                            :href="jenkinLink"
                             label="Link Log"
                             target="_blank"
                             rel="noopener"
@@ -59,7 +59,7 @@ const isLoading = ref(false);
 const filteredModules = ref();
 const result = ref(false);
 const error = ref(null);
-const jenkinLink = ref(null);
+const jenkinLink = ref();
 
 const userId = parseInt(getCookie('userId')) || 494; //quangdv
 
@@ -77,7 +77,7 @@ const searchModule = (event) => {
     }
 }
 
-const BUILD_COMPOSER = 20000;
+const BUILD_COMPOSER = 10000;
 
 const validateForm = async () => {
   const errors = [];
@@ -113,35 +113,43 @@ const buildComposer = async () => {
     }, BUILD_COMPOSER);
     
     try {
-        const response = await api.post(`composer/package`, {
-            id: module.code,
+        api.post(`composer/build`, {
+            moduleId: module.value.code,
             userId: userId
         }, {
             headers: {
                 'Content-Type': 'application/json'
             }
-        });
-        jenkinLink.value = response.data.data;
-        
-        result.value = true;
-        console.log(jenkinLink);
-        return;
+        }).then(response => {
+            console.log(response.data);
+            jenkinLink.value = response.data.data.linkLog;
+            result.value = true;
 
-        toast.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: `Packages are built successfully`,
-            group: 'br',
-            life: 3000
+            toast.add({
+                severity: 'info',
+                summary: 'Processing',
+                detail: `Packages are built successfully`,
+                group: 'br',
+                life: 5000
+            });
+        }).catch( error => {
+            isLoading.value = false;
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: `Failed to build package`,
+                group: 'br',
+                life: 5000
+            });
         });
     } catch (error) {
-        console.log(error);
-        
+        isLoading.value = false;
+        jenkinLink.value = 'https://rds-system.bsscommerce.com/jenkins/job/composer/';
         toast.add({
             severity: 'error',
             summary: 'Error',
+            detail: `Please contact admin for more information.`,
             group: 'br',
-            detail: `Failed to build package`,
             life: 5000
         });
     }

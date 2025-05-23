@@ -38,7 +38,7 @@
                     fluid
                 />
                 <div class="flex items-center gap-2">
-                    <label for="freeModule">Free Module:</label>
+                    <label for="freeModule">Free:</label>
                     <Checkbox
                         v-model="formData.freeModule" 
                         name="freeModule"
@@ -46,24 +46,25 @@
                         binary
                     />
                 </div>
+                <br class="my-4">
                 <hr class="border-t border-gray-300">   
                 <br class="my-4">
                 
                 <div class="flex flex-row justify-center items-center gap-3">
                     <Button
                         severity="primary"
-                        label="Build Package"
+                        :label="formData.freeModule ? 'Build free package' : 'Build Package'"
                         class="sm:w-64"
                         @click="buildPackage()"/>
                     <Button
                         severity="secondary"
-                        label="Show"
+                        :label="formData.freeModule ? 'Show free package' : 'Show package'"
                         class="sm:w-64"
                         @click="showPackage()"/>
                 </div>
                 <div class="card" v-if="result">
                     <DataTable v-if="listPackage?.[0]?.dir?.includes('.zip')" :value="listPackage" size="small" tableStyle="min-width: 50rem">
-                        <Column field="dir" header="Link Download" style="width: 25%">
+                        <Column v-if="!formData.freeModule" field="dir" header="Link Download" style="width: 25%">
                             <template #body="{ data }">
                                 <Message severity="secondary" size="small">
                                     <Button
@@ -72,6 +73,21 @@
                                         variant="link"
                                         :label="data.fileName"
                                         @click="downloadPackage(data)"
+                                        target="_blank"
+                                        rel="noopener"
+                                    />
+                                </Message>
+                            </template>
+                        </Column>
+                        <Column v-if="formData.freeModule" field="dir" header="Link Download" style="width: 25%">
+                            <template #body="{ data }">
+                                <Message severity="secondary" size="small">
+                                    <Button
+                                        as="a"
+                                        :label="data.fileName"
+                                        :href="downloadLink + data.dir"
+                                        icon="pi pi-download"
+                                        variant="link"
                                         target="_blank"
                                         rel="noopener"
                                     />
@@ -100,6 +116,7 @@ const isLoading = ref(false);
 const filteredModules = ref();
 const result = ref(false);
 const listPackage = ref([]);
+const downloadLink = reactive(import.meta.env.VITE_BASE_URL + 'download/module-package/');
 
 const userId = parseInt(getCookie('userId')) || 494; //quangdv
 const formData = reactive({
@@ -107,7 +124,7 @@ const formData = reactive({
     branch: '',
     tag: '',
     freeModule: 0,
-    userId: userId,
+    userId: userId
 });
 
 onMounted(() => {  
@@ -206,7 +223,7 @@ const showPackage = async () => {
         isLoading.value = false;
     }, GET_SOURCE);
     try {
-        const response = await api.get(`composer/show/${formData.module.code}`, {
+        const response = await api.get(`composer/show/${formData.module.code}/${formData.freeModule}`, {
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -234,38 +251,33 @@ const showPackage = async () => {
 
 const downloadPackage = async (data) => {
     try {
-        // Encode the filename to handle special characters and dots safely
-        await api.get(`composer/download`, {
-            fileName: data.fileName,
-            moduleId: formData.module.code
-        }, {
+        await api.get(`composer/download/${parseInt(formData.module.code)}/${data.fileName}`, {}, {
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/zip'
             },
-            responseType: 'blob',
-            timeout: 10000
+            responseType: 'blob'
         }).then((response) => {
             console.log(response);
             
-            // const blob = response.data;
-            // const href = URL.createObjectURL(blob);
-            // const link = document.createElement('a');
-            // link.href = href;
-            // link.setAttribute('download', data.fileName);
-            // document.body.appendChild(link);
-            // link.click();
-            // document.body.removeChild(link);
-            // URL.revokeObjectURL(href);
+            const blob = response.data;
+            const href = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = href;
+            link.setAttribute('download', data.fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(href);
         }).catch((error) => {
             toast.add({
                 severity: 'error',
                 summary: 'Error',
                 group: 'br', 
-                detail: 'Request timed out. Please try again.',
+                detail: 'Download Package Failed.',
                 life: 3000
             });
             console.log((error));
-        });
+        }); 
         toast.add({
             severity: 'success',
             summary: 'Success',

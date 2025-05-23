@@ -4,7 +4,7 @@ import { Rdsm2 } from '@interfaces/devsite.interface';
 import { CreateRdsm2DTO, UpdateRdsm2DTO, ActionRdsm2DTO } from '@dtos/devsite.dto';
 import { PrismaClient } from '@prisma/client';
 import { createPassword } from '@utils/password';
-import { getHyvaGitlabModuleInfo } from '@utils/git';
+import { installModulesCommand} from '@utils/git';
 import { JENKINS_HOST, JENKINS_TOKEN_RDSM2, JENKINS_AUTHENTICATION, LINK_LOG } from '@config';
 import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
@@ -100,7 +100,7 @@ export class Rdsm2Service {
     };
     
     const rdsm2Env = createDenvEnvironment(rdsm2Data.magentoVersion);
-    const moduleCmd = modulesArray.length > 0 ? await this.installModulesCommand(modulesArray) : '';
+    const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
 
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
     
@@ -135,7 +135,9 @@ export class Rdsm2Service {
     const existingModules = modulesBefore ? modulesBefore.split(',') : [];
     const newModuleNames = modulesArray.map(m => m.name);
     
-    const filteredExisting = existingModules.filter(m => !newModuleNames.includes(m.split(' ')[0]));
+    const filteredExisting = existingModules.filter(m => {
+      !newModuleNames.includes(m.split('branch')[0]) || !newModuleNames.includes(m.split('tag')[0])
+    });
     
     if (modulesArray.length > 0) {
       const combinedModules = [...filteredExisting];
@@ -157,7 +159,7 @@ export class Rdsm2Service {
       }
     });
     
-    const moduleCmd = modulesArray.length > 0 ? await this.installModulesCommand(modulesArray) : '';
+    const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
   
     await this.jenkinUpdateRdsm2({
@@ -171,7 +173,7 @@ export class Rdsm2Service {
       hyvaCheckoutVersion
     });
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
   
@@ -545,37 +547,6 @@ export class Rdsm2Service {
 
     } catch (error) {
       throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async installModulesCommand(modules: Array<any>) {
-    try {
-      let composerConfigCmd = ``;
-      let composerRequireCmd = `composer require `;
-      
-      for (const module of modules) {
-        const moduleModel = await this.moduleService.findById(module.code);
-        if (!moduleModel) continue;
-        const composerName = moduleModel.composerName;
-        if (composerName.includes('hyva-themes/')) {
-          const moduleInfo = await getHyvaGitlabModuleInfo(moduleModel.repoName, 'http_url_to_repo');
-          if (!moduleInfo) continue;
-          composerConfigCmd += `composer config repositories.${composerName} git ${moduleInfo.data.http_url_to_repo} && `;
-        }
-        
-        if (module.branch) {
-          composerRequireCmd += `${composerName}:dev-${module.branch} `;
-        } else if (module.tag) {
-          composerRequireCmd += `${composerName}:${module.tag} `;
-        } else {
-          composerRequireCmd += `${composerName} `;
-        }
-      }
-    
-      return `${composerConfigCmd}${composerRequireCmd}`;
-    } catch (error) {
-      logger.error(error);
-      return '';
     }
   }
 
