@@ -54,4 +54,19 @@ export class AuthService {
   public createCookie(tokenData: TokenData): string {
     return `Authorization=${tokenData.token}; HttpOnly; Max-Age=${tokenData.expiresIn};`;
   }
+
+  public async changePassword(userData: User, passworData: { currentPassword: string, newPassword: string}): Promise<User> {
+    const findUser: User = await this.users.findFirst({ where: { email: userData.email } });
+    if (!findUser) throw new HttpException(409, "User doesn't exist");
+    const isPasswordMatching: boolean = await compare(passworData.currentPassword, findUser.password);
+    if (!isPasswordMatching) throw new HttpException(409, "Password is not matching");
+    const hashedPassword = await hash(passworData.newPassword, 10);
+    const updateUserData: User = await this.users.update({
+      where: { email: userData.email },
+      data: {
+        password: hashedPassword
+      }
+    });
+    return updateUserData;
+  }
 }

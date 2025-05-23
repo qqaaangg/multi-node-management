@@ -122,46 +122,78 @@ const router = createRouter({
             ]
         },
         {
+            path: '/user',
+            meta: { requiresAuth: true },
+            children: [
+                {
+                    path: 'edit',
+                    name: 'userEdit',
+                    meta: {
+                        title: 'Update Account Information',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/user/Edit.vue')
+                },
+                {
+                    path: 'changepassword',
+                    name: 'userChangePassword',
+                    meta: {
+                        title: 'Change Password',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/user/Password.vue')
+                },
+            ]
+        },
+        {
+            path: '/auth',
+            children: [
+                {
+                    path: 'login',
+                    name: 'login',
+                    meta: {
+                        title: 'Login'
+                    },
+                    component: () => import('@/views/pages/auth/Login.vue')
+                },
+                {
+                    path: 'logout',
+                    name: 'logout',
+                    meta: {
+                        title: 'Logout'
+                    },
+                    component: () => import('@/views/pages/auth/Logout.vue')
+                },
+                {
+                    path: 'signup',
+                    name: 'signup',
+                    meta: {
+                        title: 'Register Account'
+                    },
+                    component: () => import('@/views/pages/auth/Signup.vue')
+                },
+                {
+                    path: 'access',
+                    name: 'accessDenied',
+                    meta: {
+                        title: 'Deny'
+                    },
+                    component: () => import('@/views/pages/auth/AccessDenied.vue')
+                },
+                {
+                    path: 'error',
+                    name: 'error',
+                    meta: {
+                        title: 'Error'
+                    },
+                    component: () => import('@/views/pages/auth/Error.vue')
+                }
+            ]
+        },
+        {
             path: '/pages/notfound',
             name: 'notfound',
             component: () => import('@/views/pages/NotFound.vue')
-        },
-        {
-            path: '/auth/login',
-            name: 'login',
-            meta: {
-                title: 'Login'
-            },
-            component: () => import('@/views/pages/auth/Login.vue')
-        },
-        {
-            path: '/auth/logout',
-            name: 'logout',
-            component: () => import('@/views/pages/auth/Logout.vue')
-        },
-        {
-            path: '/auth/signup',
-            name: 'signup',
-            meta: {
-                title: 'Register Account'
-            },
-            component: () => import('@/views/pages/auth/Signup.vue')
-        },
-        {
-            path: '/auth/access',
-            name: 'accessDenied',
-            meta: {
-                title: 'Deny'
-            },
-            component: () => import('@/views/pages/auth/AccessDenied.vue')
-        },
-        {
-            path: '/auth/error',
-            name: 'error',
-            meta: {
-                title: 'Error'
-            },
-            component: () => import('@/views/pages/auth/Error.vue')
         }
     ]
 });

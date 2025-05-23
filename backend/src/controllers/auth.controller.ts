@@ -3,7 +3,7 @@ import { Container } from 'typedi';
 import { RequestWithUser } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
 import { AuthService } from '@services/auth.service';
-import { Controller, Req, Body, Post, UseBefore, HttpCode, Res } from 'routing-controllers';
+import { Controller, Req, Body, Post, Put, UseBefore, HttpCode, Res } from 'routing-controllers';
 import { CreateUserDto, AuthUserDto } from '@dtos/users.dto';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { ValidationMiddleware } from '@middlewares/validation.middleware';
@@ -38,5 +38,15 @@ export class AuthController {
 
     res.setHeader('Set-Cookie', ['Authorization=; Max-age=0']);
     return { data: logOutUserData, message: 'logout' };
+  }
+
+  @Put('/changepassword')
+  @UseBefore(AuthMiddleware)
+  async changePassword(@Body() passworData, @Req() req: RequestWithUser, @Res() res: Response) {
+    const userData: User = req.user;
+    const changedUserData: User = await this.auth.changePassword(userData, passworData);
+
+    res.setHeader('Set-Cookie', ['Authorization=; Max-age=0']);
+    return { data: changedUserData, message: 'changed' };
   }
 }

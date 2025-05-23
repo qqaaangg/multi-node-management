@@ -4,7 +4,6 @@ import { getCookie } from '@/service/HelperService';
 
 const fullName = getCookie('fullName');
 
-const menu = ref(null);
 const menuUser = ref(null);
 
 const menuItems = ref([
@@ -77,7 +76,12 @@ const menuUserItems = ref([
     {
         label: 'Edit',
         icon: 'pi pi-fw pi-cog',
-        route: '/user/update'
+        // route: '/user/update'
+    },
+    {
+        label: 'Change Password',
+        icon: 'pi pi-fw pi-sync',
+        route: '/user/changepassword'
     },
     {
         label: 'Logout',

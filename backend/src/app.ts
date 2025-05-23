@@ -96,6 +96,6 @@ export class App {
   }
 
   private initializeErrorHandling() {
-    // this.app.use(ErrorMiddleware);
+    this.app.use(ErrorMiddleware);
   }
 }

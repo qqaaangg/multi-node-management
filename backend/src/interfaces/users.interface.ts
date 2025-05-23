@@ -6,4 +6,3 @@ export interface User {
     roleId?: number;
     positionId?: number;
 }
- 
