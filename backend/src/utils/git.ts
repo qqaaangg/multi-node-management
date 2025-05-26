@@ -9,11 +9,17 @@ export const installModulesCommand = async (modules: Array<any>, customConfig: s
   try {
     let composerConfigCmd = customConfig;
     let composerRequireCmd = `composer require `;
+    let additionConfig = ``;
 
     for (const module of modules) {
       const moduleModel = await moduleService.findById(module.code);
       if (!moduleModel) continue;
-      const composerName = moduleModel.composerName;
+      let composerName = moduleModel.composerName;
+      const customRepo = moduleModel.customRepo;
+      if (!composerName && customRepo) {
+        composerName = customRepo;
+        additionConfig += moduleModel.additionConfig;
+      }
       if (composerName.includes('hyva-themes/')) {
         const moduleInfo = await getHyvaGitlabModuleInfo(moduleModel.repoName, 'http_url_to_repo');
         if (!moduleInfo) continue;
@@ -28,7 +34,8 @@ export const installModulesCommand = async (modules: Array<any>, customConfig: s
         composerRequireCmd += `${composerName} `;
       }
     }
-    return `${composerConfigCmd} COMPOSER_MEMORY_LIMIT=-1 ${composerRequireCmd} ${customRepo} --ignore-platform-reqs`;
+    const baseCommand = `${composerConfigCmd} COMPOSER_MEMORY_LIMIT=-1 ${composerRequireCmd} ${customRepo} --ignore-platform-reqs`;
+    return additionConfig ? `${baseCommand} && ${additionConfig}` : baseCommand;
   } catch (error) {
     logger.error(JSON.stringify(error));
     return '';

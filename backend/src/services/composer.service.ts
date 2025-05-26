@@ -35,6 +35,13 @@ export class ComposerService {
     await this.jenkinBuildComposer(sshUrl.data.ssh_url_to_repo);
     const jenkinsBuildId = await getLatestBuildId('composer');
     const linkLog = `${LINK_LOG}/job/composer/${jenkinsBuildId}/pipeline-console/`;
+    await this.addLog({
+      name: findOne.name,
+      action: 'composer',
+      detail: linkLog,
+      category: 7,
+      userId: composerData.userId
+    });
     return {
       linkLog: linkLog
     };
