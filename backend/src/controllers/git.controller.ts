@@ -1,19 +1,19 @@
-import {NextFunction, Request, Response} from 'express';
-import {Container} from 'typedi';
-import {SkypeService} from '@services/skype.service';
-import {GitService} from "@services/git.service";
+import { NextFunction, Request, Response } from 'express';
+import { Container } from 'typedi';
+import { SkypeService } from '@services/skype.service';
+import { GitService } from "@services/git.service";
 import {
     GitRequest, GitRevertRequest,
     GitMergeRequest,
     GitGoliveRequest,
     GitInfoRequest
 } from "@interfaces/gits.interface";
-import {Repository, BranchRestrictions} from "@interfaces/bitbucket.interface";
-import {logger} from "@utils/logger";
+import { Repository, BranchRestrictions } from "@interfaces/bitbucket.interface";
+import { logger } from "@utils/logger";
 
 export class GitController {
-  public gitService = Container.get(GitService);
-  public skypeService = Container.get(SkypeService);
+    public gitService = Container.get(GitService);
+    public skypeService = Container.get(SkypeService);
 
     public info = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
@@ -122,7 +122,7 @@ export class GitController {
             await this.skypeService.send(messages.join('\n'))
             await this.skypeService.send(warnings.join('\n'))
             await this.skypeService.send(errors.join('\n'))
-            res.status(201).json({data: {}, message: 'Skype sent'});
+            res.status(201).json({ data: {}, message: 'Skype sent' });
         } catch (error) {
             next(error);
         }
@@ -158,7 +158,7 @@ export class GitController {
                 }
             }
             await this.skypeService.send(message.join('\n'));
-            res.status(201).json({data: {}, message: message.join('\n')});
+            res.status(201).json({ data: {}, message: message.join('\n') });
         } catch (error) {
             next(error);
         }
@@ -203,7 +203,7 @@ export class GitController {
             }
 
             this.skypeService.send(message.join('\n'));
-            res.status(201).json({data: {}, message: message.join('\n')});
+            res.status(201).json({ data: {}, message: message.join('\n') });
         } catch (error) {
             next(error);
         }
@@ -232,7 +232,7 @@ export class GitController {
                 }
             }
             this.skypeService.send(message.join('\n'));
-            res.status(201).json({data: {}, message: message.join('\n')});
+            res.status(201).json({ data: {}, message: message.join('\n') });
         } catch (error) {
             next(error);
         }
@@ -242,7 +242,7 @@ export class GitController {
             const body: GitRequest = req.body;
             console.log(body, req.header('Authorization'));
 
-            res.status(201).json({data: {}, message: 'log'});
+            res.status(201).json({ data: {}, message: 'log' });
         } catch (error) {
             next(error);
         }

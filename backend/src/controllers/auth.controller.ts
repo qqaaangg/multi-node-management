@@ -25,7 +25,7 @@ export class AuthController {
   @UseBefore(ValidationMiddleware(AuthUserDto))
   async logIn(@Res() res: Response, @Body() userData: User) {
     const { cookie, findUser } = await this.auth.login(userData);
-    
+
     res.setHeader('Set-Cookie', [`${cookie}; SameSite=None; Secure`]);
     return { data: findUser, message: 'login' };
   }

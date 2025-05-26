@@ -1,4 +1,4 @@
-import { IsString, IsInt, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsInt, IsNotEmpty } from 'class-validator';
 
 export class CreateDemom2DTO {
   @IsString()

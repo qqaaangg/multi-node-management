@@ -1,18 +1,9 @@
 <!-- src/components/magento/LogTable.vue -->
 <template>
     <div class="card">
-        <DataTable
-            :value="data"
-            :rows="10" :rowsPerPageOptions="[10, 20, 50]"
-            :globalFilterFields="['name', 'createdBy', 'action']"
-            v-model:filters="filters"
-            filterDisplay="row"
-            paginator
-            resizableColumns
-            columnResizeMode="fit"
-            showGridlines
-            tableStyle="min-width: 50rem"
-        >
+        <DataTable :value="data" :rows="10" :rowsPerPageOptions="[10, 20, 50]"
+            :globalFilterFields="['name', 'createdBy', 'action']" v-model:filters="filters" filterDisplay="row"
+            paginator resizableColumns columnResizeMode="fit" showGridlines tableStyle="min-width: 50rem">
             <template #empty> No data found. </template>
             <template #loading> Loading data. Please wait. </template>
             <Column field="createdAt" header="Time"></Column>
@@ -21,7 +12,8 @@
                     {{ data.createdBy }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
-                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by member" />
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()"
+                        placeholder="Search by member" />
                 </template>
             </Column>
             <Column field="name" header="Name" sortable>
@@ -29,7 +21,8 @@
                     {{ data.name }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
-                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by name" />
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()"
+                        placeholder="Search by name" />
                 </template>
             </Column>
             <Column field="action" header="Action" sortable>
@@ -37,7 +30,8 @@
                     {{ data.action }}
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
-                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()" placeholder="Search by action" />
+                    <InputText v-model="filterModel.value" type="text" @input="filterCallback()"
+                        placeholder="Search by action" />
                 </template>
             </Column>
             <Column field="detail" header="Log"></Column>
@@ -49,10 +43,10 @@
 import { computed, defineProps, ref } from 'vue'
 import { FilterMatchMode } from '@primevue/core/api';
 const props = defineProps({
-  logs: {
-    type: Array,
-    required: true
-  }
+    logs: {
+        type: Array,
+        required: true
+    }
 })
 const data = computed(() => props.logs);
 

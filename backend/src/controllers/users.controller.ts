@@ -19,7 +19,7 @@ export class UserController {
     const findAllUsersData: User[] = await this.user.findAllUser();
     return { data: findAllUsersData, message: 'findAll' };
   }
-  
+
   @Get('/user')
   @UseBefore(AuthMiddleware)
   async getCurrentUser(@Req() req: RequestWithUser) {
@@ -48,14 +48,14 @@ export class UserController {
   @UseBefore(ValidationMiddleware(CreateUserDto, true))
   @OpenAPI({ summary: 'Update a user' })
   async updateUser(@Param('id') userId: number, @Body() userData: User) {
-    const updateUserData: User[] = await this.user.updateUser(userId, userData);
+    const updateUserData: User = await this.user.updateUser(userId, userData);
     return { data: updateUserData, message: 'updated' };
   }
 
   @Delete('/users/:id')
   @OpenAPI({ summary: 'Delete a user' })
   async deleteUser(@Param('id') userId: number) {
-    const deleteUserData: User[] = await this.user.deleteUser(userId);
+    const deleteUserData: User = await this.user.deleteUser(userId);
     return { data: deleteUserData, message: 'deleted' };
   }
 }

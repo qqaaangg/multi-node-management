@@ -36,7 +36,7 @@ export class Rdsm2Controller {
       hyvaCheckoutVersion,
       ...rdsm2Data
     } = rawData;
-    
+
     rdsm2Data.latestBuild = await getLatestBuildId('rdsm2');
     const createRdsm2 = await this.rdsm2.createRdsm2(rdsm2Data, themeData);
     return { data: createRdsm2, message: 'created' };

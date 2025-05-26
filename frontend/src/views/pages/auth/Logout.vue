@@ -17,7 +17,7 @@ const handleLogout = async () => {
             },
             credentials: 'include'
         });
-        
+
         await new Promise(resolve => setTimeout(resolve, 1000));
         router.push('/auth/login');
     } catch (error) {
@@ -26,7 +26,7 @@ const handleLogout = async () => {
 }
 
 onMounted(() => {
-  handleLogout()
+    handleLogout()
 })
 </script>
 <template>

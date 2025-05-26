@@ -1,7 +1,7 @@
-import {Router} from 'express';
-import {GitController} from '@controllers/git.controller';
-import {AutotestController} from '@controllers/autotest.controller';
-import {Routes} from '@interfaces/routes.interface';
+import { Router } from 'express';
+import { GitController } from '@controllers/git.controller';
+import { AutotestController } from '@controllers/autotest.controller';
+import { Routes } from '@interfaces/routes.interface';
 
 export class InternalRoute implements Routes {
     public router = Router();

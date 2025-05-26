@@ -2,74 +2,41 @@
     <div class="card flex justify-center">
         <ConfirmDialog></ConfirmDialog>
         <BlockUI :blocked="isLoading" :fullScreen="true"></BlockUI>
-        <ProgressSpinner v-show="isLoading" class="overlay"/>
+        <ProgressSpinner v-show="isLoading" class="overlay" />
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
                 <label for="demo">Demosite</label>
                 <div class="flex items-center gap-4">
-                    <Select 
-                        name="demo"
-                        :options="demos"
-                        :disabled="!updateForm"
-                        optionLabel="name"
-                        v-model="formData.demo"
-                        fluid
-                        filter
-                    />
-                    <Checkbox
-                        v-model="updateForm"
-                        @change="doUpdate()" 
-                        name="update"
-                        size="large"
-                        binary
-                    />
+                    <Select name="demo" :options="demos" :disabled="!updateForm" optionLabel="name"
+                        v-model="formData.demo" fluid filter />
+                    <Checkbox v-model="updateForm" @change="doUpdate()" name="update" size="large" binary />
                     <label for="update">Update</label>
                 </div>
                 <Message v-if="updateForm && formData.demo" severity="secondary">
-                    <Button
-                        as="a"
-                        icon="pi pi-external-link"
-                        variant="link"
-                        :label="formData.demo.domain"
-                        :href="formData.demo.domain"
-                        target="_blank"
-                        rel="noopener"
-                    />
+                    <Button as="a" icon="pi pi-external-link" variant="link" :label="formData.demo.domain"
+                        :href="formData.demo.domain" target="_blank" rel="noopener" />
                 </Message>
 
                 <label for="subdomain" v-if="!updateForm">Subdomain</label>
-                <InputText name="subdomain" type="text" v-if="!updateForm" v-model="formData.subdomain"/>
+                <InputText name="subdomain" type="text" v-if="!updateForm" v-model="formData.subdomain" />
 
                 <label for="magento" v-if="!updateForm">Magento Version</label>
-                <Select
-                    name="magento"
-                    :options="magentoVersions"
-                    optionLabel="name"
-                    placeholder="Select magento version"
-                    fluid 
-                    v-model="formData.magento"
-                    v-if="!updateForm"/>
+                <Select name="magento" :options="magentoVersions" optionLabel="name"
+                    placeholder="Select magento version" fluid v-model="formData.magento" v-if="!updateForm" />
                 <Fieldset legend="Modules">
-                    <AutoComplete
-                        v-model="selectedModule"
-                        optionLabel="name"
-                        :suggestions="filteredModules"
-                        @item-select="addModule"
-                        @complete="searchModule"
-                        dropdown
-                        size="medium"
-                        fluid
-                    />
+                    <AutoComplete v-model="selectedModule" optionLabel="name" :suggestions="filteredModules"
+                        :invalid="updateValid" @item-select="addModule" @complete="searchModule" dropdown size="medium"
+                        fluid />
                     <DataTable :value="selectedModules" showGridlines>
                         <Column field="name" header="Name" style="width: 50%"></Column>
                         <Column field="branch" header="Branch" style="width: 25%">
                             <template #body="{ data }">
-                                <InputText v-model="data.branch" autofocus fluid/>
+                                <InputText v-model="data.branch" autofocus fluid />
                             </template>
                         </Column>
                         <Column field="tag" header="Tag" style="width: 20%">
                             <template #body="{ data }">
-                                <InputText v-model="data.tag" autofocus fluid/>
+                                <InputText v-model="data.tag" autofocus fluid />
                             </template>
                         </Column>
                         <Column header="Action" style="width: 5%">
@@ -80,27 +47,16 @@
                     </DataTable>
                 </Fieldset>
                 <label for="theme">Theme</label>
-                <Select
-                    name="theme"
-                    :options="themes"
-                    v-model="formData.theme"
-                    optionLabel="name"
-                    placeholder="Select theme version"
-                    fluid />
+                <Select name="theme" :options="themes" :invalid="updateValid" v-model="formData.theme"
+                    optionLabel="name" placeholder="Select theme version" fluid />
                 <Fieldset legend="Customize Hyva" v-if="formData.theme.code == 'hyva'">
                     <div class="flex flex-col gap-2">
                         <label for="hyvaversion">Hyva Default Theme Version</label>
-                        <InputText
-                            name="hyvaversion"
-                            type="text"
-                            v-model="formData.hyvaVersion"
-                            placeholder="Example: 1.3.9"/>
+                        <InputText name="hyvaversion" type="text" v-model="formData.hyvaVersion"
+                            placeholder="Example: 1.3.9" />
                         <label for="hyvacheckout">Hyva Checkout Version</label>
-                        <InputText
-                            name="hyvacheckout"
-                            type="text"
-                            v-model="formData.hyvaCheckoutVersion"
-                            placeholder="Example: 1.1.17"/>
+                        <InputText name="hyvacheckout" type="text" v-model="formData.hyvaCheckoutVersion"
+                            placeholder="Example: 1.1.17" />
                     </div>
                 </Fieldset>
                 <br>
@@ -110,30 +66,10 @@
         </div>
     </div>
     <div class="flex flex-row justify-center items-center gap-3">
-        <Button
-            v-if="updateForm"
-            severity="info"
-            label="Reset"
-            class="sm:w-48"
-            @click="resetDemo($event)"/>
-        <Button
-            v-if="updateForm"
-            severity="primary"
-            label="Update"
-            class="sm:w-48"
-            @click="updateDemo()"/>
-        <Button
-            v-if="updateForm"
-            severity="info"
-            label="Setup Backup"
-            class="sm:w-48"
-            @click="backupDemo($event)"/>
-        <Button
-            v-if="!updateForm"
-            severity="primary"
-            label="Create"
-            class="sm:w-64"
-            @click="createDemo()"/>
+        <Button v-if="updateForm" severity="info" label="Reset" class="sm:w-48" @click="resetDemo($event)" />
+        <Button v-if="updateForm" severity="primary" label="Update" class="sm:w-48" @click="updateDemo()" />
+        <Button v-if="updateForm" severity="info" label="Setup Backup" class="sm:w-48" @click="backupDemo($event)" />
+        <Button v-if="!updateForm" severity="primary" label="Create" class="sm:w-64" @click="createDemo()" />
     </div>
 </template>
 
@@ -163,23 +99,23 @@ const selectedModules = ref([]);
 const filteredModules = ref();
 
 const formData = reactive({
-  demo: demos[0],
-  subdomain: '',
-  magento: {},
-  theme: {
-    name: 'Luma',
-    code: 'luma'
-  },
-  hyvaVersion: '',
-  hyvaCheckoutVersion: '',
-  modules: selectedModules.value
+    demo: '',
+    subdomain: '',
+    magento: {},
+    theme: {
+        name: 'Luma',
+        code: 'luma'
+    },
+    hyvaVersion: '',
+    hyvaCheckoutVersion: '',
+    modules: selectedModules.value
 });
 
 const userId = parseInt(getCookie('userId')) || 494;
 
 onMounted(() => {
     Demom2ModelService.getListDemo().then((data) => (demos.value = data));
-    
+
     ModuleService.getModules().then((data) => (modules.value = data));
     VersionService.getDemoVersions().then((data) => {
         formData.magento = data[0];
@@ -211,6 +147,7 @@ const removeModule = (module) => {
 };
 
 const updateForm = ref(false);
+const updateValid = ref(false);
 
 const doUpdate = () => {
     updateForm.value = updateForm.value ? true : false;
@@ -229,30 +166,38 @@ const SEARCH_MODULE = 1500;
 const CONFIG_SETUP = 4000;
 
 const validateForm = async () => {
-  const errors = [];
-  
-  if (!updateForm.value) {
-    if (!formData.subdomain) {
-      errors.push('Subdomain is required');
-    } else if (!/^[a-zA-Z0-9-]+$/.test(formData.subdomain)) {
-      errors.push('Subdomain can only contain letters, numbers and -');
+    const errors = [];
+
+    if (!updateForm.value) {
+        if (!formData.subdomain) {
+            errors.push('Subdomain is required');
+        } else if (!/^[a-zA-Z0-9-]+$/.test(formData.subdomain)) {
+            errors.push('Subdomain can only contain letters, numbers and -');
+        }
+    } else {
+        if (selectedModules.value.length < 1 && formData.theme.code == 'luma') {
+            errors.push('Please select modules/theme for the update.');
+            updateValid.value = true;
+            setInterval(() => {
+                updateValid.value = false;
+            }, 5000);
+        }
     }
-  }
 
-  if (errors.length > 0) {
-    errors.forEach(error => {
-        toast.add({
-            severity: 'error',
-            summary: 'Error',
-            group: 'br',
-            detail: error,
-            life: 5000
+    if (errors.length > 0) {
+        errors.forEach(error => {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                group: 'br',
+                detail: error,
+                life: 5000
+            });
         });
-    });
-    return false;
-  }
+        return false;
+    }
 
-  return true;
+    return true;
 }
 
 const createDemo = async () => {
@@ -260,16 +205,16 @@ const createDemo = async () => {
     if (!validate) {
         return;
     }
-    const estimate = SEARCH_MODULE*selectedModules.value.length+CONFIG_SETUP;
+    const estimate = SEARCH_MODULE * selectedModules.value.length + CONFIG_SETUP;
     isLoading.value = true;
     setTimeout(() => {
         isLoading.value = false;
     }, estimate);
     try {
-        const subdomain = formData.subdomain.toLowerCase().replaceAll(' ','-');
+        const subdomain = formData.subdomain.toLowerCase().replaceAll(' ', '-');
         const domain = `https://${subdomain}.demom2.bsscommerce.com/`;
-        const username = subdomain.replaceAll('-','_');
-        const name = username.replaceAll('_',' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');        
+        const username = subdomain.replaceAll('-', '_');
+        const name = username.replaceAll('_', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
         const response = await api.post(`demo`, {
             domain: domain,
             name: name,
@@ -287,7 +232,7 @@ const createDemo = async () => {
                 'Content-Type': 'application/json'
             }
         });
-        
+
         resultBlock.value = {
             "visible": true,
             "success": true,
@@ -310,7 +255,7 @@ const createDemo = async () => {
             "link": `error`,
             "message": error.response.data.message
         }
-        
+
         toast.add({
             severity: 'error',
             summary: 'Error',
@@ -321,12 +266,13 @@ const createDemo = async () => {
     }
 }
 
-const updateDemo = async () => {    
+const updateDemo = async () => {
     const validate = await validateForm();
     if (!validate) {
         return;
     }
-    const estimate = SEARCH_MODULE*selectedModules.value.length+CONFIG_SETUP;
+    
+    const estimate = SEARCH_MODULE * selectedModules.value.length + CONFIG_SETUP;
     isLoading.value = true;
     setTimeout(() => {
         isLoading.value = false;
@@ -368,7 +314,7 @@ const updateDemo = async () => {
             "link": `error`,
             "message": error.response.data.message
         }
-        
+
         toast.add({
             severity: 'error',
             summary: 'Error',
@@ -474,7 +420,7 @@ const doBackup = async () => {
             "link": `error`,
             "message": error.response.data.message
         }
-        
+
         toast.add({
             severity: 'error',
             summary: 'Error',
@@ -521,7 +467,7 @@ const doReset = async () => {
             "link": `error`,
             "message": error.response.data.message
         }
-        
+
         toast.add({
             severity: 'error',
             summary: 'Error',
@@ -533,14 +479,12 @@ const doReset = async () => {
 
 </script>
 <style scoped>
-
 .overlay {
-    position:fixed !important;
+    position: fixed !important;
     top: 0;
     left: 0;
     width: 100% !important;
     height: 100% !important;
     z-index: 100;
 }
-
 </style>

@@ -17,9 +17,9 @@ export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
   public fullName: string;
-  
+
   public roleId?: number;
-  
+
   public positionId?: number;
 }
 
@@ -29,9 +29,9 @@ export class UpdateUserDto {
   @MinLength(6)
   @MaxLength(32)
   public password: string;
-  
+
   public userId?: number;
-  
+
   public roleId?: number;
 
   public positionId?: number;
@@ -43,7 +43,7 @@ export class AuthUserDto {
   @MinLength(6)
   @MaxLength(32)
   public password: string;
-  
+
   @IsEmail()
   @IsNotEmpty()
   public email: string;

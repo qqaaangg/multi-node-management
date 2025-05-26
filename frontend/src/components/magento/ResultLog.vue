@@ -3,32 +3,21 @@
   <div v-if="visible">
     <Fieldset legend="Result" v-if="success">
       <p class="m-0">Status: <span class="font-bold text-blue-500">processing</span></p>
-      <span>Link log: 
-        <Button
-          as="a"
-          icon="pi pi-external-link"
-          variant="link"
-          label="Jenkins Log"
-          :href="link_log"
-          target="_blank"
+      <span>Link log:
+        <Button as="a" icon="pi pi-external-link" variant="link" label="Jenkins Log" :href="link_log" target="_blank"
           rel="noopener" />
       </span>
       <p>Access: devbss/bss123@#</p>
       <hr>
-      <span>Link admin: 
-        <Button
-          as="a"
-          icon="pi pi-external-link"
-          variant="link" label="Link Admin"
-          :href="link"
-          target="_blank"
+      <span>Link admin:
+        <Button as="a" icon="pi pi-external-link" variant="link" label="Link Admin" :href="link" target="_blank"
           rel="noopener" />
       </span>
       <p>Access: {{ access }}</p>
     </Fieldset>
     <Fieldset legend="Result" v-if="!success">
       <p class="m-0">Status: <span class="font-bold text-red-500">failed</span></p>
-      <p class="m-0">Error: 
+      <p class="m-0">Error:
       </p>
       <code>
             {{ message }}

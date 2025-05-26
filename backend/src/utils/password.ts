@@ -2,9 +2,9 @@ const charsList = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy
 
 export const createPassword = (length = 16) => {
     let password = '';
-    for(let i = 0; i < length; i++){
-       const charIndex = Math.round(Math.random() * charsList.length);
-       password += charsList.charAt(charIndex);
+    for (let i = 0; i < length; i++) {
+        const charIndex = Math.round(Math.random() * charsList.length);
+        password += charsList.charAt(charIndex);
     }
     return password;
 };

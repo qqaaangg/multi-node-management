@@ -21,7 +21,7 @@ export class CreateRdsm2DTO {
 
   @IsInt()
   public latestBuild: number;
-  
+
   public modules?: object;
 }
 
@@ -42,7 +42,7 @@ export class UpdateRdsm2DTO {
 
   @IsInt()
   public latestBuild: number;
-  
+
   @IsInt()
   @IsNotEmpty()
   public jenkinsBuildId: number;
@@ -58,7 +58,7 @@ export class ActionRdsm2DTO {
   @IsInt()
   @IsNotEmpty()
   public userId: number;
-  
+
   @IsInt()
   @IsNotEmpty()
   public latestBuild: number;

@@ -1,6 +1,6 @@
-import {Container, Service} from 'typedi';
-import {execSync} from 'child_process';
-import {SkypeService} from "@services/skype.service";
+import { Container, Service } from 'typedi';
+import { execSync } from 'child_process';
+import { SkypeService } from "@services/skype.service";
 
 @Service()
 export class AutotestService {

@@ -28,16 +28,16 @@ export class Demom2Service {
       orderBy: {
         name: 'asc'
       }
-    });    
+    });
     return all;
   }
 
   public async createDemom2(
-      demom2Data: CreateDemom2DTO,
-      themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string},
-      userId: number,
-      jenkinsBuildId: number
-  ): Promise<{code?: number, message?: string, link_log?: string}> {
+    demom2Data: CreateDemom2DTO,
+    themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string },
+    userId: number,
+    jenkinsBuildId: number
+  ): Promise<{ code?: number, message?: string, link_log?: string }> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { username: demom2Data.username } });
     if (findOne) return {
       "code": 409,
@@ -51,18 +51,18 @@ export class Demom2Service {
         name: "Core",
         branch: "master"
       }, {
-        code: 56,
-        name: "Demo Notices",
-        branch: "master"
-      }, {
-        code: 68,
-        name: "Form Key Update",
-        branch: "master"
-      }, {
-        code: 182,
-        name: "Reindex",
-        branch: "master"
-      }
+      code: 56,
+      name: "Demo Notices",
+      branch: "master"
+    }, {
+      code: 68,
+      name: "Form Key Update",
+      branch: "master"
+    }, {
+      code: 182,
+      name: "Reindex",
+      branch: "master"
+    }
     );
     let customConfig = 'composer config repositories.bsscommerce/formkey-update git https://x-gitlab.bsscommerce.com/bsssupport/package_m2_formkeyupdate.git && '
 
@@ -89,7 +89,7 @@ export class Demom2Service {
     });
     const params = {
       username: demom2Data.username,
-      dirName: demom2Data.path.replace('/var/www/html/', ''),      
+      dirName: demom2Data.path.replace('/var/www/html/', ''),
       domain: demom2Data.domain,
       magentoZip: demom2Data.magentoVersion,
       redisDb: demom2Entity.id
@@ -108,9 +108,9 @@ export class Demom2Service {
     vhostTemplate(await this.findAll());
     vhostSslTemplate(await this.findAll());
     const moduleCmd = await installModulesCommand(modulesArray, customConfig);
-    
-    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
-    
+
+    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
+
 
     await this.jenkinCreateDemom2({
       ...params,
@@ -126,7 +126,7 @@ export class Demom2Service {
 
   public async updateDemom2(
     demom2Data: UpdateDemom2DTO,
-    themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string}
+    themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }
   ): Promise<Demom2> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { username: demom2Data.username } });
     if (!findOne) return {
@@ -139,11 +139,11 @@ export class Demom2Service {
     const modulesArray = Object.values(demom2Data.modules);
     const existingModules = modulesBefore ? modulesBefore.split(',') : [];
     const newModuleNames = modulesArray.map(m => m.name);
-    
+
     const filteredExisting = existingModules.filter(m => {
       !newModuleNames.includes(m.split('branch')[0]) || !newModuleNames.includes(m.split('tag')[0])
     });
-    
+
     if (themeData.name === 'hyva') {
       modulesArray.push(
         {
@@ -153,7 +153,7 @@ export class Demom2Service {
         }
       );
     }
-    
+
     if (modulesArray.length > 0) {
       const combinedModules = [...filteredExisting];
       modulesArray.forEach((item) => {
@@ -171,7 +171,7 @@ export class Demom2Service {
         modules: modules
       }
     });
-    
+
     await this.addLog({
       name: findOne.name,
       action: 'update',
@@ -179,10 +179,10 @@ export class Demom2Service {
       category: 4,
       userId: demom2Data.userId
     });
-    
+
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
-    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
-  
+    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
+
     const demom2Env = createDenvEnvironment(findOne.magentoVersion);
     await this.jenkinUpdateDemom2({
       username: findOne.username,
@@ -204,7 +204,7 @@ export class Demom2Service {
       "code": 409,
       "message": `This demom2 does not exist`
     };
-    
+
     await this.addLog({
       name: findOne.name,
       action: 'backup',
@@ -236,13 +236,13 @@ export class Demom2Service {
       category: 4,
       userId: demom2Data.userId
     });
-    
-    await this.jenkinResetDemom2({ 
+
+    await this.jenkinResetDemom2({
       username: findOne.username,
       db: findOne.db,
       php: findOne.php,
       dirName: findOne.path.replace('/var/www/html/', '')
-     });
+    });
     return {
       link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
@@ -254,7 +254,7 @@ export class Demom2Service {
       "code": 409,
       "message": `This demom2 does not exist`
     };
-    
+
     await this.addLog({
       name: findOne.name,
       action: 'delete',
@@ -267,7 +267,7 @@ export class Demom2Service {
     vhostTemplate(await this.findAll());
     vhostSslTemplate(await this.findAll());
 
-    await this.jenkinDeleteDemom2({ 
+    await this.jenkinDeleteDemom2({
       username: findOne.username,
       db: findOne.db
     });
@@ -287,7 +287,7 @@ export class Demom2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -321,7 +321,7 @@ export class Demom2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -358,7 +358,7 @@ export class Demom2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -404,7 +404,7 @@ export class Demom2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -413,7 +413,7 @@ export class Demom2Service {
             action: 'create',
             username: parameters.username,
             dir_name: parameters.dirName,
-            domain: parameters.domain, 
+            domain: parameters.domain,
             magento2_source: parameters.magentoZip,
             php: parameters.php,
             search_prefix_config: parameters.searchPrefix,
@@ -454,7 +454,7 @@ export class Demom2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {

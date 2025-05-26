@@ -1,7 +1,7 @@
 
 import axios from 'axios';
 import fs from 'fs';
-import { JENKINS_HOST, JENKINS_AUTHENTICATION} from '@config';
+import { JENKINS_HOST, JENKINS_AUTHENTICATION } from '@config';
 import { logger } from '@utils/logger';
 
 const getLatestBuildId = async (job: string): Promise<number> => {
@@ -11,7 +11,7 @@ const getLatestBuildId = async (job: string): Promise<number> => {
         'Content-Type': 'application/json'
       },
       auth: {
-        username: 'admin', 
+        username: 'admin',
         password: JENKINS_AUTHENTICATION
       },
     });
@@ -32,7 +32,7 @@ const resetJobConfiguration = async (job: string): Promise<void> => {
         'Content-Type': 'application/xml'
       },
       auth: {
-        username: 'admin', 
+        username: 'admin',
         password: JENKINS_AUTHENTICATION
       },
     });
@@ -52,12 +52,12 @@ const checkJobParameterization = async (job: string): Promise<void> => {
 
     const configXml = response.data;
     const hasParameters = configXml.includes('<hudson.model.StringParameterDefinition>');
-    
+
     if (!hasParameters) {
       await resetJobConfiguration(job);
     }
   } catch (error) {
     logger.error(JSON.stringify(error));
   }
-} 
-export { getLatestBuildId, checkJobParameterization }
+}
+export { getLatestBuildId, checkJobParameterization, resetJobConfiguration }

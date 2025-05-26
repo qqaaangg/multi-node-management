@@ -25,6 +25,21 @@ const menuItems = ref([
                 label: 'Action Log',
                 icon: 'pi pi-fw pi-user-edit',
                 route: '/devsite/log'
+            },
+            {
+                separator: true
+            },
+            {
+                label: 'Mailpit',
+                icon: 'pi pi-fw pi-envelope',
+                url: 'https://mailpit.rdsm2.bsscommerce.com',
+                target: '_blank'
+            },
+            {
+                label: 'Blog',
+                icon: 'pi pi-fw pi-file-word',
+                url: 'https://sharing.rdsm2.bsscommerce.com/',
+                target: '_blank'
             }
         ]
     },
@@ -37,11 +52,6 @@ const menuItems = ref([
                 icon: 'pi pi-fw pi-briefcase',
                 route: '/demo/create'
             },
-            // {
-            //     label: 'List',
-            //     icon: 'pi pi-fw pi-list',
-            //     route: '/demo/list'
-            // },
             {
                 label: 'Action Log',
                 icon: 'pi pi-fw pi-user-edit',

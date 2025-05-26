@@ -72,6 +72,6 @@ export class ComposerController {
       logger.error(JSON.stringify(error));
     } finally {
       response.end();
-    } 
+    }
   }
 }

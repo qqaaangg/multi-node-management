@@ -4,7 +4,7 @@ import { Rdsm2 } from '@interfaces/devsite.interface';
 import { CreateRdsm2DTO, UpdateRdsm2DTO, ActionRdsm2DTO } from '@dtos/devsite.dto';
 import { PrismaClient } from '@prisma/client';
 import { createPassword } from '@utils/password';
-import { installModulesCommand} from '@utils/git';
+import { installModulesCommand } from '@utils/git';
 import { JENKINS_HOST, JENKINS_TOKEN_RDSM2, JENKINS_AUTHENTICATION, LINK_LOG } from '@config';
 import { Container } from 'typedi';
 import { ModuleService } from '@services/magento.service';
@@ -33,14 +33,14 @@ export class Rdsm2Service {
         }
       }
     });
-    
+
     return all.map(item => ({
       ...item,
       created_by: item.user?.fullName,
       user: undefined
     }));
   }
-  
+
   public async findAllActive(): Promise<Rdsm2[]> {
     const list: Rdsm2[] = await this.rdsm2.findMany({
       where: {
@@ -55,11 +55,11 @@ export class Rdsm2Service {
         nginxConfig: true
       }
     });
-    
+
     return list;
   }
 
-  public async createRdsm2(rdsm2Data: CreateRdsm2DTO, themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string}): Promise<Rdsm2> {
+  public async createRdsm2(rdsm2Data: CreateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<Rdsm2> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
     if (findOne) return {
       "code": 409,
@@ -76,10 +76,10 @@ export class Rdsm2Service {
     let modules = '';
     const modulesArray = Object.values(rdsm2Data.modules);
     if (modulesArray.length > 0) {
-        modulesArray.forEach((item, index) => {
-          modules += item.name;
-          modules += item.branch ? ` branch ${item.branch}` : item.tag ? ` tag ${item.tag}` : '';
-          modules += index === modulesArray.length - 1 ? '' : ',';
+      modulesArray.forEach((item, index) => {
+        modules += item.name;
+        modules += item.branch ? ` branch ${item.branch}` : item.tag ? ` tag ${item.tag}` : '';
+        modules += index === modulesArray.length - 1 ? '' : ',';
       });
     }
     await this.rdsm2.create({
@@ -93,17 +93,17 @@ export class Rdsm2Service {
     vhostTemplate(await this.findAllActive());
     const params = {
       username: rdsm2Data.username,
-      dirName: rdsm2Data.subdomain,      
+      dirName: rdsm2Data.subdomain,
       domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`,
       password: newPassword,
       magentoZip: rdsm2Data.magentoVersion
     };
-    
+
     const rdsm2Env = createDenvEnvironment(rdsm2Data.magentoVersion);
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
 
-    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
-    
+    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
+
     await this.jenkinCreateRdsm2({
       ...params,
       ...rdsm2Env,
@@ -116,7 +116,7 @@ export class Rdsm2Service {
     };
   }
 
-  public async updateRdsm2(rdsm2Data: UpdateRdsm2DTO, themeData: {name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string}): Promise<Rdsm2> {
+  public async updateRdsm2(rdsm2Data: UpdateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<Rdsm2> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
     if (!findOne) return {
       "code": 409,
@@ -134,11 +134,11 @@ export class Rdsm2Service {
     const modulesArray = Object.values(rdsm2Data.modules);
     const existingModules = modulesBefore ? modulesBefore.split(',') : [];
     const newModuleNames = modulesArray.map(m => m.name);
-    
+
     const filteredExisting = existingModules.filter(m => {
       !newModuleNames.includes(m.split('branch')[0]) || !newModuleNames.includes(m.split('tag')[0])
     });
-    
+
     if (modulesArray.length > 0) {
       const combinedModules = [...filteredExisting];
       modulesArray.forEach((item) => {
@@ -158,10 +158,10 @@ export class Rdsm2Service {
         latestBuild: rdsm2Data.latestBuild
       }
     });
-    
+
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
-    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };    
-  
+    const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
+
     await this.jenkinUpdateRdsm2({
       username: rdsm2Data.username,
       dbHost: 'db',
@@ -176,7 +176,7 @@ export class Rdsm2Service {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
-  
+
   public async createAccessRdsm2(rdsm2Data: CreateRdsm2DTO): Promise<Rdsm2> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
     if (findOne) return {
@@ -191,7 +191,7 @@ export class Rdsm2Service {
       userId: rdsm2Data.userId
     });
     const newPassword = createPassword();
-    
+
     await this.rdsm2.create({
       data: {
         ...rdsm2Data,
@@ -200,13 +200,13 @@ export class Rdsm2Service {
       }
     });
     const params = {
-        username: rdsm2Data.username,
-        password: newPassword,
-        dir_name: rdsm2Data.subdomain,      
-        domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`
+      username: rdsm2Data.username,
+      password: newPassword,
+      dir_name: rdsm2Data.subdomain,
+      domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`
     }
     const rdsm2Env = await createDenvEnvironment(rdsm2Data.magentoVersion);
-    await this.jenkinCreateAccessRdsm2({...params, ...rdsm2Env});
+    await this.jenkinCreateAccessRdsm2({ ...params, ...rdsm2Env });
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
@@ -226,7 +226,7 @@ export class Rdsm2Service {
       category: 1,
       userId: rdsm2Data.userId
     });
-    
+
     await this.rdsm2.update({
       where: { id: rdsm2Data.id },
       data: {
@@ -235,8 +235,8 @@ export class Rdsm2Service {
       }
     });
     const params = {
-        username: findOne.username,
-        dir_name: findOne.subdomain
+      username: findOne.username,
+      dir_name: findOne.subdomain
     }
     await this.jenkinStartRdsm2({ ...params });
     return {
@@ -258,7 +258,7 @@ export class Rdsm2Service {
       category: 1,
       userId: rdsm2Data.userId
     });
-    
+
     await this.rdsm2.update({
       where: { id: rdsm2Data.id },
       data: {
@@ -267,8 +267,8 @@ export class Rdsm2Service {
       }
     });
     const params = {
-        username: findOne.username,
-        dir_name: findOne.subdomain
+      username: findOne.username,
+      dir_name: findOne.subdomain
     }
     await this.jenkinStopRdsm2({ ...params });
     return {
@@ -290,10 +290,10 @@ export class Rdsm2Service {
       category: 1,
       userId: rdsm2Data.userId
     });
-    await this.rdsm2.delete({ where: { id: rdsm2Data.id }} );
+    await this.rdsm2.delete({ where: { id: rdsm2Data.id } });
     const params = {
-        username: findOne.username,
-        dir_name: findOne.subdomain
+      username: findOne.username,
+      dir_name: findOne.subdomain
     }
     await this.jenkinDeleteRdsm2({ ...params });
     return {
@@ -312,7 +312,7 @@ export class Rdsm2Service {
           'Content-Type': 'application/json'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -345,7 +345,7 @@ export class Rdsm2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -379,7 +379,7 @@ export class Rdsm2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -417,7 +417,7 @@ export class Rdsm2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -468,7 +468,7 @@ export class Rdsm2Service {
           'Content-Type': 'multipart/form-data'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {
@@ -478,7 +478,7 @@ export class Rdsm2Service {
             username: parameters.username,
             password: parameters.password,
             dir_name: parameters.dirName,
-            domain: parameters.domain, 
+            domain: parameters.domain,
             magento2_source: parameters.magentoZip,
             db_name: parameters.dbName,
             db_password: parameters.dbPassword,
@@ -520,7 +520,7 @@ export class Rdsm2Service {
           'Content-Type': 'application/json'
         },
         auth: {
-          username: 'admin', 
+          username: 'admin',
           password: JENKINS_AUTHENTICATION
         },
         params: {

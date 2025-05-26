@@ -8,14 +8,14 @@ export class CreateLogDto {
   @IsString()
   @IsNotEmpty()
   public action: string;
-  
+
   @IsInt()
   @IsNotEmpty()
   public category: number;
-  
+
   @IsString()
   public detail?: string;
-  
+
   @IsInt()
   @IsNotEmpty()
   public userId: number;

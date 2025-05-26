@@ -1,8 +1,8 @@
-import {NextFunction, Request, Response} from 'express';
-import {GitRequest} from "@interfaces/gits.interface";
-import {Container} from "typedi";
-import {SkypeService} from "@services/skype.service";
-import {AutotestService} from "@services/autotest.service";
+import { NextFunction, Request, Response } from 'express';
+import { GitRequest } from "@interfaces/gits.interface";
+import { Container } from "typedi";
+import { SkypeService } from "@services/skype.service";
+import { AutotestService } from "@services/autotest.service";
 
 export class AutotestController {
     public autotestService = Container.get(AutotestService);
@@ -13,7 +13,7 @@ export class AutotestController {
 
             await this.autotestService.test();
 
-            res.status(201).json({data: {}, message: 'test'});
+            res.status(201).json({ data: {}, message: 'test' });
         } catch (error) {
             next(error);
         }

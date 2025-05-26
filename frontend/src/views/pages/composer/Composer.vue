@@ -4,38 +4,18 @@
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
                 <label for="module">Module:</label>
-                <AutoComplete
-                    name="module"
-                    v-model="module"
-                    optionLabel="name"
-                    :suggestions="filteredModules"
-                    @complete="searchModule"
-                    placeholder="Select Module"
-                    dropdown
-                    size="medium"
-                    fluid
-                />
-                <hr class="border-t border-gray-300">   
+                <AutoComplete name="module" v-model="module" optionLabel="name" :suggestions="filteredModules"
+                    @complete="searchModule" placeholder="Select Module" dropdown size="medium" fluid />
+                <hr class="border-t border-gray-300">
                 <br class="my-4">
-                
+
                 <div class="flex flex-row justify-center items-center gap-3">
-                    <Button
-                        severity="primary"
-                        label="Build"
-                        class="sm:w-64"
-                        @click="buildComposer()"/>
+                    <Button severity="primary" label="Build" class="sm:w-64" @click="buildComposer()" />
                 </div>
                 <div class="card" v-if="result">
                     <Message v-if="!error" severity="secondary" size="small">
-                        <Button
-                            as="a"
-                            icon="pi pi-external-link"
-                            variant="link"
-                            :href="jenkinLink"
-                            label="Link Log"
-                            target="_blank"
-                            rel="noopener"
-                        />
+                        <Button as="a" icon="pi pi-external-link" variant="link" :href="jenkinLink" label="Link Log"
+                            target="_blank" rel="noopener" />
                     </Message>
                     <Message v-if="error" severity="info" size="large">Error: {{ error }}</Message>
                 </div>
@@ -63,7 +43,7 @@ const jenkinLink = ref();
 
 const userId = parseInt(getCookie('userId')) || 494; //quangdv
 
-onMounted(() => {  
+onMounted(() => {
     ModuleService.getModules().then((data) => (modules.value = data));
 });
 
@@ -80,29 +60,29 @@ const searchModule = (event) => {
 const BUILD_COMPOSER = 10000;
 
 const validateForm = async () => {
-  const errors = [];
-  
-  if (!module) {
-      errors.push('Module is required');
-  }
+    const errors = [];
 
-  if (errors.length > 0) {
-    errors.forEach(error => {
-        toast.add({
-            severity: 'error',
-            summary: 'Error',
-            group: 'br',
-            detail: error,
-            life: 5000
+    if (!module) {
+        errors.push('Module is required');
+    }
+
+    if (errors.length > 0) {
+        errors.forEach(error => {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                group: 'br',
+                detail: error,
+                life: 5000
+            });
         });
-    });
-    return false;
-  }
+        return false;
+    }
 
-  return true;
+    return true;
 }
 
-const buildComposer = async () => {    
+const buildComposer = async () => {
     const validate = await validateForm();
     if (!validate) {
         return;
@@ -111,7 +91,7 @@ const buildComposer = async () => {
     setTimeout(() => {
         isLoading.value = false;
     }, BUILD_COMPOSER);
-    
+
     try {
         api.post(`composer/build`, {
             moduleId: module.value.code,
@@ -132,7 +112,7 @@ const buildComposer = async () => {
                 group: 'br',
                 life: 5000
             });
-        }).catch( error => {
+        }).catch(error => {
             isLoading.value = false;
             toast.add({
                 severity: 'error',
@@ -157,9 +137,7 @@ const buildComposer = async () => {
 
 </script>
 <style scoped>
-
-.--p-message-content-padding{
+.--p-message-content-padding {
     padding: 0;
 }
-
 </style>

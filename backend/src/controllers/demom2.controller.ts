@@ -29,7 +29,7 @@ export class Demom2Controller {
       name: rawData.theme,
       hyvaVersion: rawData.hyvaVersion || '*',
       hyvaCheckoutVersion: rawData.hyvaCheckoutVersion || '*'
-    };``
+    }; ``
     const {
       theme,
       hyvaVersion,

@@ -1,8 +1,8 @@
-import {Router} from 'express';
-import {PostController} from '@controllers/post.controller';
-import {AutotestController} from '@controllers/autotest.controller';
-import {Routes} from '@interfaces/routes.interface';
-import {n8nMiddleware} from "@middlewares/n8n.middleware";
+import { Router } from 'express';
+import { PostController } from '@controllers/post.controller';
+import { AutotestController } from '@controllers/autotest.controller';
+import { Routes } from '@interfaces/routes.interface';
+import { n8nMiddleware } from "@middlewares/n8n.middleware";
 
 export class ExternalRoute implements Routes {
     public router = Router();

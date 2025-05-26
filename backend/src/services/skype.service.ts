@@ -1,4 +1,4 @@
-import {Service} from 'typedi';
+import { Service } from 'typedi';
 import fetch from 'make-fetch-happen';
 
 @Service()
@@ -26,7 +26,7 @@ export class SkypeService {
             };
             await fetch(
                 `https://cicd.bssdev.cloud/post`,
-                {method: 'post', headers: headers, body: JSON.stringify(body)}
+                { method: 'post', headers: headers, body: JSON.stringify(body) }
             )
         } else {
             console.log('Project undefined')

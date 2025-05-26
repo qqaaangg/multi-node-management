@@ -34,7 +34,7 @@ export class UserService {
     if (findUser) throw new HttpException(409, `This email ${userData.email} already exists`);
 
     const hashedPassword = await hash(userData.password, 10);
-    const createUserData: User = await this.user.create({ data: { ...userData, password: hashedPassword} });
+    const createUserData: User = await this.user.create({ data: { ...userData, password: hashedPassword } });
     return createUserData;
   }
 
@@ -43,7 +43,7 @@ export class UserService {
     if (!findUser) throw new HttpException(409, "User doesn't exist");
 
     const hashedPassword = await hash(userData.password, 10);
-    const updateUserData = await this.user.update({ where: { id: userId }, data: { ...userData, password: hashedPassword} });
+    const updateUserData = await this.user.update({ where: { id: userId }, data: { ...userData, password: hashedPassword } });
     return updateUserData;
   }
 

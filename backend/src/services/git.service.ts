@@ -1,10 +1,10 @@
 import { Service } from 'typedi';
-import {GitRequest, GitRevertRequest} from "@interfaces/gits.interface";
+import { GitRequest, GitRevertRequest } from "@interfaces/gits.interface";
 import fetch from 'make-fetch-happen';
-import {HttpException} from "@exceptions/httpException";
-import {Request} from "express";
-import {BitbucketError, Branch, BranchRestrictions, Repository} from "@interfaces/bitbucket.interface";
-import {logger} from "@utils/logger";
+import { HttpException } from "@exceptions/httpException";
+import { Request } from "express";
+import { BitbucketError, Branch, BranchRestrictions, Repository } from "@interfaces/bitbucket.interface";
+import { logger } from "@utils/logger";
 
 @Service()
 export class GitService {
@@ -44,7 +44,7 @@ export class GitService {
     const headers = this.headers;
     await fetch(
       `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}`,
-      {method: 'get', headers: headers}
+      { method: 'get', headers: headers }
     ).then(res => {
       return res.json()
     }).then(body => {
@@ -65,7 +65,7 @@ export class GitService {
     const query = `destination.branch.name="${gitRevertRequest.destination}" AND source.branch.name="${gitRevertRequest.source}" AND state="MERGED"`
     return await fetch(
       `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/pullrequests/?q=${encodeURIComponent(query)}`,
-      {method: 'get', headers: headers}
+      { method: 'get', headers: headers }
     ).then(res => {
       if (res.status == 200) {
         return res.json();
@@ -84,7 +84,7 @@ export class GitService {
     const findQuery = `state = "OPEN" AND destination.branch.name = "${destination}" AND source.branch.name = "${source}"`;
     return await fetch(
       endpoint + '?q=' + findQuery,
-      {method: 'get', headers: headers}
+      { method: 'get', headers: headers }
     ).then(async res => {
       const body = await res.json();
       if (res.status >= 200 && res.status < 300) {
@@ -119,7 +119,7 @@ export class GitService {
     const existPR = await this.getPR(source, destination);
     return (existPR > 0) ? existPR : await fetch(
       endpoint,
-      {method: 'post', headers: headers, body: JSON.stringify(body)}
+      { method: 'post', headers: headers, body: JSON.stringify(body) }
     ).then(async res => {
       const body = await res.json();
       if (res.status >= 200 && res.status < 300) {
@@ -138,8 +138,8 @@ export class GitService {
     const endpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/pullrequests/${prId}/statuses?q=${encodeURIComponent(`type= "build" AND name ~ "PR-${prId}"`)}`
     await fetch(
       endpoint,
-      {method: 'get', headers: headers}
-    ).then(async res =>  {
+      { method: 'get', headers: headers }
+    ).then(async res => {
       const body = await res.json();
       if (res.status >= 200 && res.status < 300) {
         if (body.values.length === 0 || body.values[0].state !== GitService.BUILD_SUCCESSFUL) {
@@ -157,8 +157,8 @@ export class GitService {
     const endpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/refs/branches/${branch}`
     return await fetch(
       endpoint,
-      {method: 'get', headers: headers}
-    ).then(async res =>  {
+      { method: 'get', headers: headers }
+    ).then(async res => {
       if (res.status === 404) {
         throw new Error(`Branch ${branch} not exist`);
       }
@@ -178,8 +178,8 @@ export class GitService {
     const endpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}`
     return await fetch(
       endpoint,
-      {method: 'get', headers: headers}
-    ).then(async res =>  {
+      { method: 'get', headers: headers }
+    ).then(async res => {
       if (res.status >= 200 && res.status < 300) {
         const body: Repository = await res.json();
         return body;
@@ -199,8 +199,8 @@ export class GitService {
     const endpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/branch-restrictions?pattern=${branch}&branch_match_kind=glob`
     return await fetch(
       endpoint,
-      {method: 'get', headers: headers}
-    ).then(async res =>  {
+      { method: 'get', headers: headers }
+    ).then(async res => {
       if (res.status >= 200 && res.status < 300) {
         const body: BranchRestrictions = await res.json();
         return body;
@@ -220,8 +220,8 @@ export class GitService {
     const endpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/pullrequests/${prId}/merge`
     await fetch(
       endpoint,
-      {method: 'post', headers: headers, body: JSON.stringify({type: 'ci-cd', close_source_branch: isDeleteBranch})}
-    ).then(async res =>  {
+      { method: 'post', headers: headers, body: JSON.stringify({ type: 'ci-cd', close_source_branch: isDeleteBranch }) }
+    ).then(async res => {
       const body = await res.json();
       if (res.status >= 200 && res.status < 300) {
         return body.id;
@@ -238,15 +238,15 @@ export class GitService {
     const diffStatEndpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/refs/branches`
     const sourceBranch: Branch = await this.getBranch(source);
     const body = {
-      name : newBranch,
-      target : {
-        hash : sourceBranch.target.hash
+      name: newBranch,
+      target: {
+        hash: sourceBranch.target.hash
       }
     }
     return await fetch(
       diffStatEndpoint,
-      {method: 'post', headers: headers, body: JSON.stringify(body)}
-    ).then(async res =>  {
+      { method: 'post', headers: headers, body: JSON.stringify(body) }
+    ).then(async res => {
       if (res.status >= 400) {
         logger.info(await res.json());
         throw new HttpException(res.status, `Create branch ${newBranch} failed`);
@@ -295,8 +295,8 @@ export class GitService {
     const diffStatEndpoint = `https://api.bitbucket.org/2.0/repositories/${this.workspace}/${this.repo}/diffstat/${target}..${destination}`
     return await fetch(
       diffStatEndpoint,
-      {method: 'get', headers: headers}
-    ).then(async res =>  {
+      { method: 'get', headers: headers }
+    ).then(async res => {
       const body = await res.json();
       if (res.status >= 200 && res.status < 300) {
         if (body.values.length === 0) {

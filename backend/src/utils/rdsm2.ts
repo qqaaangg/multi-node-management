@@ -1,4 +1,4 @@
-import * as fs from 'fs'; 
+import * as fs from 'fs';
 import { logger } from './logger';
 
 export const createDenvEnvironment = (
@@ -12,14 +12,14 @@ export const createDenvEnvironment = (
             composerVersion: '1'
         },
         '2.3.7': {
-            mariadbVersion: '10.4', 
+            mariadbVersion: '10.4',
             phpVersion: '7.4',
             searchPrefix: 'catalog/search/elasticsearch7_index_prefix',
             composerVersion: '1'
         },
         '2.4.4': {
             mariadbVersion: '10.4',
-            phpVersion: '8.1', 
+            phpVersion: '8.1',
             searchPrefix: 'catalog/search/elasticsearch7_index_prefix',
             composerVersion: '2'
         },

@@ -55,7 +55,7 @@ export class AuthService {
     return `Authorization=${tokenData.token}; HttpOnly; Max-Age=${tokenData.expiresIn};`;
   }
 
-  public async changePassword(userData: User, passworData: { currentPassword: string, newPassword: string}): Promise<User> {
+  public async changePassword(userData: User, passworData: { currentPassword: string, newPassword: string }): Promise<User> {
     const findUser: User = await this.users.findFirst({ where: { email: userData.email } });
     if (!findUser) throw new HttpException(409, "User doesn't exist");
     const isPasswordMatching: boolean = await compare(passworData.currentPassword, findUser.password);
