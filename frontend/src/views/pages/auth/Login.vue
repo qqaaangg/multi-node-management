@@ -84,7 +84,9 @@ const isLoading = ref(false);
 
 const resolver = zodResolver(
     z.object({
-        email: z.string().min(1, { message: 'Required.' }).email({ message: 'Invalid email format.' }),
+        email: z.string().min(1, { message: 'Required.' })
+            .email({ message: 'Invalid email format.' })
+            .regex(/@bsscommerce\.com$/, { message: 'Email must be from @bsscommerce.com domain' }),
         password: z.string().min(8, { message: 'Password must be at least 8 characters.' })
     })
 );

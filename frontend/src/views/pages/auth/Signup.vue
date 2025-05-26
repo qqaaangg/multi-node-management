@@ -105,11 +105,13 @@ const resolver = zodResolver(
         firstName: z.string().min(1, { message: 'Required.' }),
         lastName: z.string().min(1, { message: 'Required.' }),
         userId: z.string().min(1, { message: 'Required.' }).regex(/^[0-9 ]+$/, { message: 'User id can only contain numbers.' }),
-        email: z.string().min(1, { message: 'Required.' }).email({ message: 'Invalid email format.' }),
+        email: z.string().min(1, { message: 'Required.' })
+            .email({ message: 'Invalid email format.' })
+            .regex(/@bsscommerce\.com$/, { message: 'Email must be from @bsscommerce.com domain' }),
         password: z.string().min(8, { message: 'Password must be at least 8 characters.' }),
         confirmPassword: z.string().min(1, { message: 'Required.' })
     }).refine((data) => data.password === data.confirmPassword, {
-        message: "Passwords don't match",
+        message: "Passwords don't match", 
         path: ["confirmPassword"],
     })
 );
