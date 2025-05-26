@@ -21,6 +21,8 @@ export class CreateUserDto {
   public roleId?: number;
 
   public positionId?: number;
+
+  public status?: number;
 }
 
 export class UpdateUserDto {
@@ -35,6 +37,8 @@ export class UpdateUserDto {
   public roleId?: number;
 
   public positionId?: number;
+  
+  public status?: number;
 }
 
 export class AuthUserDto {

@@ -71,6 +71,7 @@ model user {
   password              String                  @db.Text
   roleId                Int                     @default(1)
   positionId            Int                     @default(1)
+  status                Int                     @default(0)
   createdAt             DateTime                @default(now())
   updatedAt             String?                 @db.Text
   magento_devsite_rdsm2 magento_devsite_rdsm2[]

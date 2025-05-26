@@ -5,4 +5,5 @@ export interface User {
     fullName: string;
     roleId?: number;
     positionId?: number;
+    status?: number;
 }
