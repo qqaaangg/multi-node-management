@@ -32,7 +32,7 @@ model magento_devsite_rdsm2 {
   pass           String   @db.VarChar(100)
   magentoVersion String   @db.VarChar(100)
   nginxConfig    String?  @db.Text
-  status         Int      @default(1)
+  status         Int      @default(0)
   modules        String?  @db.VarChar(255)
   latestBuild    Int
   createdAt      DateTime @default(now())

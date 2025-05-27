@@ -203,7 +203,7 @@ const formatModule = (rawData) => {
 
 const progress = ref(0);
 const progressBar = ref(false);
-const START_TIMEOUT = 12000;
+const START_TIMEOUT = 16000;
 const STOP_TIMEOUT = 16000;
 const DELETE_TIMEOUT = 20000;
 
