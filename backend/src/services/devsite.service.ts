@@ -405,11 +405,11 @@ export class Rdsm2Service {
   private async jenkinCreateAccessRdsm2(parameters: {
     username: string,
     password: string,
-    dir_name: string,
+    dirName: string;
     domain: string,
-    mariadb_version: string,
-    php_version: string,
-    composer_version: string,
+    mariadbVersion: string;
+    phpVersion: string;
+    composerVersion: string;
   }): Promise<any> {
     try {
       const response = await axios.post(`${this.jenkinsUrl}`, {}, {
@@ -426,11 +426,11 @@ export class Rdsm2Service {
             action: "create_access",
             username: parameters.username,
             password: parameters.password,
-            dir_name: parameters.dir_name,
+            dir_name: parameters.dirName,
             domain: parameters.domain,
-            php_version: parameters.php_version,
-            mariadb_version: parameters.mariadb_version,
-            composer_version: parameters.composer_version,
+            php_version: parameters.phpVersion,
+            mariadb_version: parameters.mariadbVersion,
+            composer_version: parameters.composerVersion,
           })
         }
       });
