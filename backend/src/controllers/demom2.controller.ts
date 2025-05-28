@@ -23,7 +23,7 @@ export class Demom2Controller {
   @Post('/demo')
   @HttpCode(201)
   @OpenAPI({ summary: 'Create new demo' })
-  async createNew(@Body() rawData) {
+  async create(@Body() rawData) {
     await checkJobParameterization('demom2');
     const themeData = {
       name: rawData.theme,

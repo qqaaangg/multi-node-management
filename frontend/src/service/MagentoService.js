@@ -51,7 +51,6 @@ export const ModuleService = {
       return data.data.data.map(item => ({
         code: item.moduleId,
         name: item.name
-        // code: item.name.replace(' ', '_').toLowerCase()
       }));
     }
 }

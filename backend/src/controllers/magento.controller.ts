@@ -1,4 +1,4 @@
-import { Controller, Param, Get, UseBefore } from 'routing-controllers';
+import { Controller, Param, Get } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Version, Module } from '@interfaces/magento.interface';
 import { VersionService, ModuleService } from '@services/magento.service';

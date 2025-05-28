@@ -15,7 +15,7 @@ export class DevsiteRoute implements Routes {
 
   private initializeRoutes() {
     this.router.get(`${this.path}/rdsm2`, this.rdsm2.getDevsites);
-    this.router.post(`${this.path}/rdsm2`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.createNew);
+    this.router.post(`${this.path}/rdsm2`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.create);
     this.router.post(`${this.path}/rdsm2/access`, ValidationMiddleware(CreateRdsm2DTO), this.rdsm2.createAccess);
     this.router.put(`${this.path}/rdsm2/update`, ValidationMiddleware(UpdateRdsm2DTO), this.rdsm2.update);
     this.router.put(`${this.path}/rdsm2/start`, ValidationMiddleware(ActionRdsm2DTO), this.rdsm2.start);

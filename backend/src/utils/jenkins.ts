@@ -60,4 +60,4 @@ const checkJobParameterization = async (job: string): Promise<void> => {
     logger.error(JSON.stringify(error));
   }
 }
-export { getLatestBuildId, checkJobParameterization, resetJobConfiguration }
+export { getLatestBuildId, checkJobParameterization }

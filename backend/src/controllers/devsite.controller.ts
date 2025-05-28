@@ -23,7 +23,7 @@ export class Rdsm2Controller {
   @Post('/devsite/rdsm2')
   @HttpCode(201)
   @OpenAPI({ summary: 'Create new devsite' })
-  async createNew(@Body() rawData) {
+  async create(@Body() rawData) {
     await checkJobParameterization('rdsm2');
     const themeData = {
       name: rawData.theme,
