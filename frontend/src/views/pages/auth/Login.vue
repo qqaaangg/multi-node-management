@@ -56,6 +56,17 @@
                             <Button type="submit" class="w-full" severity="primary" label="Sign In" />
                         </div>
                     </Form>
+                    
+                    <div class="flex items-center my-4">
+                        <div class="flex-grow border-t border-surface-200 dark:border-surface-700"></div>
+                        <div class="mx-4 text-surface-600">or</div>
+                        <div class="flex-grow border-t border-surface-200 dark:border-surface-700"></div>
+                    </div>
+                    <GoogleSignInButton
+                        @success="googleLoginSuccess"
+                        @error="googleLoginError"
+                    ></GoogleSignInButton>
+                    
                     <div class="flex items-center my-4">
                         <div class="flex-grow border-t border-surface-200 dark:border-surface-700"></div>
                         <div class="mx-4 text-surface-600">Don't have an account?</div>
@@ -75,6 +86,7 @@ import { z } from 'zod';
 import { useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
 import { api } from '@/service/HelperService';
+import { GoogleSignInButton } from "vue3-google-signin";
 
 const router = useRouter();
 const toast = useToast();
@@ -140,6 +152,66 @@ const onFormSubmit = async ({ valid }) => {
             isLoading.value = false;
         }
     }
+};
+const googleLoginSuccess = async (response) => {
+    try {
+        isLoading.value = true;
+        const { credential } = response;
+        const res = await api.post(`login/google`, {
+            credential: credential
+        }, {
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+        
+        document.cookie = `userId=${res.data.data.id}; path=/`;
+        document.cookie = `fullName=${res.data.data.fullName}; path=/`;
+
+        const referrer = router.currentRoute.value.query.redirect || '/devsite/create';
+        router.push(referrer);
+    } catch (error) {
+        console.log(error);
+        if (error.status == 404) {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                group: 'tc',
+                detail: error.response.data.message,
+                life: 5000
+            });
+        } else if (error.status == 403) {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                group: 'tc',
+                detail: error.response.data.message,
+                life: 5000
+            });
+        } else {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                group: 'tc',
+                detail: `Failed to login, please contact admin for more information.`,
+                life: 5000
+            });
+        }
+    } finally {
+        isLoading.value = false;
+    }
+};
+
+const googleLoginError = async (e) => {
+    toast.add({
+        severity: 'error',
+        summary: 'Error',
+        group: 'tc',
+        detail: `Failed to login, please contact admin for more information.`,
+        life: 5000
+    });
+    console.error(e);
 };
 </script>
 

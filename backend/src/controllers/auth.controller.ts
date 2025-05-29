@@ -3,10 +3,11 @@ import { Container } from 'typedi';
 import { RequestWithUser } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
 import { AuthService } from '@services/auth.service';
-import { Controller, Req, Body, Post, Put, UseBefore, HttpCode, Res } from 'routing-controllers';
+import { Controller, Req, Body, Post, Put, UseBefore, HttpCode, Res, Get } from 'routing-controllers';
 import { CreateUserDto, AuthUserDto } from '@dtos/users.dto';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { ValidationMiddleware } from '@middlewares/validation.middleware';
+import { getDecodedOAuthGoogle } from '@/utils/google';
 import { logger } from '@/utils/logger';
 
 @Controller()
@@ -19,6 +20,14 @@ export class AuthController {
   async signUp(@Body() userData: User) {
     const signUpUserData: User = await this.auth.signup(userData);
     return { data: signUpUserData, message: 'signup' };
+  }
+
+  @Post('/login/google')
+  async googleLogin(@Res() res: Response, @Body() googleData) {
+    const { payload } = await getDecodedOAuthGoogle(googleData.credential);
+    const { cookie, findUser } = await this.auth.login3rdParty(payload.email);
+    res.setHeader('Set-Cookie', [`${cookie}; SameSite=None; Secure`]);
+    return { data: findUser, message: 'Google login' };
   }
 
   @Post('/login')

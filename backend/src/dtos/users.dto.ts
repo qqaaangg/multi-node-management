@@ -53,3 +53,8 @@ export class AuthUserDto {
   public email: string;
 }
 
+export class AuthGoogleDto {
+  @IsEmail()
+  @IsNotEmpty()
+  public credential: string;
+}

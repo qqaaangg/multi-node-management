@@ -6,6 +6,7 @@ import Aura from '@primevue/themes/aura';
 import PrimeVue from 'primevue/config';
 import ConfirmationService from 'primevue/confirmationservice';
 import ToastService from 'primevue/toastservice';
+import GoogleSignInPlugin from "vue3-google-signin";
 
 import '@/assets/styles.scss';
 import '@/assets/tailwind.css';
@@ -29,5 +30,8 @@ app.use(PrimeVue, {
 });
 app.use(ToastService);
 app.use(ConfirmationService);
+app.use(GoogleSignInPlugin, {
+    clientId: '963853997300-h26n73no55gu7hhlqappvgb9od253v4l.apps.googleusercontent.com'
+})
 
 app.mount('#app');

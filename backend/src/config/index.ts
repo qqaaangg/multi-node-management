@@ -17,5 +17,6 @@ export const {
     JENKINS_TOKEN_RDSM2,
     JENKINS_TOKEN_DEMOM2,
     JENKINS_TOKEN_COMPOSER,
-    LINK_LOG
+    LINK_LOG,
+    GOOGLE_CLIENT_ID
 } = process.env;
