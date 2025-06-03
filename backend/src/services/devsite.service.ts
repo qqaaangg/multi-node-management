@@ -87,6 +87,7 @@ export class Rdsm2Service {
         ...rdsm2Data,
         pass: newPassword,
         modules: modules,
+        status: 1,
         magentoVersion: rdsm2Data.magentoVersion.replace('_sample_data.zip', '')
       }
     });
