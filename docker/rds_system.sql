@@ -33,7 +33,7 @@ CREATE TABLE `action_log` (
   PRIMARY KEY (`id`),
   KEY `userId` (`userId`),
   CONSTRAINT `action_log_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `user` (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=75 DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -42,114 +42,7 @@ CREATE TABLE `action_log` (
 
 LOCK TABLES `action_log` WRITE;
 /*!40000 ALTER TABLE `action_log` DISABLE KEYS */;
-INSERT INTO `action_log` (`id`, `name`, `action`, `category`, `detail`, `createdAt`, `userId`) VALUES (61,'finaloffinaltest','create',1,'https://rds-system.bsscommerce.com/jenkins/job/rdsm2/46/pipeline-console/','2025-05-26 02:11:55',494),(62,'finaloffinaltest','stop',1,'https://rds-system.bsscommerce.com/jenkins/job/rdsm2/47/pipeline-console/','2025-05-26 06:28:33',494),(63,'finaloffinaltest','start',1,'https://rds-system.bsscommerce.com/jenkins/job/rdsm2/48/pipeline-console/','2025-05-26 07:43:23',494),(64,'Company Account Nuno','create',4,'https://rds-system.bsscommerce.com/jenkins/job/demom2/20/pipeline-console/','2025-05-26 08:07:52',494),(65,'Core','package',7,'[\"v1.1.0.1,v1.1.0\"]','2025-05-26 08:26:39',494),(66,'Core','package',7,'[\"v1.1.0.1\"]','2025-05-26 08:26:55',494),(67,'Company Account','package',7,'[\"v1.3.2\",\"v1.3.1\",\"v1.3.0\",\"v1.2.9\",\"v1.2.8\",\"v1.2.7\",\"v1.2.6\",\"v1.2.5\",\"v1.2.4\",\"v1.2.3\"]','2025-05-26 08:29:48',494),(68,'Core','composer',7,'https://rds-system.bsscommerce.com/jenkins/job/composer/12/pipeline-console/','2025-05-26 08:50:40',494),(69,'Core','composer',7,'https://rds-system.bsscommerce.com/jenkins/job/composer/13/pipeline-console/','2025-05-26 09:48:02',494),(70,'Company Account Nuno','update',4,'https://rds-system.bsscommerce.com/jenkins/job/demom2/21/pipeline-console/','2025-05-26 10:58:56',494),(71,'Company Account Nuno','update',4,'https://rds-system.bsscommerce.com/jenkins/job/demom2/22/pipeline-console/','2025-05-26 11:03:32',494),(72,'finaloffinaltest','delete',1,'https://rds-system.bsscommerce.com/jenkins/job/rdsm2/49/pipeline-console/','2025-05-26 11:11:18',494),(73,'another-test-log','create',1,'https://rds-system.bsscommerce.com/jenkins/job/rdsm2/50/pipeline-console/','2025-05-26 17:30:10',494),(74,'another-test-log','stop',1,'https://rds-system.bsscommerce.com/jenkins/job/rdsm2/51/pipeline-console/','2025-05-26 17:31:55',494);
 /*!40000 ALTER TABLE `action_log` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `bot_admin`
---
-
-DROP TABLE IF EXISTS `bot_admin`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `bot_admin` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `uid` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` int(11) NOT NULL,
-  `system` int(11) NOT NULL DEFAULT '0',
-  `skype_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uid` (`uid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `bot_admin`
---
-
-LOCK TABLES `bot_admin` WRITE;
-/*!40000 ALTER TABLE `bot_admin` DISABLE KEYS */;
-/*!40000 ALTER TABLE `bot_admin` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `bot_deployer`
---
-
-DROP TABLE IF EXISTS `bot_deployer`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `bot_deployer` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `uid` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` int(11) NOT NULL,
-  `role` int(11) NOT NULL DEFAULT '1',
-  `skype_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uid` (`uid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `bot_deployer`
---
-
-LOCK TABLES `bot_deployer` WRITE;
-/*!40000 ALTER TABLE `bot_deployer` DISABLE KEYS */;
-/*!40000 ALTER TABLE `bot_deployer` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `category`
---
-
-DROP TABLE IF EXISTS `category`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `category` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `categoryName` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `category`
---
-
-LOCK TABLES `category` WRITE;
-/*!40000 ALTER TABLE `category` DISABLE KEYS */;
-/*!40000 ALTER TABLE `category` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `conversation_data`
---
-
-DROP TABLE IF EXISTS `conversation_data`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `conversation_data` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `skypeId` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `comment` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `content` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `date` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `conversation_data`
---
-
-LOCK TABLES `conversation_data` WRITE;
-/*!40000 ALTER TABLE `conversation_data` DISABLE KEYS */;
-/*!40000 ALTER TABLE `conversation_data` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -199,12 +92,12 @@ CREATE TABLE `magento_devsite_rdsm2` (
   `pass` varchar(24) DEFAULT NULL,
   `nginxConfig` text,
   `createdAt` datetime DEFAULT NULL,
-  `status` tinyint(4) DEFAULT '1',
+  `status` tinyint(4) DEFAULT '0',
   `modules` text,
   `latestBuild` int(11) DEFAULT '1',
   `userId` smallint(6) DEFAULT '1183',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=569 DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -213,7 +106,6 @@ CREATE TABLE `magento_devsite_rdsm2` (
 
 LOCK TABLES `magento_devsite_rdsm2` WRITE;
 /*!40000 ALTER TABLE `magento_devsite_rdsm2` DISABLE KEYS */;
-INSERT INTO `magento_devsite_rdsm2` (`id`, `subdomain`, `username`, `magentoVersion`, `pass`, `nginxConfig`, `createdAt`, `status`, `modules`, `latestBuild`, `userId`) VALUES (568,'another-test-log','another_test_log','community-2.4.8','a9S2scyyFENz8Mfi','','2025-05-26 17:30:10',0,'',51,494);
 /*!40000 ALTER TABLE `magento_devsite_rdsm2` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -271,275 +163,6 @@ LOCK TABLES `magento_version` WRITE;
 /*!40000 ALTER TABLE `magento_version` DISABLE KEYS */;
 INSERT INTO `magento_version` (`versionId`, `versionName`, `fileName`, `type`, `createdAt`) VALUES (1,'2.4.8 Community Edition','community-2.4.8_sample_data.zip','dev','2025-04-26 06:53:22'),(2,'2.4.7-p1 Community Edition','community-2.4.7-p1_sample_data.zip','dev','2025-04-26 06:53:22'),(3,'2.4.6-p9 Community Edition','community-2.4.6-p9_sample_data.zip','dev','2025-04-26 06:53:22'),(4,'2.4.6-p1 Community Edition','community-2.4.6-p1_sample_data.zip','dev','2025-04-26 06:53:22'),(5,'2.4.5-p3 Community Edition','community-2.4.5-p3_sample_data.zip','dev','2025-04-26 06:53:22'),(6,'2.4.4-p9 Community Edition','community-2.4.4-p9_sample_data.zip','dev','2025-04-26 06:53:22'),(7,'2.4.3-p1 Community Edition','community-2.4.3-p1_sample_data.zip','dev','2025-04-26 06:53:22'),(8,'2.4.2-p2 Community Edition','community-2.4.2-p2_sample_data.zip','dev','2025-04-26 06:53:22'),(9,'2.4.1-p1 Community Edition','community-2.4.1-p1_sample_data.zip','dev','2025-04-26 06:53:22'),(10,'2.3.7-p4 Community Edition','community-2.3.7-p4_sample_data.zip','dev','2025-04-26 06:53:22'),(11,'2.3.5-p2 Community Edition','community-2.3.5-p2_sample_data.zip','dev','2025-04-26 06:53:22'),(12,'2.3.3-p1 Community Edition','community-2.3.3-p1_sample_data.zip','dev','2025-04-26 06:53:22'),(13,'2.4.7-p3 Enterprise Edition','enterprise-2.4.7-p3_sample_data.zip','dev','2025-04-26 06:53:22'),(14,'2.4.6 Enterprise Edition','enterprise-2.4.6_sample_data.zip','dev','2025-04-26 06:53:22'),(15,'2.4.5 Enterprise Edition','enterprise-2.4.5_sample_data.zip','dev','2025-04-26 06:53:22'),(16,'2.4.4 Enterprise Edition','enterprise-2.4.4_sample_data.zip','dev','2025-04-26 06:53:22'),(17,'2.4.3-p2 Enterprise Edition','enterprise-2.4.3-p2_sample_data.zip','dev','2025-04-26 06:53:22'),(18,'2.4.7-p1 Community Edition','v2.4.7-p1_sample_data.zip','demo','2025-05-07 02:42:37'),(19,'2.4.6-p1 Community Edition','v2.4.6-p1_sample_data.zip','demo','2025-05-07 02:42:48'),(20,'2.4.5-p3 Community Edition','v2.4.5-p3_sample_data.zip','demo','2025-05-07 02:43:03');
 /*!40000 ALTER TABLE `magento_version` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `menu`
---
-
-DROP TABLE IF EXISTS `menu`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `menu` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `expire` tinyint(1) NOT NULL,
-  `menu` json NOT NULL,
-  `createdAt` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `menu`
---
-
-LOCK TABLES `menu` WRITE;
-/*!40000 ALTER TABLE `menu` DISABLE KEYS */;
-/*!40000 ALTER TABLE `menu` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `options`
---
-
-DROP TABLE IF EXISTS `options`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `options` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `value` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `options`
---
-
-LOCK TABLES `options` WRITE;
-/*!40000 ALTER TABLE `options` DISABLE KEYS */;
-/*!40000 ALTER TABLE `options` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `order`
---
-
-DROP TABLE IF EXISTS `order`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `order` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `memberId` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `dishes` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `order`
---
-
-LOCK TABLES `order` WRITE;
-/*!40000 ALTER TABLE `order` DISABLE KEYS */;
-/*!40000 ALTER TABLE `order` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `permission`
---
-
-DROP TABLE IF EXISTS `permission`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `permission` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `title` varchar(75) NOT NULL,
-  `slug` varchar(100) NOT NULL,
-  `description` tinytext,
-  `active` tinyint(1) NOT NULL DEFAULT '0',
-  `createdAt` datetime NOT NULL,
-  `updatedAt` datetime DEFAULT NULL,
-  `content` text,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `permission`
---
-
-LOCK TABLES `permission` WRITE;
-/*!40000 ALTER TABLE `permission` DISABLE KEYS */;
-/*!40000 ALTER TABLE `permission` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `project`
---
-
-DROP TABLE IF EXISTS `project`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `project` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `code` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `gid` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `url` varchar(250) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `sub` tinyint(1) DEFAULT '0',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `code` (`code`),
-  KEY `sub` (`sub`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `project`
---
-
-LOCK TABLES `project` WRITE;
-/*!40000 ALTER TABLE `project` DISABLE KEYS */;
-/*!40000 ALTER TABLE `project` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `role`
---
-
-DROP TABLE IF EXISTS `role`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `role` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `title` varchar(75) NOT NULL,
-  `slug` varchar(100) NOT NULL,
-  `description` tinytext,
-  `active` tinyint(1) NOT NULL DEFAULT '0',
-  `createdAt` datetime NOT NULL,
-  `updatedAt` datetime DEFAULT NULL,
-  `content` text,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `role`
---
-
-LOCK TABLES `role` WRITE;
-/*!40000 ALTER TABLE `role` DISABLE KEYS */;
-/*!40000 ALTER TABLE `role` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `role_permission`
---
-
-DROP TABLE IF EXISTS `role_permission`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `role_permission` (
-  `roleId` bigint(20) NOT NULL,
-  `permissionId` bigint(20) NOT NULL,
-  `createdAt` datetime NOT NULL,
-  `updatedAt` datetime DEFAULT NULL,
-  PRIMARY KEY (`roleId`,`permissionId`),
-  KEY `idx_rp_role` (`roleId`),
-  KEY `idx_rp_permission` (`permissionId`),
-  CONSTRAINT `fk_rp_permission` FOREIGN KEY (`permissionId`) REFERENCES `permission` (`id`),
-  CONSTRAINT `fk_rp_role` FOREIGN KEY (`roleId`) REFERENCES `role` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `role_permission`
---
-
-LOCK TABLES `role_permission` WRITE;
-/*!40000 ALTER TABLE `role_permission` DISABLE KEYS */;
-/*!40000 ALTER TABLE `role_permission` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `skype_user`
---
-
-DROP TABLE IF EXISTS `skype_user`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `skype_user` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `skypeId` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `skype_user_skypeId_key` (`skypeId`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `skype_user`
---
-
-LOCK TABLES `skype_user` WRITE;
-/*!40000 ALTER TABLE `skype_user` DISABLE KEYS */;
-/*!40000 ALTER TABLE `skype_user` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `tag`
---
-
-DROP TABLE IF EXISTS `tag`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `tag` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `parentTag` int(11) DEFAULT NULL,
-  `tagName` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
-  `createdAt` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  `updatedAt` datetime(3) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `tag`
---
-
-LOCK TABLES `tag` WRITE;
-/*!40000 ALTER TABLE `tag` DISABLE KEYS */;
-/*!40000 ALTER TABLE `tag` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `transaction`
---
-
-DROP TABLE IF EXISTS `transaction`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `transaction` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `memberId` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `amount` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `transaction`
---
-
-LOCK TABLES `transaction` WRITE;
-/*!40000 ALTER TABLE `transaction` DISABLE KEYS */;
-/*!40000 ALTER TABLE `transaction` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -613,4 +236,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-05-27  0:56:30
+-- Dump completed on 2025-06-03 16:06:16
