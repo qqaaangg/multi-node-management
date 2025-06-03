@@ -56,17 +56,17 @@
                             <Button type="submit" class="w-full" severity="primary" label="Sign In" />
                         </div>
                     </Form>
-                    
+
                     <div class="flex items-center my-4">
                         <div class="flex-grow border-t border-surface-200 dark:border-surface-700"></div>
                         <div class="mx-4 text-surface-600">or</div>
                         <div class="flex-grow border-t border-surface-200 dark:border-surface-700"></div>
                     </div>
-                    <GoogleSignInButton
-                        @success="googleLoginSuccess"
-                        @error="googleLoginError"
-                    ></GoogleSignInButton>
-                    
+                    <div class="flex justify-center">
+                        <GoogleSignInButton @success="googleLoginSuccess" @error="googleLoginError">
+                        </GoogleSignInButton>
+                    </div>
+
                     <div class="flex items-center my-4">
                         <div class="flex-grow border-t border-surface-200 dark:border-surface-700"></div>
                         <div class="mx-4 text-surface-600">Don't have an account?</div>
@@ -165,7 +165,7 @@ const googleLoginSuccess = async (response) => {
             },
             credentials: 'include'
         });
-        
+
         document.cookie = `userId=${res.data.data.id}; path=/`;
         document.cookie = `fullName=${res.data.data.fullName}; path=/`;
 

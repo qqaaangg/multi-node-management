@@ -5,7 +5,7 @@
             <div class="flex flex-col gap-2">
                 <label for="module">Module:</label>
                 <AutoComplete name="module" v-model="formData.module" optionLabel="name" :suggestions="filteredModules"
-                    @complete="searchModule" placeholder="Select Module" dropdown size="medium" fluid />
+                    @complete="searchModule" placeholder="Type here..." dropdown size="medium" fluid />
                 <label for="branch">Branch:</label>
                 <InputText name="branch" type="text" v-model="formData.branch" optionLabel="branch"
                     placeholder="Fill in Branch" dropdown size="medium" fluid />
@@ -179,13 +179,6 @@ const showPackage = async () => {
                 'Content-Type': 'application/json'
             }
         });
-        toast.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: `Successfully`,
-            group: 'br',
-            life: 3000
-        });
         listPackage.value = response.data.data;
         result.value = true;
     } catch (error) {
@@ -202,45 +195,50 @@ const showPackage = async () => {
 
 const downloadPackage = async (data) => {
     try {
-        await api.get(`composer/download/${parseInt(formData.module.code)}/${data.fileName}`, {}, {
+        // axios cause corrupt zip file
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}composer/${parseInt(formData.module.code)}/download/${data.fileName}`, {
+            method: 'GET',
+            credentials: 'include',
             headers: {
-                'Content-Type': 'application/zip'
-            },
-            responseType: 'blob'
-        }).then((response) => {
-            const blob = response.data;
-            const href = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = href;
-            link.setAttribute('download', data.fileName);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(href);
-        }).catch((error) => {
-            toast.add({
-                severity: 'error',
-                summary: 'Error',
-                group: 'br',
-                detail: 'Download Package Failed.',
-                life: 3000
-            });
-            console.log((error));
+                'Accept': 'application/zip',
+                'Cache-Control': 'no-cache',
+                'Accept-Encoding': 'gzip,deflate,br,zstd,compress'
+            }
         });
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+
+        const arrayBuffer = await response.arrayBuffer();
+        const blob = new Blob([arrayBuffer], { type: 'application/zip' });
+        const url = window.URL.createObjectURL(blob);
+        const link = Object.assign(document.createElement('a'), {
+            href: url,
+            download: data.fileName,
+            _target: 'blank',
+            style: 'display: none'
+        });
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
         toast.add({
             severity: 'success',
             summary: 'Success',
-            detail: `Successfully`,
+            detail: 'Successfully',
             group: 'br',
             life: 3000
         });
     } catch (error) {
-        console.log(error);
+        console.error(error);
         toast.add({
             severity: 'error',
             summary: 'Error',
+            detail: 'Download failed',
             group: 'br',
-            detail: `Failed`,
             life: 5000
         });
     }

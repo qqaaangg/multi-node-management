@@ -1,7 +1,7 @@
 import { Container } from 'typedi';
 import { ComposerService } from '@services/composer.service';
 import { ModuleService } from '@services/magento.service';
-import { Controller, Get, Body, Post, UseBefore, HttpCode, Param, QueryParam, Res } from 'routing-controllers';
+import { Controller, Get, Body, Post, UseBefore, HttpCode, Param, Res, UseInterceptor } from 'routing-controllers';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { Response } from 'express';
 import { logger } from '@/utils/logger';
@@ -25,7 +25,7 @@ export class ComposerController {
 
   @Get('/composer/show/:id/:freeModule')
   @UseBefore(AuthMiddleware)
-  async showPackage(@Param('id') moduleId: number, @Param('freeModule') freeModule: number) {
+  async showPackage(@Param('id') moduleId: number, @Param('freeModule') freeModule: boolean) {
     const listPackage = await this.composer.showPackage(moduleId, freeModule);
     return { data: listPackage, message: 'shown' };
   }
@@ -43,35 +43,33 @@ export class ComposerController {
     return { data: listPackage, message: 'built' };
   }
 
-  @Get('/composer/download/:moduleId/:fileName')
+  @Get('/composer/:moduleId/download/:fileName')
+  @HttpCode(200)
   @UseBefore(AuthMiddleware)
-  async downloadPackage(@Param('moduleId') moduleId: number, @Param('fileName') fileName: string, @Res() response: Response) {
-    try {
+  async downloadPackage(@Param('moduleId') moduleId: number, @Param('fileName') fileName: string, @Res() res: Response): Promise<void> {
+    try {      
       const moduleItem = await this.moduleService.findById(moduleId);
       const prefixPath = moduleItem.name.toLowerCase().replace(/\s+/g, '_');
       const filePath = path.join(process.cwd(), 'private', 'download', 'module-package', prefixPath, fileName);
-      if (!fs.existsSync(path.join(filePath, fileName))) {
+      if (!fs.existsSync(filePath)) {
         throw new Error('File not found');
       }
-      const stat = fs.statSync(filePath);
-      response.download(`/${fileName}`, filePath, {
-        dotfiles: "allow",
-        headers: {
-          'Content-Type': 'application/zip',
-          'Content-Length': stat.size,
-          'Content-Encoding': 'identity'
-        }
-      }, async (err) => {
+      const stats = fs.statSync(filePath);
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Length', `${stats.size}`);
+      res.download(filePath, fileName, (err) => {
         if (err) {
-          logger.error('Error downloading file:', err);
+          console.error('Download error:', err);
         } else {
-          logger.info('File downloaded successfully');
+          console.log(`Download of ${fileName} finished.`);
         }
       });
     } catch (error) {
       logger.error(JSON.stringify(error));
     } finally {
-      response.end();
+      // prevent error 404
+      await new Promise(resolve => setTimeout(resolve, 100));
     }
   }
 }

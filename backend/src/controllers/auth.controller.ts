@@ -26,7 +26,7 @@ export class AuthController {
   async googleLogin(@Res() res: Response, @Body() googleData) {
     const { payload } = await getDecodedOAuthGoogle(googleData.credential);
     const { cookie, findUser } = await this.auth.login3rdParty(payload.email);
-    res.setHeader('Set-Cookie', [`${cookie}; SameSite=None; Secure`]);
+    res.setHeader('Set-Cookie', [`${cookie}; Path=/; SameSite=None; Secure`]);
     return { data: findUser, message: 'Google login' };
   }
 

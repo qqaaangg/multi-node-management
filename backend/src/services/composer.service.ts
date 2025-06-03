@@ -12,6 +12,7 @@ import simpleGit, { SimpleGit } from 'simple-git';
 import { LogService } from '@services/log.service';
 import { CreateLogDto } from '@dtos/log.dto';
 import axios from 'axios';
+import fs from 'fs';
 
 @Service()
 export class ComposerService {
@@ -78,11 +79,11 @@ export class ComposerService {
     }
   }
 
-  public async showPackage(moduleId: number, freeModule: number): Promise<Object[]> {
+  public async showPackage(moduleId: number, freeModule: boolean): Promise<Object[]> {
     try {
       const findOne: Module = await this.moduleService.findById(moduleId);
       const repoName = findOne.name.toLowerCase().replace(/\s+/g, '_');
-      const rootFolder = freeModule ? path.join(
+      const rootFolder = freeModule == true ? path.join(
         process.cwd(),
         '..',
         'frontend',
@@ -139,28 +140,6 @@ export class ComposerService {
     } catch (error) {
       logger.error(JSON.stringify(error))
       return [];
-    }
-  }
-
-  private async createFreePackage(repoName: string, repoUrl: string, versions: string[]): Promise<Object[]> {
-    try {
-      const packagePath = path.join(process.cwd(), '..', 'frontend', 'public', 'download', 'module-package', repoName);
-      const listPackage = await this.buildSource(repoName, repoUrl, versions, packagePath);
-      return listPackage;
-    } catch (error) {
-      logger.error('Error creating package:', error);
-      throw error;
-    }
-  }
-
-  private async createPackage(repoName: string, repoUrl: string, versions: string[]): Promise<Object[]> {
-    try {
-      const packagePath = path.join(process.cwd(), 'private', 'download', 'module-package', repoName);
-      const listPackage = await this.buildSource(repoName, repoUrl, versions, packagePath);
-      return listPackage;
-    } catch (error) {
-      logger.error('Error creating package:', error);
-      throw error;
     }
   }
 

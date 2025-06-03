@@ -16,6 +16,6 @@ export class ComposerRoute implements Routes {
     this.router.post(`${this.path}build`, AuthMiddleware, this.composer.buildComposer);
     this.router.post(`${this.path}package`, AuthMiddleware, this.composer.buildPackage);
     this.router.get(`${this.path}show/:id(\\d+)/:freeModule(\\d+)`, AuthMiddleware, this.composer.showPackage);
-    this.router.get(`${this.path}download/:moduleId(\\d+)/:fileName(\\d+)`, AuthMiddleware, this.composer.downloadPackage);
+    this.router.get(`${this.path}:moduleId(\\d+)/download/:fileName(\\d+)`, AuthMiddleware, this.composer.downloadPackage);
   }
 }
