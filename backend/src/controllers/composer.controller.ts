@@ -1,7 +1,7 @@
 import { Container } from 'typedi';
 import { ComposerService } from '@services/composer.service';
 import { ModuleService } from '@services/magento.service';
-import { Controller, Get, Body, Post, UseBefore, HttpCode, Param, Res, UseInterceptor } from 'routing-controllers';
+import { Controller, Get, Body, Post, UseBefore, HttpCode, Param, Res } from 'routing-controllers';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { Response } from 'express';
 import { logger } from '@/utils/logger';

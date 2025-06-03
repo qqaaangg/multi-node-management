@@ -1,4 +1,4 @@
-import { IsString, IsInt, IsNotEmpty } from 'class-validator';
+import { IsString, IsInt, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreateDemom2DTO {
   @IsString()
@@ -17,8 +17,10 @@ export class CreateDemom2DTO {
   @IsNotEmpty()
   public magentoVersion: string;
 
+  @IsOptional()
   public modules?: object;
 
+  @IsOptional()
   public path?: string;
 }
 
@@ -35,6 +37,7 @@ export class UpdateDemom2DTO {
   @IsNotEmpty()
   public userId: number;
 
+  @IsOptional()
   public modules?: object;
 }
 
@@ -73,8 +76,10 @@ export class ResetDemom2DTO {
   @IsNotEmpty()
   public db: string;
 
+  @IsOptional()
   public php?: string;
   
+  @IsOptional()
   public path?: string;
 }
 

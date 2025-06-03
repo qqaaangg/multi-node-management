@@ -1,4 +1,4 @@
-import { IsString, IsInt, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsInt, IsNotEmpty, MinLength, MaxLength, IsOptional } from 'class-validator';
 
 export class CreateRdsm2DTO {
   @IsString()
@@ -20,8 +20,10 @@ export class CreateRdsm2DTO {
   public magentoVersion: string;
 
   @IsInt()
+  @IsOptional()
   public latestBuild: number;
 
+  @IsOptional()
   public modules?: object;
 }
 
@@ -41,12 +43,14 @@ export class UpdateRdsm2DTO {
   public userId: number;
 
   @IsInt()
+  @IsOptional()
   public latestBuild: number;
 
   @IsInt()
   @IsNotEmpty()
   public jenkinsBuildId: number;
 
+  @IsOptional()
   public modules?: object;
 }
 
