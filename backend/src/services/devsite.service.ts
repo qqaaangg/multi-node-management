@@ -151,10 +151,14 @@ export class Rdsm2Service {
     } else {
       modules = modulesBefore;
     }
+    const {
+      userId,
+      ...updateData
+    } = rdsm2Data;
     await this.rdsm2.update({
       where: { subdomain: rdsm2Data.subdomain },
       data: {
-        ...rdsm2Data,
+        ...updateData,
         modules: modules,
         latestBuild: rdsm2Data.latestBuild
       }

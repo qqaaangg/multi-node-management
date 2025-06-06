@@ -3,7 +3,7 @@ export class HttpException extends Error {
     public message: string;
     public httpCode: number;
 
-    constructor(status: number, message: string, httpCode: number) {
+    constructor(status: number, message: string, httpCode?: number) {
         super(message);
         this.status = status;
         this.message = message;

@@ -45,6 +45,8 @@
                     <div>
                         <div class="mt-2"><strong>Username:</strong> {{ data.username }}</div>
                         <div class="mt-2"><strong>Password:</strong> {{ data.pass }}</div>
+                        <div class="mt-2"><strong>Host:</strong> rdsm2.bsscommerce.com</div>
+                        <div class="mt-2"><strong>Port:</strong> 2222</div>
                         <div class="mt-2"><strong>Command:</strong><br>docker exec -it cli-{{ data.username }}-docker bash
                         </div>
                     </div>

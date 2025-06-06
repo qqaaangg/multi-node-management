@@ -11,7 +11,8 @@ const handleLogout = async () => {
         toast.add({ severity: 'success', summary: 'Success', detail: `Log out successfully`, life: 3000 });
         document.cookie = 'userId=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
         document.cookie = 'fullName=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-        const response = await api.post(`logout`, {
+        document.cookie = 'Authorization=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        await api.post(`logout`, {
             headers: {
                 'Content-Type': 'application/json'
             },
