@@ -4,6 +4,13 @@
             :loading="loadingDevsite" :showGridlines="true">
             <template #empty> No devsite available. </template>
             <template #loading> Loading... Please wait. </template>
+            <template #header>
+                <div class="flex justify-end">
+                    <span>
+                        <Tag value="active" severity="1" />: {{ devsites?.filter(site => site.status === 1).length || 0 }} / {{ devsites?.length || 0 }}
+                    </span>
+                </div>
+            </template>
             <Column field="date" header="Date" style="min-width: 8rem">
                 <template #body="{ data }">
                     <!-- {{ (data.createdAt) }} -->

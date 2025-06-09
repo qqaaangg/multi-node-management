@@ -4,6 +4,8 @@
         <ProgressSpinner v-show="isLoading" class="overlay" />
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
+                <Message :severity="storageSeverity()">{{ storageMessage }}</Message>
+                <hr>
                 <label for="devsite">Devsite</label>
                 <div class="flex items-center gap-4">
                     <Select name="devsite" :options="devsites" :disabled="!updateForm" optionLabel="subdomain"
@@ -160,6 +162,8 @@ const resultBlock = ref({
 
 const SEARCH_MODULE = 1500;
 const CONFIG_SETUP = 4000;
+
+const rdsm2Host = import.meta.env.VITE_DEV_RDSM2_HOST;
 
 const validateForm = async () => {
     const errors = [];
@@ -376,6 +380,36 @@ const updateDevsite = async () => {
         });
     }
 }
+const storage = ref(5);
+const storageMessage = ref('Storage check ok');
+const availableStorage = async () => {
+    await fetch(`${rdsm2Host}:8001/storage-check`, {
+        timeout: 2000,
+        mode: 'cors',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    }).then((response) => {
+        if (response.ok) {
+            return response.json();
+        }
+    }).then(data => {
+        storage.value = parseInt(data) || 10;
+    }).catch((err) => {
+        console.log(err);
+    });
+}
+const storageSeverity = () => {
+    availableStorage();
+    if (storage.value >= 2) {
+        storageMessage.value = "Storage check ok."
+        return 'success';
+    } else {
+        storageMessage.value = "Out of storage."
+        return 'warn';
+    }
+}
+
 </script>
 <style scoped>
 .overlay {
