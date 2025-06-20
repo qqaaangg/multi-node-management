@@ -7,18 +7,14 @@
             <template #header>
                 <div class="flex justify-end">
                     <span>
-                        <Tag value="active" severity="1" />: {{ devsites?.filter(site => site.status === 1).length || 0 }} / {{ devsites?.length || 0 }}
+                        <Tag :value="'Active: ' + devsites?.filter(site => site.status === 1).length || 0" severity="success" />|<Tag :value="'Total: ' +  devsites?.length || 0" severity="info" />
                     </span>
                 </div>
             </template>
             <Column field="date" header="Date" style="min-width: 8rem">
                 <template #body="{ data }">
-                    <!-- {{ (data.createdAt) }} -->
                     {{ formatDate(data.createdAt) }}
                 </template>
-                <!-- <template #filter="{ filterModel }">
-                    <DatePicker v-model="filterModel.value" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" />
-                </template> -->
             </Column>
             <Column field="subdomain" header="Info" style="min-width: 12rem">
                 <template #body="{ data }">

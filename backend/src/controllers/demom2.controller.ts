@@ -1,10 +1,11 @@
-import { Controller, Body, Get, Post, Put, Delete, HttpCode } from 'routing-controllers';
+import { Controller, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Demom2 } from '@interfaces/demom2.interface';
 import { Demom2Service } from '@services/demom2.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
+import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { logger } from '@utils/logger';
 
 @Controller()
@@ -14,6 +15,7 @@ export class Demom2Controller {
   public actionLog = new LogController();
 
   @Get('/demo')
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Return a list of demo' })
   async getDemos() {
     const findAll: Demom2[] = await this.demom2.findAll();
@@ -22,6 +24,7 @@ export class Demom2Controller {
 
   @Post('/demo')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Create new demo' })
   async create(@Body() rawData) {
     await checkJobParameterization('demom2');
@@ -44,6 +47,7 @@ export class Demom2Controller {
 
   @Put('/demo/update')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Update demom2' })
   async update(@Body() rawData) {
     await checkJobParameterization('demom2');
@@ -66,6 +70,7 @@ export class Demom2Controller {
 
   @Put('/demo/backup')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Backup demom2' })
   async backup(@Body() rawData) {
     await checkJobParameterization('demom2');
@@ -80,6 +85,7 @@ export class Demom2Controller {
 
   @Put('/demo/reset')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Reset demom2' })
   async reset(@Body() rawData) {
     await checkJobParameterization('demom2');
@@ -94,6 +100,7 @@ export class Demom2Controller {
 
   @Delete('/demo/delete')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Delete demom2' })
   async delete(@Body() rawData) {
     await checkJobParameterization('demom2');

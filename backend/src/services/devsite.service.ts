@@ -59,12 +59,9 @@ export class Rdsm2Service {
     return list;
   }
 
-  public async createRdsm2(rdsm2Data: CreateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<Rdsm2> {
+  public async createRdsm2(rdsm2Data: CreateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
-    if (findOne) return {
-      "code": 409,
-      "message": `This devsite ${rdsm2Data.subdomain} already exists`
-    };
+    if (!findOne) throw new Error(`This devsite ${rdsm2Data.subdomain} doesn't exists`);
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create',
@@ -91,38 +88,39 @@ export class Rdsm2Service {
         magentoVersion: rdsm2Data.magentoVersion.replace('_sample_data.zip', '')
       }
     });
-    vhostTemplate(await this.findAllActive());
-    const params = {
-      username: rdsm2Data.username,
-      dirName: rdsm2Data.subdomain,
-      domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`,
-      password: newPassword,
-      magentoZip: rdsm2Data.magentoVersion
-    };
-
     const rdsm2Env = createDenvEnvironment(rdsm2Data.magentoVersion);
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
 
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
 
-    await this.jenkinCreateRdsm2({
-      ...params,
-      ...rdsm2Env,
-      moduleCmd,
-      hyvaVersion,
-      hyvaCheckoutVersion
-    });
+    const params = {
+      action: 'setup',
+      username: rdsm2Data.username,
+      password: newPassword,
+      dir_name: rdsm2Data.subdomain,
+      domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`,
+      magento2_source: rdsm2Data.magentoVersion,
+      db_name: rdsm2Env.dbName,
+      db_password: rdsm2Env.dbPassword,
+      db_host: rdsm2Env.dbHost,
+      mariadb_version: rdsm2Env.mariadbVersion,
+      php_version: rdsm2Env.phpVersion,
+      composer_version: rdsm2Env.composerVersion,
+      search_prefix_config: rdsm2Env.searchPrefix,
+      composer_config: moduleCmd,
+      hyva_theme_version: hyvaVersion,
+      hyva_checkout_version: hyvaCheckoutVersion
+    };
+    
+    await this.triggerJenkinJob({ ...params }, true);
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async updateRdsm2(rdsm2Data: UpdateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<Rdsm2> {
+  public async updateRdsm2(rdsm2Data: UpdateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This devsite ${rdsm2Data.subdomain} doesn't exists`
-    };
+    if (!findOne) throw new Error(`This devsite ${rdsm2Data.subdomain} doesn't exists`);
     await this.addLog({
       name: findOne.subdomain,
       action: 'update',
@@ -166,28 +164,26 @@ export class Rdsm2Service {
 
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
-
-    await this.jenkinUpdateRdsm2({
+    const params = {
+      action: "update",
       username: rdsm2Data.username,
-      dbHost: 'db',
-      dbName: 'magento',
-      dbPassword: 'magento',
-      dirName: rdsm2Data.subdomain,
-      moduleCmd,
-      hyvaVersion,
-      hyvaCheckoutVersion
-    });
+      dir_name: rdsm2Data.subdomain,
+      db_name: 'magento',
+      db_password: 'magento',
+      db_host: 'db',
+      composer_config: moduleCmd,
+      hyva_theme_version: hyvaVersion,
+      hyva_checkout_version: hyvaCheckoutVersion
+    }
+    await this.triggerJenkinJob({ ...params }, false);
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async createAccessRdsm2(rdsm2Data: CreateRdsm2DTO): Promise<Rdsm2> {
+  public async createAccessRdsm2(rdsm2Data: CreateRdsm2DTO): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
-    if (findOne) return {
-      "code": 409,
-      "message": `This devsite ${rdsm2Data.subdomain} already exists`
-    };
+    if (!findOne) throw new Error(`This devsite ${rdsm2Data.subdomain} doesn't exists`);
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create access',
@@ -204,25 +200,26 @@ export class Rdsm2Service {
         magentoVersion: rdsm2Data.magentoVersion.replace('_sample_data.zip', '')
       }
     });
+    const rdsm2Env = await createDenvEnvironment(rdsm2Data.magentoVersion);
     const params = {
+      action: "create_access",
       username: rdsm2Data.username,
       password: newPassword,
       dir_name: rdsm2Data.subdomain,
-      domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`
+      domain: `${rdsm2Data.subdomain}.rdsm2.bsscommerce.com`,
+      php_version: rdsm2Env.phpVersion,
+      mariadb_version: rdsm2Env.mariadbVersion,
+      composer_version: rdsm2Env.composerVersion,
     }
-    const rdsm2Env = await createDenvEnvironment(rdsm2Data.magentoVersion);
-    await this.jenkinCreateAccessRdsm2({ ...params, ...rdsm2Env });
+    await this.triggerJenkinJob({ ...params }, false);
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async startRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<Rdsm2> {
+  public async startRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This devsite does not exist`
-    };
+    if (!findOne) throw new Error(`This devsite doesn't exists`);
 
     await this.addLog({
       name: findOne.subdomain,
@@ -240,21 +237,19 @@ export class Rdsm2Service {
       }
     });
     const params = {
+      action: "start",
       username: findOne.username,
       dir_name: findOne.subdomain
     }
-    await this.jenkinStartRdsm2({ ...params });
+    await this.triggerJenkinJob({ ...params }, true);
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async stopRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<Rdsm2> {
+  public async stopRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This devsite with id = ${rdsm2Data.id} does not exist`
-    };
+    if (!findOne) throw new Error(`This devsite doesn't exists`);
 
     await this.addLog({
       name: findOne.subdomain,
@@ -272,21 +267,19 @@ export class Rdsm2Service {
       }
     });
     const params = {
+      action: "stop",
       username: findOne.username,
       dir_name: findOne.subdomain
     }
-    await this.jenkinStopRdsm2({ ...params });
+    await this.triggerJenkinJob({ ...params }, true);
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  public async deleteRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<Rdsm2> {
+  public async deleteRdsm2(rdsm2Data: ActionRdsm2DTO): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { id: rdsm2Data.id } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This devsite with id = ${rdsm2Data.id} has already been deleted.`
-    };
+    if (!findOne) throw new Error(`This devsite doesn't exists`);
 
     await this.addLog({
       name: findOne.subdomain,
@@ -297,53 +290,19 @@ export class Rdsm2Service {
     });
     await this.rdsm2.delete({ where: { id: rdsm2Data.id } });
     const params = {
+      action: 'delete',
       username: findOne.username,
       dir_name: findOne.subdomain
     }
-    await this.jenkinDeleteRdsm2({ ...params });
+    
+    await this.triggerJenkinJob({ ...params }, true);
     return {
       link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
     };
   }
 
-  private async jenkinStartRdsm2(parameters: {
-    username: string,
-    dir_name: string
-  }): Promise<any> {
-    vhostTemplate(await this.findAllActive());
-    try {
-      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_RDSM2,
-          infor: JSON.stringify({
-            action: "start",
-            username: parameters.username,
-            dir_name: parameters.dir_name
-          })
-        }
-      });
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-      return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinStopRdsm2(parameters: {
-    username: string,
-    dir_name: string
-  }): Promise<any> {
-    vhostTemplate(await this.findAllActive());
+  private async triggerJenkinJob(parameters: {}, vhost: boolean): Promise<any> {
+    if (vhost) vhostTemplate(await this.findAllActive());
     try {
       const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
@@ -355,11 +314,7 @@ export class Rdsm2Service {
         },
         params: {
           token: JENKINS_TOKEN_RDSM2,
-          infor: JSON.stringify({
-            action: "stop",
-            username: parameters.username,
-            dir_name: parameters.dir_name
-          })
+          infor: JSON.stringify(parameters)
         }
       });
       if (response.status !== 201) {
@@ -367,188 +322,6 @@ export class Rdsm2Service {
       }
 
       return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinDeleteRdsm2(parameters: {
-    username: string,
-    dir_name: string
-  }): Promise<any> {
-    vhostTemplate(await this.findAllActive());
-    try {
-      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_RDSM2,
-          infor: JSON.stringify({
-            action: "delete",
-            username: parameters.username,
-            dir_name: parameters.dir_name
-          })
-        }
-      });
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinCreateAccessRdsm2(parameters: {
-    username: string,
-    password: string,
-    dirName: string;
-    domain: string,
-    mariadbVersion: string;
-    phpVersion: string;
-    composerVersion: string;
-  }): Promise<any> {
-    try {
-      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_RDSM2,
-          infor: JSON.stringify({
-            action: "create_access",
-            username: parameters.username,
-            password: parameters.password,
-            dir_name: parameters.dirName,
-            domain: parameters.domain,
-            php_version: parameters.phpVersion,
-            mariadb_version: parameters.mariadbVersion,
-            composer_version: parameters.composerVersion,
-          })
-        }
-      });
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinCreateRdsm2(parameters: {
-    username: string;
-    password: string;
-    dirName: string;
-    domain: string;
-    magentoZip: string;
-    dbName: string;
-    dbPassword: string;
-    dbHost: string;
-    mariadbVersion: string;
-    phpVersion: string;
-    composerVersion: string;
-    searchPrefix: string;
-    moduleCmd: string,
-    hyvaVersion: string,
-    hyvaCheckoutVersion: string
-  }): Promise<any> {
-    try {
-      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_RDSM2,
-          infor: JSON.stringify({
-            action: 'setup',
-            username: parameters.username,
-            password: parameters.password,
-            dir_name: parameters.dirName,
-            domain: parameters.domain,
-            magento2_source: parameters.magentoZip,
-            db_name: parameters.dbName,
-            db_password: parameters.dbPassword,
-            db_host: parameters.dbHost,
-            mariadb_version: parameters.mariadbVersion,
-            php_version: parameters.phpVersion,
-            composer_version: parameters.composerVersion,
-            search_prefix_config: parameters.searchPrefix,
-            composer_config: parameters.moduleCmd,
-            hyva_theme_version: parameters.hyvaVersion,
-            hyva_checkout_version: parameters.hyvaCheckoutVersion
-          })
-        }
-      });
-
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return response.data;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-  private async jenkinUpdateRdsm2(parameters: {
-    username: string;
-    dirName: string;
-    dbName: string;
-    dbPassword: string;
-    dbHost: string;
-    moduleCmd: string,
-    hyvaVersion: string,
-    hyvaCheckoutVersion: string
-  }): Promise<any> {
-    try {
-      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_RDSM2,
-          infor: JSON.stringify({
-            action: "update",
-            username: parameters.username,
-            dir_name: parameters.dirName,
-            db_name: parameters.dbName,
-            db_password: parameters.dbPassword,
-            db_host: parameters.dbHost,
-            composer_config: parameters.moduleCmd,
-            hyva_theme_version: parameters.hyvaVersion,
-            hyva_checkout_version: parameters.hyvaCheckoutVersion
-          })
-        }
-      });
-
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return response.data;
 
     } catch (error) {
       throw new Error(`Failed to trigger Jenkins job: ${error.message}`);

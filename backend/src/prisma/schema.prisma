@@ -25,6 +25,24 @@ model magento_module {
   createdAt      DateTime @default(now())
 }
 
+model shopify_app {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  gitHttpLink String   @db.VarChar(100)
+  createdAt   DateTime @default(now())
+}
+
+model shopify_devsite {
+  id             Int      @id @default(autoincrement())
+  subdomain      String   @unique @db.VarChar(100)
+  appName        String   @db.VarChar(100)
+  shopifyAppName String   @db.VarChar(100)
+  status         Int      @default(0)
+  userId         Int
+  createdAt      DateTime @default(now())
+  user           user?    @relation(fields: [userId], references: [id])
+}
+
 model magento_devsite_rdsm2 {
   id             Int      @id @default(autoincrement())
   subdomain      String   @unique @db.VarChar(100)
@@ -75,5 +93,6 @@ model user {
   createdAt             DateTime                @default(now())
   updatedAt             String?                 @db.Text
   magento_devsite_rdsm2 magento_devsite_rdsm2[]
+  shopify_devsite       shopify_devsite[]
   action_log            action_log[]
 }

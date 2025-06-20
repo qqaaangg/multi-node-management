@@ -60,6 +60,27 @@ const menuItems = ref([
         ]
     },
     {
+        label: 'Shopify',
+        icon: 'pi pi-fw pi-th-large',
+        items: [
+            {
+                label: 'App Create',
+                icon: 'pi pi-fw pi-plus-circle',
+                route: '/shopify'
+            },
+            {
+                label: 'List',
+                icon: 'pi pi-fw pi-list',
+                route: '/shopify/list'
+            },
+            {
+                label: 'Action Log',
+                icon: 'pi pi-fw pi-user-edit',
+                route: '/shopify/log'
+            }
+        ]
+    },
+    {
         label: 'Composer',
         icon: 'pi pi-fw pi-envelope',
         items: [

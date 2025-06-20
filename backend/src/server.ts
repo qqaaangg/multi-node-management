@@ -5,6 +5,7 @@ import { MagentoController } from '@controllers/magento.controller';
 import { Rdsm2Controller } from '@controllers/devsite.controller';
 import { Demom2Controller } from '@controllers/demom2.controller';
 import { LogController } from '@controllers/log.controller';
+import { ShopifyAppController } from '@controllers/shopify.controller';
 import { ComposerController } from '@controllers/composer.controller';
 import { ValidateEnv } from '@utils/validateEnv';
 
@@ -17,6 +18,7 @@ const app = new App([
     Rdsm2Controller,
     Demom2Controller,
     LogController,
-    ComposerController
+    ComposerController,
+    ShopifyAppController
 ]);
 app.listen();

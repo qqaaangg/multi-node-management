@@ -15,6 +15,7 @@ import { logger } from '@utils/logger';
 export class Demom2Service {
   public demom2 = new PrismaClient().magento_demosite_demom2;
   public logService = Container.get(LogService);
+  private jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
 
   public async findAll(): Promise<Demom2[]> {
     const all: Demom2[] = await this.demom2.findMany({
@@ -87,13 +88,6 @@ export class Demom2Service {
         magentoVersion: demom2Data.magentoVersion.replace('_sample_data.zip', '').replace('v2.', '2.'),
       }
     });
-    const params = {
-      username: demom2Data.username,
-      dirName: demom2Data.path.replace('/var/www/html/', ''),
-      domain: demom2Data.domain,
-      magentoZip: demom2Data.magentoVersion,
-      redisDb: demom2Entity.id
-    };
 
     if (themeData.name === 'hyva') {
       modulesArray.push(
@@ -104,21 +98,26 @@ export class Demom2Service {
         }
       );
     }
-
-    vhostTemplate(await this.findAll());
-    vhostSslTemplate(await this.findAll());
     const moduleCmd = await installModulesCommand(modulesArray, customConfig);
 
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
+    const params = {
+      action: 'create',
+      username: demom2Data.username,
+      dir_name: demom2Data.path.replace('/var/www/html/', ''),
+      domain: demom2Data.domain,
+      magento2_source: demom2Data.magentoVersion,
+      php: demom2Env.php,
+      search_prefix_config: demom2Env.searchPrefix,
+      composer_config: moduleCmd,
+      composer_version: demom2Env.composerVersion,
+      hyva_theme_version: hyvaVersion,
+      hyva_checkout_version: hyvaCheckoutVersion,
+      redis_db: demom2Entity.id
+    };
 
+    await this.triggerJenkinJob({ ...params }, true);
 
-    await this.jenkinCreateDemom2({
-      ...params,
-      ...demom2Env,
-      moduleCmd,
-      hyvaVersion,
-      hyvaCheckoutVersion
-    });
     return {
       link_log: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-console/`
     };
@@ -127,12 +126,9 @@ export class Demom2Service {
   public async updateDemom2(
     demom2Data: UpdateDemom2DTO,
     themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }
-  ): Promise<Demom2> {
+  ): Promise<{ link_log: string }> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { username: demom2Data.username } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This demo doesn't exists`
-    };
+    if (!findOne) throw new Error(`This demo not found.`);
 
     let modulesBefore = findOne.modules;
     let modules = '';
@@ -184,27 +180,25 @@ export class Demom2Service {
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
 
     const demom2Env = createDenvEnvironment(findOne.magentoVersion);
-    await this.jenkinUpdateDemom2({
+    const params = {
+      action: "update",
       username: findOne.username,
-      dirName: findOne.path.replace('/var/www/html/', ''),
+      dir_name: findOne.path.replace('/var/www/html/', ''),
       php: findOne.php,
-      moduleCmd,
-      composerVersion: demom2Env.composerVersion,
-      hyvaVersion,
-      hyvaCheckoutVersion
-    });
+      composer_config: moduleCmd,
+      composer_version: demom2Env.composerVersion,
+      hyva_theme_version: hyvaVersion,
+      hyva_checkout_version: hyvaCheckoutVersion
+    };
+    await this.triggerJenkinJob({ ...params }, true);
     return {
       link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
-  public async backupDemom2(demom2Data: BackupDemom2DTO): Promise<Demom2> {
+  public async backupDemom2(demom2Data: BackupDemom2DTO): Promise<{ link_log: string }> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { id: demom2Data.id } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This demom2 does not exist`
-    };
-
+    if (!findOne) throw new Error(`This demo not found.`);
     await this.addLog({
       name: findOne.name,
       action: 'backup',
@@ -213,21 +207,22 @@ export class Demom2Service {
       userId: demom2Data.userId
     });
 
-    await this.jenkinBackupDemom2({
+    const params = {
+      action: "backup",
       username: findOne.username,
       db: findOne.db,
-    });
+    };
+
+    await this.triggerJenkinJob({ ...params }, false);
+
     return {
       link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
-  public async resetDemom2(demom2Data: ResetDemom2DTO): Promise<Demom2> {
+  public async resetDemom2(demom2Data: ResetDemom2DTO): Promise<{ link_log: string }> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { id: demom2Data.id } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This demom2 does not exist`
-    };
+    if (!findOne) throw new Error(`This demo not found.`);
 
     await this.addLog({
       name: findOne.name,
@@ -237,23 +232,24 @@ export class Demom2Service {
       userId: demom2Data.userId
     });
 
-    await this.jenkinResetDemom2({
+    const params = {
+      action: "reset",
       username: findOne.username,
+      dir_name: findOne.path.replace('/var/www/html/', ''),
       db: findOne.db,
-      php: findOne.php,
-      dirName: findOne.path.replace('/var/www/html/', '')
-    });
+      php: findOne.php
+    };
+
+    await this.triggerJenkinJob({ ...params }, false);
+
     return {
       link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
   }
 
-  public async deleteDemom2(demom2Data: DeleteDemom2DTO): Promise<Demom2> {
+  public async deleteDemom2(demom2Data: DeleteDemom2DTO): Promise<{ link_log: string }> {
     const findOne: Demom2 = await this.demom2.findUnique({ where: { id: demom2Data.id } });
-    if (!findOne) return {
-      "code": 409,
-      "message": `This demom2 does not exist`
-    };
+    if (!findOne) throw new Error(`This demo not found.`);
 
     await this.addLog({
       name: findOne.name,
@@ -264,13 +260,15 @@ export class Demom2Service {
     });
 
     await this.demom2.delete({ where: { id: demom2Data.id } });
-    vhostTemplate(await this.findAll());
-    vhostSslTemplate(await this.findAll());
 
-    await this.jenkinDeleteDemom2({
+    const params = {
+      action: "delete",
       username: findOne.username,
-      db: findOne.db
-    });
+      db: findOne.db,
+    };
+
+    await this.triggerJenkinJob({ ...params }, true);
+
     return {
       link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
     };
@@ -310,13 +308,13 @@ export class Demom2Service {
     }
   }
 
-  private async jenkinBackupDemom2(parameters: {
-    username: string,
-    db: string,
-  }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
+  private async triggerJenkinJob(parameters: {}, vhost: boolean): Promise<any> {
+    if (vhost) {
+      vhostTemplate(await this.findAll());
+      vhostSslTemplate(await this.findAll());
+    }
     try {
-      const response = await axios.post(`${jenkinsUrl}`, {}, {
+      const response = await axios.post(`${this.jenkinsUrl}`, {}, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -326,11 +324,7 @@ export class Demom2Service {
         },
         params: {
           token: JENKINS_TOKEN_DEMOM2,
-          infor: JSON.stringify({
-            action: "backup",
-            username: parameters.username,
-            db: parameters.db
-          })
+          infor: JSON.stringify(parameters)
         }
       });
       if (response.status !== 201) {
@@ -338,145 +332,6 @@ export class Demom2Service {
       }
 
       return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinResetDemom2(parameters: {
-    username: string,
-    db: string,
-    php: string,
-    dirName: string
-  }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
-
-    try {
-      const response = await axios.post(`${jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_DEMOM2,
-          infor: JSON.stringify({
-            action: "reset",
-            username: parameters.username,
-            dir_name: parameters.dirName,
-            db: parameters.db,
-            php: parameters.php
-          })
-        }
-      });
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinCreateDemom2(parameters: {
-    username: string,
-    dirName: string,
-    domain: string,
-    magentoZip: string,
-    php: string,
-    searchPrefix: string,
-    moduleCmd: string,
-    composerVersion: string,
-    hyvaVersion: string,
-    hyvaCheckoutVersion: string,
-    redisDb: number
-  }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
-
-    try {
-      const response = await axios.post(`${jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_DEMOM2,
-          infor: JSON.stringify({
-            action: 'create',
-            username: parameters.username,
-            dir_name: parameters.dirName,
-            domain: parameters.domain,
-            magento2_source: parameters.magentoZip,
-            php: parameters.php,
-            search_prefix_config: parameters.searchPrefix,
-            composer_config: parameters.moduleCmd,
-            composer_version: parameters.composerVersion,
-            hyva_theme_version: parameters.hyvaVersion,
-            hyva_checkout_version: parameters.hyvaCheckoutVersion,
-            redis_db: parameters.redisDb
-          })
-        }
-      });
-
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return response.data;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
-  private async jenkinUpdateDemom2(parameters: {
-    username: string,
-    dirName: string,
-    php: string,
-    moduleCmd: string,
-    hyvaVersion: string,
-    composerVersion: string,
-    hyvaCheckoutVersion: string
-  }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
-
-    try {
-      const response = await axios.post(`${jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_DEMOM2,
-          infor: JSON.stringify({
-            action: "update",
-            username: parameters.username,
-            dir_name: parameters.dirName,
-            php: parameters.php,
-            composer_config: parameters.moduleCmd,
-            composer_version: parameters.composerVersion,
-            hyva_theme_version: parameters.hyvaVersion,
-            hyva_checkout_version: parameters.hyvaCheckoutVersion
-          })
-        }
-      });
-
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return response.data;
 
     } catch (error) {
       throw new Error(`Failed to trigger Jenkins job: ${error.message}`);

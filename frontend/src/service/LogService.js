@@ -18,6 +18,10 @@ export const LogService = {
     return Promise.resolve(this.getData(1));
   },
 
+  async getShopifyLog() {
+    return Promise.resolve(this.getData(2));
+  },
+
   async getDemom2Log() {
     return Promise.resolve(this.getData(4));
   },

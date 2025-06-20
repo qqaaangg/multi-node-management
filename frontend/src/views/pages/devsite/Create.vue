@@ -4,7 +4,7 @@
         <ProgressSpinner v-show="isLoading" class="overlay" />
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
-                <Message :severity="storageSeverity()">{{ storageMessage }}</Message>
+                <Message :severity="storageSeverity()" size="small" :life="3000" closable>{{ storageMessage }}</Message>
                 <hr>
                 <label for="devsite">Devsite</label>
                 <div class="flex items-center gap-4">
@@ -211,7 +211,7 @@ const createDevsite = async () => {
         isLoading.value = false;
     }, estimate);
     try {
-        const subdomain = formData.subdomain.toLowerCase();
+        const subdomain = formData.subdomain.toLowerCase().replaceAll(' ', '-');
         const username = subdomain.replaceAll('-', '_');
 
         const response = await api.post(`devsite/rdsm2`, {

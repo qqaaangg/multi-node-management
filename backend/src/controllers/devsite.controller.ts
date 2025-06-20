@@ -1,19 +1,20 @@
-import { Controller, Body, Get, Post, Put, Delete, HttpCode } from 'routing-controllers';
+import { Controller, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Rdsm2 } from '@interfaces/devsite.interface';
 import { Rdsm2Service } from '@services/devsite.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
+import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@utils/logger';
 
 @Controller()
 export class Rdsm2Controller {
-  public path = '/devsite'
   public rdsm2 = Container.get(Rdsm2Service);
   public actionLog = new LogController();
 
   @Get('/devsite/rdsm2')
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Return a list of devsite' })
   async getDevsites() {
     const findAll: Rdsm2[] = await this.rdsm2.findAll();
@@ -22,6 +23,7 @@ export class Rdsm2Controller {
 
   @Post('/devsite/rdsm2')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Create new devsite' })
   async create(@Body() rawData) {
     await checkJobParameterization('rdsm2');
@@ -44,6 +46,7 @@ export class Rdsm2Controller {
 
   @Post('/devsite/rdsm2/access')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Create access only' })
   async createAccess(@Body() rawData) {
     await checkJobParameterization('rdsm2');
@@ -54,6 +57,7 @@ export class Rdsm2Controller {
 
   @Put('/devsite/rdsm2/update')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Update devsite' })
   async update(@Body() rawData) {
     await checkJobParameterization('rdsm2');
@@ -76,6 +80,7 @@ export class Rdsm2Controller {
 
   @Put('/devsite/rdsm2/start')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Start devsite' })
   async start(@Body() rawData) {
     await checkJobParameterization('rdsm2');
@@ -86,7 +91,8 @@ export class Rdsm2Controller {
 
   @Put('/devsite/rdsm2/stop')
   @HttpCode(201)
-  @OpenAPI({ summary: 'Start devsite' })
+  @UseBefore(AuthMiddleware)
+  @OpenAPI({ summary: 'Stop devsite' })
   async stop(@Body() rawData) {
     await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
@@ -96,6 +102,7 @@ export class Rdsm2Controller {
 
   @Delete('/devsite/rdsm2/delete')
   @HttpCode(201)
+  @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Delete devsite' })
   async delete(@Body() rawData) {
     await checkJobParameterization('rdsm2');

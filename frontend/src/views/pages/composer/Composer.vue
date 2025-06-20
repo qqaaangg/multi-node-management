@@ -101,7 +101,6 @@ const buildComposer = async () => {
                 'Content-Type': 'application/json'
             }
         }).then(response => {
-            console.log(response.data);
             jenkinLink.value = response.data.data.linkLog;
             result.value = true;
 

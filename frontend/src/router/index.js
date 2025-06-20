@@ -88,6 +88,40 @@ const router = createRouter({
             ]
         },
         {
+            path: '/shopify',
+            component: AppLayout,
+            meta: { requiresAuth: true },
+            children: [
+                {
+                    path: '',
+                    name: 'shopify',
+                    meta: {
+                        title: 'Create Shopify Dev App',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/shopify/Create.vue')
+                },
+                {
+                    path: 'list',
+                    name: 'shopifyList',
+                    meta: {
+                        title: 'List Shopify Dev App',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/shopify/List.vue')
+                },
+                {
+                    path: 'log',
+                    name: 'shopifyLog',
+                    meta: {
+                        title: 'Composer Logs',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/shopify/Log.vue')
+                },
+            ]
+        },
+        {
             path: '/composer',
             component: AppLayout,
             meta: { requiresAuth: true },
