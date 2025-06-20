@@ -42,7 +42,7 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Start shopify devsite' })
-  async start(@Body() rawData) {
+  async startDevsite(@Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
     const devsite = await this.app.startDevsite(rawData);
@@ -53,7 +53,7 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Stop shopify devsite' })
-  async stop(@Body() rawData) {
+  async stopDevsite(@Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
     const devsite = await this.app.stopDevsite(rawData);
@@ -64,7 +64,7 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Delete devsite' })
-  async delete(@Body() rawData) {
+  async deleteDevsite(@Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
     const devsite = await this.app.deleteDevsite(rawData);

@@ -116,8 +116,8 @@ const onFormSubmit = async ({ valid }) => {
                 },
                 credentials: 'include'
             });
-            document.cookie = `userId=${response.data.data.id}; path=/`;
-            document.cookie = `fullName=${response.data.data.fullName}; path=/`;
+            document.cookie = `userId=${response.data.data.id}; path=/; max-age=31536000`;
+            document.cookie = `fullName=${response.data.data.fullName}; path=/; max-age=31536000`;
 
             const referrer = router.currentRoute.value.query.redirect || '/devsite/create';
             router.push(referrer);

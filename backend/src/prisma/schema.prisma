@@ -20,7 +20,7 @@ model magento_module {
   name           String   @unique @db.VarChar(100)
   composerName   String?  @db.VarChar(100)
   repoName       String?  @db.VarChar(100)
-  additionConfig String?  @db.VarChar(100)
+  additionConfig String?  @db.Text
   customRepo     String?  @db.VarChar(100)
   createdAt      DateTime @default(now())
 }
