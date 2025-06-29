@@ -32,7 +32,7 @@ export class AuthService {
     if (!isPasswordMatching) throw new HttpException(409, "Password is incorrect.");
 
     const tokenData = this.createToken(findUser);
-    const cookie = this.createCookie(tokenData);
+    const cookie = this.createCookie(tokenData, findUser);
 
     return { cookie, findUser };
   }
@@ -42,7 +42,7 @@ export class AuthService {
     if (!findUser) throw new HttpException(409, `This email ${email} was not found`);
     if (findUser.status === 0) throw new HttpException(403, `This account ${email} hasn't been activated yet.`);
     const tokenData = this.createToken(findUser);
-    const cookie = this.createCookie(tokenData);
+    const cookie = this.createCookie(tokenData, findUser);
 
     return { cookie, findUser };
   }
@@ -62,8 +62,8 @@ export class AuthService {
     return { expiresIn, token: sign(dataStoredInToken, secretKey, { expiresIn }) };
   }
 
-  public createCookie(tokenData: TokenData): string {
-    return `Authorization=${tokenData.token}; HttpOnly; Max-Age=${tokenData.expiresIn};`;
+  public createCookie(tokenData: TokenData, user: User): string {
+    return `Authorization=${tokenData.token}; userId=${user.id}; fullName=${user.fullName}; HttpOnly; Max-Age=${tokenData.expiresIn};`;
   }
 
   public async changePassword(userData: User, passworData: { currentPassword: string, newPassword: string }): Promise<User> {

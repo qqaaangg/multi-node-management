@@ -14,8 +14,9 @@ export class ShopifyRoute implements Routes {
 
   private initializeRoutes() {
     this.router.get(`${this.path}`, AuthMiddleware, this.shopifyApp.getAppList);
-    this.router.post(`${this.path}create`, AuthMiddleware, this.shopifyApp.setupDevsite);
     this.router.get(`${this.path}/devsites`, AuthMiddleware, this.shopifyApp.listDevsite);
+    this.router.post(`${this.path}/devsite/create`, AuthMiddleware, this.shopifyApp.setupDevsite);
+    this.router.put(`${this.path}/devsite/update`, AuthMiddleware, this.shopifyApp.updateDevsite);
     this.router.put(`${this.path}/devsite/start`, AuthMiddleware, this.shopifyApp.startDevsite);
     this.router.put(`${this.path}/devsite/stop`, AuthMiddleware, this.shopifyApp.stopDevsite);
     this.router.delete(`${this.path}/devsite/delete`, AuthMiddleware, this.shopifyApp.deleteDevsite);

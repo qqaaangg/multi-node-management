@@ -7,7 +7,9 @@
             <template #header>
                 <div class="flex justify-end">
                     <span>
-                        <Tag :value="'Active: ' + devsites?.filter(site => site.status === 1).length || 0" severity="success" />|<Tag :value="'Total: ' +  devsites?.length || 0" severity="info" />
+                        <Tag :value="'Active: ' + devsites?.filter(site => site.status === 1).length || 0"
+                            severity="success" />|
+                        <Tag :value="'Total: ' + devsites?.length || 0" severity="info" />
                     </span>
                 </div>
             </template>
@@ -50,7 +52,8 @@
                         <div class="mt-2"><strong>Password:</strong> {{ data.pass }}</div>
                         <div class="mt-2"><strong>Host:</strong> rdsm2.bsscommerce.com</div>
                         <div class="mt-2"><strong>Port:</strong> 2222</div>
-                        <div class="mt-2"><strong>Command:</strong><br>docker exec -it cli-{{ data.username }}-docker bash
+                        <div class="mt-2"><strong>Command:</strong><br>docker exec -it cli-{{ data.username }}-docker
+                            bash
                         </div>
                     </div>
                 </template>
@@ -208,9 +211,9 @@ const formatModule = (rawData) => {
 
 const progress = ref(0);
 const progressBar = ref(false);
-const START_TIMEOUT = 16000;
-const STOP_TIMEOUT = 16000;
-const DELETE_TIMEOUT = 20000;
+const START_TIMEOUT = 21000;
+const STOP_TIMEOUT = 21000;
+const DELETE_TIMEOUT = 25000;
 
 const progressDevsites = ref({});
 let progressInterval;

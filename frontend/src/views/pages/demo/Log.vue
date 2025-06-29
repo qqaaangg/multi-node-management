@@ -1,4 +1,3 @@
-
 <template>
     <LogTable :logs="logs"></LogTable>
 </template>

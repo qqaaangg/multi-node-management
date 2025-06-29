@@ -39,6 +39,30 @@ export class SetupAppDto {
     public latestBuild?: number;
 }
 
+export class UpdateAppDTO {
+    @IsInt()
+    @IsNotEmpty()
+    public id: number;
+
+    @IsInt()
+    @IsNotEmpty()
+    public userId: number;
+
+    @IsInt()
+    @IsNotEmpty()
+    public latestBuild: number;
+
+    @IsString()
+    @IsNotEmpty()
+    public prismaOption: string;
+
+    @IsOptional()
+    public branch?: string;
+
+    @IsOptional()
+    public tag?: string;
+}
+
 export class ActionAppDTO {
     @IsInt()
     @IsNotEmpty()

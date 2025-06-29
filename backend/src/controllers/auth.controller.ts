@@ -45,7 +45,11 @@ export class AuthController {
     const userData: User = req.user;
     const logOutUserData: User = await this.auth.logout(userData);
 
-    res.setHeader('Set-Cookie', ['Authorization=; Max-age=0']);
+    res.setHeader('Set-Cookie', [
+      'Authorization=; Max-age=0',
+      'userId=; Max-age=0',
+      'fullName=; Max-age=0'
+    ]);
     return { data: logOutUserData, message: 'logout' };
   }
 

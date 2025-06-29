@@ -116,8 +116,6 @@ const onFormSubmit = async ({ valid }) => {
                 },
                 credentials: 'include'
             });
-            document.cookie = `userId=${response.data.data.id}; path=/; max-age=31536000`;
-            document.cookie = `fullName=${response.data.data.fullName}; path=/; max-age=31536000`;
 
             const referrer = router.currentRoute.value.query.redirect || '/devsite/create';
             router.push(referrer);
@@ -165,7 +163,7 @@ const googleLoginSuccess = async (response) => {
             },
             credentials: 'include'
         });
-        
+
         document.cookie = `userId=${res.data.data.id}; path=/; max-age=31536000`;
         document.cookie = `fullName=${res.data.data.fullName}; path=/; max-age=31536000`;
 

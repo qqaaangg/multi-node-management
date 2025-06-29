@@ -85,8 +85,6 @@ const onFormSubmit = async ({ valid }) => {
                 },
                 credentials: 'include'
             });
-            document.cookie = `userId=; path=/`;
-            document.cookie = `fullName=; path=/`;
             toast.add({
                 severity: 'success',
                 summary: 'Success',

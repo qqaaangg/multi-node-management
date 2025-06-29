@@ -61,7 +61,7 @@ export class Rdsm2Service {
 
   public async createRdsm2(rdsm2Data: CreateRdsm2DTO, themeData: { name: string, hyvaVersion?: string, hyvaCheckoutVersion?: string }): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
-    if (!findOne) throw new Error(`This devsite ${rdsm2Data.subdomain} doesn't exists`);
+    if (findOne) throw new Error(`Devsite ${rdsm2Data.subdomain} exists`);
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create',
@@ -183,7 +183,7 @@ export class Rdsm2Service {
 
   public async createAccessRdsm2(rdsm2Data: CreateRdsm2DTO): Promise<{link_log: string}> {
     const findOne: Rdsm2 = await this.rdsm2.findUnique({ where: { subdomain: rdsm2Data.subdomain } });
-    if (!findOne) throw new Error(`This devsite ${rdsm2Data.subdomain} doesn't exists`);
+    if (findOne) throw new Error(`Devsite ${rdsm2Data.subdomain} exists`);
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create access',

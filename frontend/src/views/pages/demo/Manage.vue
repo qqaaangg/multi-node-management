@@ -271,7 +271,7 @@ const updateDemo = async () => {
     if (!validate) {
         return;
     }
-    
+
     const estimate = SEARCH_MODULE * selectedModules.value.length + CONFIG_SETUP;
     isLoading.value = true;
     setTimeout(() => {

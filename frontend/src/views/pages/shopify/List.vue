@@ -42,7 +42,12 @@
             </Column>
             <Column header="Domain" filterField="subdomain" :filterMenuStyle="{ width: '15rem' }">
                 <template #body="{ data }">
-                    {{ data.subdomain }}.rdsm2.bsscommerce.com
+                    <div class="flex flex-col items-start">
+                        {{ data.subdomain }}.rdsm2.bsscommerce.com
+                        <Button as="a" icon="pi pi-external-link" variant="link" label="Adminer"
+                            :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/svc-adminer'" target="_blank"
+                            rel="noopener" />
+                    </div>
                 </template>
                 <template #filter="{ filterModel, filterCallback }">
                     <InputText v-model="filterModel.value" type="text" @input="filterCallback()" />

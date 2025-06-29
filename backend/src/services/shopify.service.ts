@@ -4,7 +4,7 @@ import { ShopifyApp, ShopifyDev } from '@interfaces/shopify.interface';
 import { PrismaClient } from '@prisma/client';
 import { JENKINS_HOST, JENKINS_AUTHENTICATION, JENKINS_TOKEN_SHOPIFY, LINK_LOG, X_GITLAB_TOKEN } from '@config';
 import { Container } from 'typedi';
-import { SetupAppDto, ActionAppDTO } from '@dtos/shopify.dto';
+import { SetupAppDto, ActionAppDTO, UpdateAppDTO } from '@dtos/shopify.dto';
 import { vhostTemplate } from '@utils/shopify';
 import { LogService } from '@services/log.service';
 import { CreateLogDto } from '@dtos/log.dto';
@@ -103,6 +103,43 @@ export class ShopifyAppService {
       created_by: item.user?.fullName,
       user: undefined
     }));
+  }
+
+  public async updateDevsite(devsiteData: UpdateAppDTO): Promise<{ link_log: string}> {
+    const findOne: ShopifyDev = await this.devsite.findUnique({ where: { id: devsiteData.id } });
+    if (!findOne) throw new Error(`Devsite not found.`);
+
+    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-console/`;
+    await this.addLog({
+      name: findOne.subdomain,
+      action: 'update',
+      detail: link_log,
+      category: 2,
+      userId: devsiteData.userId
+    });
+
+    const version = devsiteData.branch ? devsiteData.branch : devsiteData.tag;
+    const versionPrefix = devsiteData.tag ? 'tag' : 'branch';
+    const appName = `${findOne.appName.split(' - ')[0]} - ${versionPrefix} ${version}`;
+
+    await this.devsite.update({
+      where: { id: devsiteData.id },
+      data: {
+        appName: appName
+      }
+    });
+    const params = {
+      action: "update",
+      username: findOne.subdomain,
+      subdomain: findOne.subdomain,
+      version: (versionPrefix === 'branch') ? version : `tags/${version}`,
+      root_path: `/var/www/html/shopify-app/${findOne.subdomain}`,
+      prisma_option: devsiteData.prismaOption
+    }
+    await this.triggerJenkinJob({ ...params }, true);
+    return {
+      link_log: link_log
+    };
   }
 
   public async startDevsite(devsiteData: ActionAppDTO): Promise<{ link_log: string}> {

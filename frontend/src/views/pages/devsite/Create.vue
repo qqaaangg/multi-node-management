@@ -55,7 +55,7 @@
                     </div>
                 </Fieldset>
                 <label for="nginx" v-if="!updateForm">Nginx</label>
-                <Textarea name="nginx" v-model="formData.nginxConfig" rows="3" cols="30" v-if="!updateForm"/>
+                <Textarea name="nginx" v-model="formData.nginxConfig" rows="3" cols="30" v-if="!updateForm" />
                 <br>
                 <hr>
                 <ResultLog :param="resultBlock" />
@@ -325,7 +325,7 @@ const updateDevsite = async () => {
     if (!validate) {
         return;
     }
-    
+
     const estimate = SEARCH_MODULE * selectedModules.value.length + CONFIG_SETUP;
     isLoading.value = true;
     setTimeout(() => {

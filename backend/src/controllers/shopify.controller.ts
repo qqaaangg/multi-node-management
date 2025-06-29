@@ -2,7 +2,7 @@ import { Container } from 'typedi';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { ShopifyApp, ShopifyDev } from '@interfaces/shopify.interface';
 import { ShopifyAppService } from '@services/shopify.service';
-import { Controller,UseBefore, Get, Post, Delete, Put, HttpCode, Body } from 'routing-controllers';
+import { Controller,UseBefore, Get, Post, Delete, Put, HttpCode, Body, QueryParam } from 'routing-controllers';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@/utils/logger';
@@ -19,7 +19,7 @@ export class ShopifyAppController {
     return { data: findAll, message: 'findAllApp' };
   }
 
-  @Post('/shopify-app/create')
+  @Post('/shopify-app/devsite/create')
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Setup app' })
@@ -33,9 +33,20 @@ export class ShopifyAppController {
   @Get('/shopify-app/devsites')
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Return a list of app' })
-  async listDevsite() {
-    const findAll: ShopifyDev[] = await this.app.findAllDevsite();
+  async listDevsite(@QueryParam('active') active?: number) {
+    const findAll: ShopifyDev[] = await (active === 1 ? this.app.findAllActive() : this.app.findAllDevsite());
     return { data: findAll, message: 'findAllDevsite' };
+  }
+
+  @Put('/shopify-app/devsite/update')
+  @HttpCode(201)
+  @UseBefore(AuthMiddleware)
+  @OpenAPI({ summary: 'Update shopify devsite' })
+  async updateDevsite(@Body() rawData) {
+    await checkJobParameterization('shopify');
+    rawData.latestBuild = await getLatestBuildId('shopify');
+    const devsite = await this.app.updateDevsite(rawData);
+    return { data: devsite, message: 'updated' };
   }
 
   @Put('/shopify-app/devsite/start')
