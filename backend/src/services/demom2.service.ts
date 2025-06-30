@@ -274,40 +274,6 @@ export class Demom2Service {
     };
   }
 
-  private async jenkinDeleteDemom2(parameters: {
-    username: string,
-    db: string
-  }): Promise<any> {
-    const jenkinsUrl = `${JENKINS_HOST}/job/demom2/buildWithParameters/`;
-    try {
-      const response = await axios.post(`${jenkinsUrl}`, {}, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        auth: {
-          username: 'admin',
-          password: JENKINS_AUTHENTICATION
-        },
-        params: {
-          token: JENKINS_TOKEN_DEMOM2,
-          infor: JSON.stringify({
-            action: "delete",
-            username: parameters.username,
-            db: parameters.db
-          })
-        }
-      });
-      if (response.status !== 201) {
-        throw new Error(`Jenkins API call failed with status ${response.status}`);
-      }
-
-      return;
-
-    } catch (error) {
-      throw new Error(`Failed to trigger Jenkins job: ${error.message}`);
-    }
-  }
-
   private async triggerJenkinJob(parameters: {}, vhost: boolean): Promise<any> {
     if (vhost) {
       vhostTemplate(await this.findAll());

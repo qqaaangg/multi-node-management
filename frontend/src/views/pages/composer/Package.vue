@@ -60,7 +60,6 @@ import Loading from "@/components/page/Loading.vue";
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { api } from '@/service/HelperService';
-import { getCookie } from '@/service/HelperService';
 
 const toast = useToast();
 const modules = ref();
@@ -70,13 +69,11 @@ const result = ref(false);
 const listPackage = ref([]);
 const downloadLink = reactive(import.meta.env.VITE_BASE_URL + 'download/module-package/');
 
-const userId = parseInt(getCookie('userId')) || 494; //quangdv
 const formData = reactive({
     module: '',
     branch: '',
     tag: '',
-    freeModule: 0,
-    userId: userId
+    freeModule: 0
 });
 
 onMounted(() => {
@@ -135,7 +132,6 @@ const buildPackage = async () => {
             id: formData.module.code,
             version: [formData.branch, formData.tag].filter(Boolean),
             freeModule: formData.freeModule,
-            userId: formData.userId
         }, {
             headers: {
                 'Content-Type': 'application/json'

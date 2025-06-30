@@ -30,7 +30,6 @@ import Loading from "@/components/page/Loading.vue";
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { api } from '@/service/HelperService';
-import { getCookie } from '@/service/HelperService';
 
 const toast = useToast();
 const modules = ref();
@@ -40,8 +39,6 @@ const filteredModules = ref();
 const result = ref(false);
 const error = ref(null);
 const jenkinLink = ref();
-
-const userId = parseInt(getCookie('userId')) || 494; //quangdv
 
 onMounted(() => {
     ModuleService.getModules().then((data) => (modules.value = data));
@@ -94,8 +91,7 @@ const buildComposer = async () => {
 
     try {
         api.post(`composer/build`, {
-            moduleId: module.value.code,
-            userId: userId
+            moduleId: module.value.code
         }, {
             headers: {
                 'Content-Type': 'application/json'

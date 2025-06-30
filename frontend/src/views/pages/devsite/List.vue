@@ -127,7 +127,6 @@ import { onMounted, ref, reactive } from 'vue';
 import { useToast } from "primevue/usetoast";
 import { useConfirm } from "primevue/useconfirm";
 import { api } from '@/service/HelperService';
-import { getCookie } from '@/service/HelperService';
 
 const toast = useToast();
 const confirm = useConfirm();
@@ -162,8 +161,6 @@ const statuses = reactive({
 });
 
 const loadingDevsite = ref(true);
-
-const userId = parseInt(getCookie('userId'));
 
 onMounted(() => {
     Rdsm2ModelService.getListDevsites().then((data) => {
@@ -232,8 +229,7 @@ const startDevsite = async (data) => {
 
         await api.put(`devsite/rdsm2/start`, {
             id: data.id,
-            subdomain: data.subdomain,
-            userId: userId
+            subdomain: data.subdomain
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -337,8 +333,7 @@ const stopAction = async (data) => {
 
         await api.put(`devsite/rdsm2/stop`, {
             id: data.id,
-            subdomain: data.subdomain,
-            userId: userId
+            subdomain: data.subdomain
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -402,8 +397,7 @@ const deleteAction = async (data) => {
         await api.delete(`devsite/rdsm2/delete`, {
             data: {
                 id: data.id,
-                subdomain: data.subdomain,
-                userId: userId
+                subdomain: data.subdomain
             }
         }, {
             headers: {

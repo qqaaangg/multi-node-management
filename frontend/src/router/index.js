@@ -232,14 +232,10 @@ const router = createRouter({
     ]
 });
 
-let user = null;
-
 async function fetchUser() {
     try {
         const res = await api.get('/user');
-        
-        user = res.data.user;
-        return true;
+        return res.data.data;
     } catch (err) {
         return false;
     }
@@ -248,11 +244,12 @@ async function fetchUser() {
 router.beforeEach(async (to, from, next) => {
     if (to.meta.requiresAuth) {
         const isAuthenticated = await fetchUser();
-        
+
         if (isAuthenticated) {
+            document.cookie = `fullName=${isAuthenticated.fullName}; path=/; max-age=31536000`;
             next();
         } else {
-            next({ 
+            next({
                 path: 'auth/login',
                 query: { redirect: to.fullPath }
             });
@@ -261,6 +258,6 @@ router.beforeEach(async (to, from, next) => {
         next();
     }
 });
-  
+
 
 export default router;

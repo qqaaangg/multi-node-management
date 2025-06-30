@@ -104,7 +104,6 @@ import { onMounted, ref, reactive } from 'vue';
 import { useToast } from "primevue/usetoast";
 import { useConfirm } from "primevue/useconfirm";
 import { api } from '@/service/HelperService';
-import { getCookie } from '@/service/HelperService';
 
 const toast = useToast();
 const confirm = useConfirm();
@@ -143,8 +142,6 @@ const actionColumn = (status) => {
 }
 
 const loadingDevsite = ref(true);
-
-const userId = parseInt(getCookie('userId'));
 
 onMounted(() => {
     DevsiteModelService.getListDevsite().then((data) => {
@@ -201,8 +198,7 @@ const startDevsite = async (data) => {
 
         await api.put(`shopify-app/devsite/start`, {
             id: data.id,
-            username: data.subdomain,
-            userId: userId
+            username: data.subdomain
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -292,8 +288,7 @@ const stopAction = async (data) => {
 
         await api.put(`shopify-app/devsite/stop`, {
             id: data.id,
-            subdomain: data.subdomain,
-            userId: userId
+            subdomain: data.subdomain
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -357,8 +352,7 @@ const deleteAction = async (data) => {
         await api.delete(`shopify-app/devsite/delete`, {
             data: {
                 id: data.id,
-                subdomain: data.subdomain,
-                userId: userId
+                subdomain: data.subdomain
             }
         }, {
             headers: {

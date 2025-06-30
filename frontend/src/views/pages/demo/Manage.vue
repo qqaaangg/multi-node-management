@@ -81,7 +81,6 @@ import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from "primevue/useconfirm";
 import { api } from '@/service/HelperService';
-import { getCookie } from '@/service/HelperService';
 
 const magentoVersions = ref([]);
 const toast = useToast();
@@ -110,8 +109,6 @@ const formData = reactive({
     hyvaCheckoutVersion: '',
     modules: selectedModules.value
 });
-
-const userId = parseInt(getCookie('userId')) || 494;
 
 onMounted(() => {
     Demom2ModelService.getListDemo().then((data) => (demos.value = data));
@@ -225,8 +222,7 @@ const createDemo = async () => {
             theme: formData.theme.code,
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
-            modules: selectedModules.value,
-            userId: userId
+            modules: selectedModules.value
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -285,8 +281,7 @@ const updateDemo = async () => {
             theme: formData.theme.code,
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
-            modules: selectedModules.value,
-            userId: userId
+            modules: selectedModules.value
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -391,8 +386,7 @@ const doBackup = async () => {
     try {
         const response = await api.put(`demo/backup`, {
             id: formData.demo.id,
-            name: formData.demo.name,
-            userId: userId
+            name: formData.demo.name
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -438,8 +432,7 @@ const doReset = async () => {
     try {
         const response = await api.put(`demo/reset`, {
             id: formData.demo.id,
-            name: formData.demo.name,
-            userId: userId
+            name: formData.demo.name
         }, {
             headers: {
                 'Content-Type': 'application/json'

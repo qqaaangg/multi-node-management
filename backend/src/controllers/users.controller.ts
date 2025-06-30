@@ -25,7 +25,7 @@ export class UserController {
   async getCurrentUser(@Req() req: RequestWithUser) {
     const rawData: User = req.user;
     const userData: User = await this.user.findUser(rawData);
-    return { data: userData, message: 'logout' };;
+    return { data: userData, message: 'authenticated' };;
   }
 
   @Get('/user/:id')

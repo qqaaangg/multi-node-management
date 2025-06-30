@@ -21,6 +21,7 @@ export const Rdsm2ModelService = {
 
     async getListDevsites() {
       const data = await this.getData();
+      console.log(data);
       
       return [...data.filter(item => item.status === 1), ...data.filter(item => item.status !== 1)];
     }

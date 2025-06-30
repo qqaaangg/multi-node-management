@@ -1,8 +1,9 @@
 import { Container } from 'typedi';
 import { ComposerService } from '@services/composer.service';
 import { ModuleService } from '@services/magento.service';
-import { Controller, Get, Body, Post, UseBefore, HttpCode, Param, Res } from 'routing-controllers';
+import { Controller, Get, Body, Post, UseBefore, HttpCode, Param, Res, Req } from 'routing-controllers';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
+import { RequestWithUser } from '@interfaces/auth.interface';
 import { Response } from 'express';
 import { logger } from '@/utils/logger';
 import fs from 'fs';
@@ -16,9 +17,8 @@ export class ComposerController {
   @Post('/composer/build')
   @UseBefore(AuthMiddleware)
   @HttpCode(201)
-  async buildComposer(@Body() composerData) {
-    const { moduleId, userId } = composerData;
-    const result = await this.composer.build({ moduleId, userId });
+  async buildComposer(@Req() req: RequestWithUser, @Body() composerData) {
+    const result = await this.composer.build(composerData.moduleId, req.user.id);
 
     return { data: result, message: 'built' };
   }
@@ -32,11 +32,11 @@ export class ComposerController {
 
   @Post('/composer/package')
   @UseBefore(AuthMiddleware)
-  async buildPackage(@Body() packageData) {
+  async buildPackage(@Req() req: RequestWithUser, @Body() packageData) {
     const listPackage = await this.composer.buildPackage(
       packageData.id,
       packageData.version,
-      packageData.userId,
+      req.user.id,
       packageData.freeModule
     );
 

@@ -1,8 +1,9 @@
 import { Container } from 'typedi';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { ShopifyApp, ShopifyDev } from '@interfaces/shopify.interface';
+import { RequestWithUser } from '@interfaces/auth.interface';
 import { ShopifyAppService } from '@services/shopify.service';
-import { Controller,UseBefore, Get, Post, Delete, Put, HttpCode, Body, QueryParam } from 'routing-controllers';
+import { Controller,UseBefore, Get, Post, Delete, Put, HttpCode, Body, QueryParam, Req } from 'routing-controllers';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@/utils/logger';
@@ -23,9 +24,10 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Setup app' })
-  async setupDevsite(@Body() rawData) {
+  async setupDevsite(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
+    rawData.user_id = req.user.id;
     const createRdsm2 = await this.app.setupDevsite(rawData);
     return { data: createRdsm2, message: 'created' };
   }
@@ -42,9 +44,10 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Update shopify devsite' })
-  async updateDevsite(@Body() rawData) {
+  async updateDevsite(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
+    rawData.userId = req.user.id;
     const devsite = await this.app.updateDevsite(rawData);
     return { data: devsite, message: 'updated' };
   }
@@ -53,9 +56,10 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Start shopify devsite' })
-  async startDevsite(@Body() rawData) {
+  async startDevsite(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
+    rawData.userId = req.user.id;
     const devsite = await this.app.startDevsite(rawData);
     return { data: devsite, message: 'started' };
   }
@@ -64,9 +68,10 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Stop shopify devsite' })
-  async stopDevsite(@Body() rawData) {
+  async stopDevsite(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
+    rawData.userId = req.user.id;
     const devsite = await this.app.stopDevsite(rawData);
     return { data: devsite, message: 'stopped' };
   }
@@ -75,9 +80,10 @@ export class ShopifyAppController {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Delete devsite' })
-  async deleteDevsite(@Body() rawData) {
+  async deleteDevsite(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('shopify');
     rawData.latestBuild = await getLatestBuildId('shopify');
+    rawData.userId = req.user.id;
     const devsite = await this.app.deleteDevsite(rawData);
     return { data: devsite, message: 'deleted' };
   }

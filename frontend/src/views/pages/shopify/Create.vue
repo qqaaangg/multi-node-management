@@ -185,12 +185,10 @@ import { zodResolver } from '@primevue/forms/resolvers/zod';
 import { z } from 'zod';
 import { api } from '@/service/HelperService';
 import { AppModelService, DevsiteModelService } from "@/service/shopify/AppService";
-import { getCookie } from '@/service/HelperService';
 import { useToast } from 'primevue/usetoast';
 
 const apps = ref([]);
 const devsites = ref([]);
-const userId = parseInt(getCookie('userId'));
 const toast = useToast();
 const isLoading = ref(false);
 const CONFIG_SETUP = 4000;
@@ -239,10 +237,7 @@ const onFormSubmit = async (e) => {
         try {
             const formData = e.values;
 
-            await api.post(`shopify-app/devsite/create`, {
-                ...formData,
-                user_id: userId
-            }, {
+            await api.post(`shopify-app/devsite/create`, formData, {
                 headers: {
                     'Content-Type': 'application/json'
                 },
@@ -284,8 +279,7 @@ const onFormUpdate = async (e) => {
             id: formData.devsite.id,
             prismaOption: prismaOption,
             branch: formData.branch,
-            tag: formData.tag,
-            userId: userId
+            tag: formData.tag
         }, {
             headers: {
                 'Content-Type': 'application/json'

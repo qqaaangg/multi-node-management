@@ -1,6 +1,7 @@
-import { Controller, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
+import { Controller, Body, Get, Post, Put, Delete, HttpCode, UseBefore, Req } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Demom2 } from '@interfaces/demom2.interface';
+import { RequestWithUser } from '@interfaces/auth.interface';
 import { Demom2Service } from '@services/demom2.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
@@ -26,7 +27,7 @@ export class Demom2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Create new demo' })
-  async create(@Body() rawData) {
+  async create(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('demom2');
     const themeData = {
       name: rawData.theme,
@@ -37,11 +38,10 @@ export class Demom2Controller {
       theme,
       hyvaVersion,
       hyvaCheckoutVersion,
-      userId,
       ...demom2Data
     } = rawData;
     const jenkinsBuildId = await getLatestBuildId('demom2');
-    const createDemom2 = await this.demom2.createDemom2(demom2Data, themeData, userId, jenkinsBuildId);
+    const createDemom2 = await this.demom2.createDemom2(demom2Data, themeData, req.user.id, jenkinsBuildId);
     return { data: createDemom2, message: 'created' };
   }
 
@@ -49,7 +49,7 @@ export class Demom2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Update demom2' })
-  async update(@Body() rawData) {
+  async update(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('demom2');
     const themeData = {
       name: rawData.theme,
@@ -64,6 +64,7 @@ export class Demom2Controller {
       ...demom2Data
     } = rawData;
     demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    demom2Data.userId = req.user.id;
     const updateDemom2 = await this.demom2.updateDemom2(demom2Data, themeData);
     return { data: updateDemom2, message: 'updated' };
   }
@@ -72,13 +73,14 @@ export class Demom2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Backup demom2' })
-  async backup(@Body() rawData) {
+  async backup(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('demom2');
     const {
       domain,
       ...demom2Data
     } = rawData;
     demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    demom2Data.userId = req.user.id;
     const reponse = await this.demom2.backupDemom2(demom2Data);
     return { data: reponse, message: 'reset' };
   }
@@ -87,13 +89,14 @@ export class Demom2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Reset demom2' })
-  async reset(@Body() rawData) {
+  async reset(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('demom2');
     const {
       domain,
       ...demom2Data
     } = rawData;
     demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    demom2Data.userId = req.user.id;
     const reponse = await this.demom2.resetDemom2(demom2Data);
     return { data: reponse, message: 'reset' };
   }
@@ -102,13 +105,14 @@ export class Demom2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Delete demom2' })
-  async delete(@Body() rawData) {
+  async delete(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('demom2');
     const {
       domain,
       ...demom2Data
     } = rawData;
     demom2Data.jenkinsBuildId = await getLatestBuildId('demom2');
+    demom2Data.userId = req.user.id;
     const reponse = await this.demom2.deleteDemom2(demom2Data);
     return { data: reponse, message: 'deleted' };
   }

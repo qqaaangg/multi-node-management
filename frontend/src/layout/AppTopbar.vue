@@ -147,18 +147,11 @@ const toggleUser = (event) => {
                         <span v-if="hasSubmenu" class="pi pi-fw pi-angle-down" />
                     </a>
                 </template>
-                
+
                 <template #end>
-                    <Button 
-                        type="button"
-                        :label=fullName
-                        icon="pi pi-user"
-                        @click="toggleUser"
-                        aria-haspopup="true"
-                        aria-controls="overlay_menu"
-                        severity="info"
-                    />
-                    <Menu ref="menuUser" id="overlay_menu" :model="menuUserItems" :popup="true" >
+                    <Button type="button" :label=fullName icon="pi pi-user" @click="toggleUser" aria-haspopup="true"
+                        aria-controls="overlay_menu" severity="info" />
+                    <Menu ref="menuUser" id="overlay_menu" :model="menuUserItems" :popup="true">
                         <template #item="{ item, props, hasSubmenu }">
                             <router-link v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
                                 <a v-ripple :href="href" v-bind="props.action" @click="navigate">

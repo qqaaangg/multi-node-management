@@ -20,8 +20,8 @@ export class ComposerService {
   public logService = Container.get(LogService);
   private git: SimpleGit = simpleGit();
 
-  public async build(composerData: { moduleId: number, userId: number }): Promise<Object> {
-    const findOne: Module = await this.moduleService.findById(composerData.moduleId);
+  public async build(moduleId: number, userId: number): Promise<Object> {
+    const findOne: Module = await this.moduleService.findById(moduleId);
     const sshUrl = await getXGitlabModuleInfo(findOne.repoName, 'ssh_url_to_repo');
     if (!sshUrl) {
       await this.addLog({
@@ -29,7 +29,7 @@ export class ComposerService {
         action: 'composer',
         detail: "Failed: ssh_url_to_repo doensn't exist.",
         category: 7,
-        userId: composerData.userId
+        userId: userId
       });
       return;
     }
@@ -41,7 +41,7 @@ export class ComposerService {
       action: 'composer',
       detail: linkLog,
       category: 7,
-      userId: composerData.userId
+      userId: userId
     });
     return {
       linkLog: linkLog

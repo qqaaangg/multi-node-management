@@ -1,6 +1,7 @@
-import { Controller, Body, Get, Post, Put, Delete, HttpCode, UseBefore } from 'routing-controllers';
+import { Controller, Body, Get, Post, Put, Delete, HttpCode, UseBefore, Req } from 'routing-controllers';
 import { Container } from 'typedi';
 import { Rdsm2 } from '@interfaces/devsite.interface';
+import { RequestWithUser } from '@interfaces/auth.interface';
 import { Rdsm2Service } from '@services/devsite.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
@@ -25,7 +26,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Create new devsite' })
-  async create(@Body() rawData) {
+  async create(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('rdsm2');
     const themeData = {
       name: rawData.theme,
@@ -40,6 +41,7 @@ export class Rdsm2Controller {
     } = rawData;
 
     rdsm2Data.latestBuild = await getLatestBuildId('rdsm2');
+    rdsm2Data.userId = req.user.id;
     const createRdsm2 = await this.rdsm2.createRdsm2(rdsm2Data, themeData);
     return { data: createRdsm2, message: 'created' };
   }
@@ -48,9 +50,10 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Create access only' })
-  async createAccess(@Body() rawData) {
+  async createAccess(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
+    rawData.userId = req.user.id;
     const createRdsm2 = await this.rdsm2.createAccessRdsm2(rawData);
     return { data: createRdsm2, message: 'access created' };
   }
@@ -59,7 +62,7 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Update devsite' })
-  async update(@Body() rawData) {
+  async update(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
     const themeData = {
@@ -74,6 +77,7 @@ export class Rdsm2Controller {
       ...rdsm2Data
     } = rawData;
     rdsm2Data.latestBuild = await getLatestBuildId('rdsm2');
+    rdsm2Data.userId = req.user.id;
     const updateRdsm2 = await this.rdsm2.updateRdsm2(rdsm2Data, themeData);
     return { data: updateRdsm2, message: 'updated' };
   }
@@ -82,9 +86,10 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Start devsite' })
-  async start(@Body() rawData) {
+  async start(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
+    rawData.userId = req.user.id;
     const startRdsm2 = await this.rdsm2.startRdsm2(rawData);
     return { data: startRdsm2, message: 'started' };
   }
@@ -93,9 +98,10 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Stop devsite' })
-  async stop(@Body() rawData) {
+  async stop(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
+    rawData.userId = req.user.id;
     const stopRdsm2 = await this.rdsm2.stopRdsm2(rawData);
     return { data: stopRdsm2, message: 'stopped' };
   }
@@ -104,9 +110,10 @@ export class Rdsm2Controller {
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
   @OpenAPI({ summary: 'Delete devsite' })
-  async delete(@Body() rawData) {
+  async delete(@Req() req: RequestWithUser, @Body() rawData) {
     await checkJobParameterization('rdsm2');
     rawData.latestBuild = await getLatestBuildId('rdsm2');
+    rawData.userId = req.user.id;
     const deleteRdsm2 = await this.rdsm2.deleteRdsm2(rawData);
     return { data: deleteRdsm2, message: 'deleted' };
   }

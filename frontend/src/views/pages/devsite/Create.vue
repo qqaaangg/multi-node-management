@@ -78,7 +78,6 @@ import { Rdsm2ModelService } from "@/service/devsite/ModelService";
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { api } from '@/service/HelperService';
-import { getCookie } from '@/service/HelperService';
 
 const magentoVersions = ref([]);
 const toast = useToast();
@@ -109,7 +108,6 @@ const formData = reactive({
     nginxConfig: ''
 });
 
-const userId = parseInt(getCookie('userId'));
 onMounted(() => {
     Rdsm2ModelService.getActiveList().then((data) => (devsites.value = data));
 
@@ -222,8 +220,7 @@ const createDevsite = async () => {
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
             modules: selectedModules.value,
-            nginxConfig: formData.nginxConfig,
-            userId: userId
+            nginxConfig: formData.nginxConfig
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -280,8 +277,7 @@ const createAccessDevsite = async () => {
             subdomain: subdomain,
             username: username,
             magentoVersion: formData.magento.code,
-            nginxConfig: formData.nginxConfig,
-            userId: userId
+            nginxConfig: formData.nginxConfig
         }, {
             headers: {
                 'Content-Type': 'application/json'
@@ -341,8 +337,7 @@ const updateDevsite = async () => {
             theme: formData.theme.code,
             hyvaVersion: formData.hyvaVersion,
             hyvaCheckoutVersion: formData.hyvaCheckoutVersion,
-            modules: selectedModules.value,
-            userId: userId
+            modules: selectedModules.value
         }, {
             headers: {
                 'Content-Type': 'application/json'
