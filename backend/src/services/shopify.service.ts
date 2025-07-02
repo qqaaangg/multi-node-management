@@ -67,7 +67,7 @@ export class ShopifyAppService {
     });
     const params = {
       action: 'create',
-      username: setupDevsite.subdomain,
+      username: `shopify-${setupDevsite.subdomain}shopify`,
       subdomain: setupDevsite.subdomain,
       app_key: devsiteData.app_key,
       app_secret: devsiteData.app_secret,
@@ -130,7 +130,7 @@ export class ShopifyAppService {
     });
     const params = {
       action: "update",
-      username: findOne.subdomain,
+      username: `shopify-${findOne.subdomain}`,
       subdomain: findOne.subdomain,
       version: (versionPrefix === 'branch') ? version : `tags/${version}`,
       root_path: `/var/www/html/shopify-app/${findOne.subdomain}`,
@@ -163,7 +163,7 @@ export class ShopifyAppService {
     });
     const params = {
       action: "start",
-      username: findOne.subdomain
+      username: `shopify-${findOne.subdomain}`
     }
     await this.triggerJenkinJob({ ...params }, true);
     return {
@@ -192,7 +192,7 @@ export class ShopifyAppService {
     });
     const params = {
       action: "stop",
-      username: findOne.subdomain
+      username: `shopify-${findOne.subdomain}`
     }
     await this.triggerJenkinJob({ ...params }, true);
     return {
@@ -221,7 +221,7 @@ export class ShopifyAppService {
     });
     const params = {
       action: "delete",
-      username: findOne.subdomain,
+      username: `shopify-${findOne.subdomain}`,
       subdomain: findOne.subdomain
     }
     await this.triggerJenkinJob({ ...params }, true);
