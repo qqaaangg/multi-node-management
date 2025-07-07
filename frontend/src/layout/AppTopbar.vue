@@ -40,6 +40,12 @@ const menuItems = ref([
                 icon: 'pi pi-fw pi-file-word',
                 url: 'https://sharing.rdsm2.bsscommerce.com/',
                 target: '_blank'
+            },
+            {
+                label: 'Monitor',
+                icon: 'pi pi-fw pi-chart-bar',
+                url: 'https://monitor.rdsm2.bsscommerce.com/',
+                target: '_blank'
             }
         ]
     },
@@ -56,6 +62,15 @@ const menuItems = ref([
                 label: 'Action Log',
                 icon: 'pi pi-fw pi-user-edit',
                 route: '/demo/log'
+            },
+            {
+                separator: true
+            },
+            {
+                label: 'Monitor',
+                icon: 'pi pi-fw pi-chart-bar',
+                url: 'https://monitor.demom2.bsscommerce.com/',
+                target: '_blank'
             }
         ]
     },

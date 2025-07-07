@@ -66,8 +66,23 @@
         <Button v-if="updateForm" severity="info" label="Update" class="w-full sm:w-1/6" @click="updateDevsite()" />
         <Button v-if="!updateForm" severity="primary" label="Submit" class="w-full
             sm:w-1/6" @click="createDevsite()" />
-        <Button v-if="!updateForm" severity="info" label="Create Access" class="w-full sm:w-1/6"
-            @click="createAccessDevsite()" />
+        <Button v-if="!updateForm" severity="info" label="Setup Environment" class="w-full sm:w-1/6"
+            @click="createAccess($event)" />
+        <ConfirmDialog>
+            <template #container="{ message, acceptCallback, rejectCallback }">
+                <div class="flex flex-col items-center p-8 bg-surface-0 dark:bg-surface-900 rounded">
+                    <div class="rounded-full bg-primary text-primary-contrast inline-flex justify-center items-center h-24 w-24 -mt-20">
+                        <i class="pi pi-info !text-4xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl block mb-2 mt-6">{{ message.header }}</span>
+                    <p class="mb-0">{{ message.message }}</p>
+                    <div class="flex items-center gap-2 mt-6">
+                        <Button label="Confirm" @click="acceptCallback" class="w-32"></Button>
+                        <Button label="Cancel" outlined @click="rejectCallback" class="w-32"></Button>
+                    </div>
+                </div>
+            </template>
+        </ConfirmDialog>
     </div>
 </template>
 
@@ -77,6 +92,7 @@ import { VersionService, ModuleService } from "@/service/MagentoService";
 import { Rdsm2ModelService } from "@/service/devsite/ModelService";
 import { onMounted, ref, reactive } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import { useConfirm } from "primevue/useconfirm";
 import { api } from '@/service/HelperService';
 
 const magentoVersions = ref([]);
@@ -85,6 +101,7 @@ const toast = useToast();
 const modules = ref();
 const devsites = ref([]);
 const isLoading = ref(false);
+const confirm = useConfirm();
 const themes = ref([
     { name: 'Luma', code: 'luma' },
     { name: 'Hyva', code: 'hyva' }
@@ -260,11 +277,26 @@ const createDevsite = async () => {
     }
 }
 
-const createAccessDevsite = async () => {
+const createAccess = async (event) => {
     const validate = await validateForm();
     if (!validate) {
         return;
     }
+    confirm.require({
+        target: event.currentTarget,
+        header: 'Notification',
+        icon: 'pi pi-exclamation-circle',
+        message: `Create environment to clone devsite. Are you sure?`,
+        accept: () => {
+            actionCreateAccess();
+        },
+        reject: () => {
+        }
+    });
+}
+
+
+const actionCreateAccess = async () => {
     const estimate = SEARCH_MODULE * selectedModules.value.length + CONFIG_SETUP;
     isLoading.value = true;
     setTimeout(() => {

@@ -67,7 +67,7 @@ export class ShopifyAppService {
     });
     const params = {
       action: 'create',
-      username: `shopify-${setupDevsite.subdomain}shopify`,
+      username: `shopify-${setupDevsite.subdomain}`,
       subdomain: setupDevsite.subdomain,
       app_key: devsiteData.app_key,
       app_secret: devsiteData.app_secret,
@@ -163,7 +163,8 @@ export class ShopifyAppService {
     });
     const params = {
       action: "start",
-      username: `shopify-${findOne.subdomain}`
+      username: `shopify-${findOne.subdomain}`,
+      subdomain: `shopify-${findOne.subdomain}`
     }
     await this.triggerJenkinJob({ ...params }, true);
     return {

@@ -70,8 +70,7 @@
                                     </FormField>
 
                                     <FormField v-slot="$field" name="app_secret" class="flex flex-col gap-1 mb-4">
-                                        <Password name="app_secret" placeholder="App Client Secret" :feedback="false"
-                                            variant="filled" fluid />
+                                        <InputText name="app_secret" type="text" placeholder="App Client Secret" />
                                         <Message v-if="$field?.invalid" severity="error" size="small" variant="simple">
                                             {{
                                                 $field.error?.message }}</Message>
