@@ -5,6 +5,16 @@ export const createDenvEnvironment = (
     magento_ver: string
 ) => {
     const versionConfig = {
+        '2.3': {
+            php: 'php7.3',
+            searchPrefix: 'catalog/search/elasticsearch6_index_prefix',
+            composerVersion: '1'
+        },
+        '2.3.7': {
+            php: 'php7.4',
+            searchPrefix: 'catalog/search/elasticsearch7_index_prefix',
+            composerVersion: '1'
+        },
         '2.4.5': {
             php: 'php8.1',
             searchPrefix: 'catalog/search/elasticsearch7_index_prefix',
@@ -28,7 +38,11 @@ export const createDenvEnvironment = (
     };
 
     let config;
-    if (magento_ver.includes('2.4.5')) {
+    if (magento_ver.includes('2.3') && !magento_ver.includes('2.3.7')) {
+        config = versionConfig['2.3'];
+    } else if (magento_ver.includes('2.3.7') || magento_ver.match(/2\.4\.[1-3]/)) {
+        config = versionConfig['2.3.7'];
+    } else if (magento_ver.includes('2.4.5')) {
         config = versionConfig['2.4.5'];
     } else if (magento_ver.includes('2.4.6')) {
         config = versionConfig['2.4.6'];
