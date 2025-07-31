@@ -9,7 +9,8 @@ export class VersionService {
 
   public async findAll(type: string): Promise<Version[]> {
     const all: Version[] = await this.version.findMany({
-      where: { type: type }
+      where: { type: type },
+      orderBy: { versionName: 'desc' }
     });
     return all;
   }

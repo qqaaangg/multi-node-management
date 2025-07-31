@@ -33,6 +33,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_pass http://adminer-${devsiteItem.subdomain}-docker:8080;
     }
+    access_log  /var/www/html/logs/${devsiteItem.subdomain}_access.log;
 }`;
     });
     

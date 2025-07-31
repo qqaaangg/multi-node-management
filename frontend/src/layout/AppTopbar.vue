@@ -40,12 +40,6 @@ const menuItems = ref([
                 icon: 'pi pi-fw pi-file-word',
                 url: 'https://sharing.rdsm2.bsscommerce.com/',
                 target: '_blank'
-            },
-            {
-                label: 'Monitor',
-                icon: 'pi pi-fw pi-chart-bar',
-                url: 'https://monitor.rdsm2.bsscommerce.com/',
-                target: '_blank'
             }
         ]
     },
@@ -65,12 +59,6 @@ const menuItems = ref([
             },
             {
                 separator: true
-            },
-            {
-                label: 'Monitor',
-                icon: 'pi pi-fw pi-chart-bar',
-                url: 'https://monitor.demom2.bsscommerce.com/',
-                target: '_blank'
             }
         ]
     },
@@ -115,15 +103,39 @@ const menuItems = ref([
                 route: '/composer/log'
             }
         ]
+    },
+    {
+        label: 'Systems',
+        icon: 'pi pi-fw pi-bars',
+        items: [
+            {
+                label: 'UptimeKuma',
+                icon: 'pi pi-fw pi-chart-bar',
+                url: 'https://kuma.rds-system.bsscommerce.com/',
+                target: '_blank'
+            },
+            {
+                label: 'Jenkins',
+                icon: 'pi pi-fw pi-truck',
+                url: 'https://rds-system.bsscommerce.com/jenkins/',
+                target: '_blank'
+            },
+            {
+                label: 'Monitor',
+                icon: 'pi pi-fw pi-chart-bar',
+                url: 'https://monitor.rds.bsscommerce.com/',
+                target: '_blank'
+            }
+        ]
     }
 ]);
 
 const menuUserItems = ref([
-    {
-        label: 'Edit',
-        icon: 'pi pi-fw pi-cog',
-        // route: '/user/update'
-    },
+//    {
+//        label: 'Edit',
+//        icon: 'pi pi-fw pi-cog',
+//        // route: '/user/update'
+//    },
     {
         label: 'Change Password',
         icon: 'pi pi-fw pi-sync',

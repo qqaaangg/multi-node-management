@@ -255,6 +255,9 @@ export const vhostSslTemplate = (demos: Array<any>) => {
     ssl_ciphers         HIGH:!aNULL:!MD5;
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
+    location /robots.txt {
+        return 444;
+    }
 }
 server {
     listen 443 ssl http2;
@@ -276,23 +279,8 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_pass http://adminer:8080/;
     }
-}
-server {
-    listen 443 ssl http2;
-    server_name monitor.demom2.bsscommerce.com;
-    ssl_certificate /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/fullchain.pem;
-    ssl_certificate_key /etc/nginx/cert/docker-certbot/live/demom2.bsscommerce.com/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    location / {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_pass http://grafana:3000/;
+    location /robots.txt {
+        return 444;
     }
 }
 server {
@@ -312,6 +300,9 @@ server {
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
     }
+    location /robots.txt {
+        return 444;
+    }
 }
 server {
     listen 443 ssl http2;
@@ -329,6 +320,9 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
+    }
+    location /robots.txt {
+        return 444;
     }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
@@ -350,6 +344,9 @@ server {
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
     }
+    location /robots.txt {
+        return 444;
+    }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
 }
@@ -369,6 +366,9 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
+    }
+    location /robots.txt {
+        return 444;
     }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
@@ -390,6 +390,9 @@ server {
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
     }
+    location /robots.txt {
+        return 444;
+    }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
 }
@@ -409,6 +412,9 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
+    }
+    location /robots.txt {
+        return 444;
     }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
@@ -430,6 +436,9 @@ server {
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
     }
+    location /robots.txt {
+        return 444;
+    }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
 }
@@ -449,6 +458,9 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
+    }
+    location /robots.txt {
+        return 444;
     }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
@@ -470,6 +482,9 @@ server {
         proxy_set_header X-Forwarded-Proto https;      
         proxy_pass http://haproxy:80/;
     }
+    location /robots.txt {
+        return 444;
+    }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;
 }
@@ -489,6 +504,9 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
         proxy_pass http://haproxy:80/;
+    }
+    location /robots.txt {
+        return 444;
     }
     location /health_check.php {
         proxy_set_header Host $http_host;
@@ -533,6 +551,9 @@ server {
         proxy_read_timeout 20s;
         proxy_connect_timeout 20s;
         proxy_send_timeout 20s;
+    }
+    location /robots.txt {
+        return 444;
     }
     include /etc/nginx/bots.d/ddos.conf;
     include /etc/nginx/bots.d/blockbots.conf;

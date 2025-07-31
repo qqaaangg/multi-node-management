@@ -4,7 +4,6 @@
         <ProgressSpinner v-show="isLoading" class="overlay" />
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <div class="flex flex-col gap-2">
-                <Message :severity="storageSeverity()" size="small" :life="3000" closable>{{ storageMessage }}</Message>
                 <hr>
                 <label for="devsite">Devsite</label>
                 <div class="flex items-center gap-4">
@@ -405,35 +404,6 @@ const updateDevsite = async () => {
             detail: `Failed to update devsite`,
             life: 5000
         });
-    }
-}
-const storage = ref(5);
-const storageMessage = ref('Storage check ok');
-const availableStorage = async () => {
-    await fetch(`${rdsm2Host}:8001/storage-check`, {
-        timeout: 2000,
-        mode: 'cors',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    }).then((response) => {
-        if (response.ok) {
-            return response.json();
-        }
-    }).then(data => {
-        storage.value = parseInt(data) || 10;
-    }).catch((err) => {
-        console.log(err);
-    });
-}
-const storageSeverity = () => {
-    availableStorage();
-    if (storage.value >= 2) {
-        storageMessage.value = "Storage check ok."
-        return 'success';
-    } else {
-        storageMessage.value = "Out of storage."
-        return 'warn';
     }
 }
 
