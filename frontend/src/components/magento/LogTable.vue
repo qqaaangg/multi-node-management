@@ -6,7 +6,11 @@
             paginator resizableColumns columnResizeMode="fit" showGridlines tableStyle="min-width: 50rem">
             <template #empty> No data found. </template>
             <template #loading> Loading data. Please wait. </template>
-            <Column field="createdAt" header="Time"></Column>
+            <Column field="createdAt" header="Time">
+                <template #body="{ data }">
+                    {{ formatDate(data.createdAt) }}
+                </template>
+            </Column>
             <Column field="createdBy" header="Member" sortable>
                 <template #body="{ data }">
                     {{ data.createdBy }}
@@ -34,7 +38,17 @@
                         placeholder="Search by action" />
                 </template>
             </Column>
-            <Column field="detail" header="Log"></Column>
+            <Column field="detail" header="Log">
+                <template #body="{ data }">
+                    <template v-if="data.detail && data.detail.startsWith('https://')">
+                        <Button as="a" icon="pi pi-external-link" variant="link" :label="data.detail"
+                            :href="data.detail" target="_blank" rel="noopener" />
+                    </template>
+                    <template v-else>
+                        {{ data.detail }}
+                    </template>
+                </template>
+            </Column>
         </DataTable>
     </div>
 </template>
@@ -56,4 +70,14 @@ const filters = ref({
     createdBy: { value: null, matchMode: FilterMatchMode.CONTAINS },
     action: { value: null, matchMode: FilterMatchMode.CONTAINS },
 });
+const formatDate = (value) => {
+    return new Date(value).toLocaleString('en-GB', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    }).replace(/\//g, '-');
+};
 </script>
