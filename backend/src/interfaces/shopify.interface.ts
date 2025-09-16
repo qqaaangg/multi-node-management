@@ -12,6 +12,7 @@ export interface ShopifyDev {
   appName: string;
   shopifyAppName: string;
   userId: number;
+  apiKey: string;
   status: number;
   user: User;
 }

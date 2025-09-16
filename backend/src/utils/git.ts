@@ -42,6 +42,23 @@ export const installModulesCommand = async (modules: Array<any>, customConfig: s
   }
 }
 
+export const getListComposerName = async (modules: Array<any>) => {
+  const moduleService = Container.get(ModuleService);
+  try {
+    let listComposerName = ``;
+    for (const module of modules) {
+      const moduleModel = await moduleService.findById(module.code);
+      if (moduleModel.composerName) {
+        listComposerName += `${moduleModel.composerName},`;
+      }
+    }
+    return listComposerName;
+  } catch (error) {
+    logger.error(JSON.stringify(error));
+    return '';
+  }
+}
+
 const getGitlabModuleInfo = async (packageName: string, info: string, apiUrl: string, token: string) => {
   try {
     const headers = {

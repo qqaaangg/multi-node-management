@@ -53,6 +53,7 @@ export class ShopifyAppService {
         subdomain: devsiteData.subdomain,
         appName: appName,
         shopifyAppName: devsiteData.app_name,
+        apiKey: devsiteData.app_key,
         status: 1,
         userId: devsiteData.user_id,
       }
@@ -133,6 +134,7 @@ export class ShopifyAppService {
       username: `shopify-${findOne.subdomain}`,
       subdomain: findOne.subdomain,
       version: (versionPrefix === 'branch') ? version : `tags/${version}`,
+      api_key: findOne.apiKey,
       root_path: `/var/www/html/shopify-app/${findOne.subdomain}`,
       prisma_option: devsiteData.prismaOption
     }

@@ -39,6 +39,7 @@ model shopify_devsite {
   shopifyAppName String   @db.VarChar(100)
   status         Int      @default(0)
   userId         Int
+  apiKey         String   @db.VarChar(100) @default("") ///client_id
   createdAt      DateTime @default(now())
   user           user?    @relation(fields: [userId], references: [id])
 }

@@ -3,7 +3,7 @@ import { Service } from 'typedi';
 import { Demom2 } from '@interfaces/demom2.interface';
 import { CreateDemom2DTO, UpdateDemom2DTO, BackupDemom2DTO, ResetDemom2DTO, DeleteDemom2DTO } from '@dtos/demom2.dto';
 import { PrismaClient } from '@prisma/client';
-import { installModulesCommand } from '@utils/git';
+import { installModulesCommand, getListComposerName } from '@utils/git';
 import { JENKINS_HOST, JENKINS_TOKEN_DEMOM2, JENKINS_AUTHENTICATION, LINK_LOG } from '@config';
 import { Container } from 'typedi';
 import { LogService } from '@services/log.service';
@@ -177,6 +177,7 @@ export class Demom2Service {
     });
 
     const moduleCmd = modulesArray.length > 0 ? await installModulesCommand(modulesArray) : '';
+    const composerNames = await getListComposerName(modulesArray);
     const { hyvaVersion = '', hyvaCheckoutVersion = '' } = themeData.name === 'hyva' ? themeData : { hyvaVersion: '', hyvaCheckoutVersion: '' };
 
     const demom2Env = createDenvEnvironment(findOne.magentoVersion);
@@ -185,6 +186,7 @@ export class Demom2Service {
       username: findOne.username,
       dir_name: findOne.path.replace('/var/www/html/', ''),
       php: findOne.php,
+      composer_name: composerNames,
       composer_config: moduleCmd,
       composer_version: demom2Env.composerVersion,
       hyva_theme_version: hyvaVersion,
