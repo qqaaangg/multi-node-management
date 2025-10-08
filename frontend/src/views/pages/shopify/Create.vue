@@ -205,7 +205,7 @@ onMounted(() => {
 
 const devsite = ref({});
 const appSouceName = ref();
-const appBranch = ref('develop');
+const appBranch = ref();
 const appTag = ref();
 const ignoreDataLoss = ref(true);
 const resetDb = ref(false);
