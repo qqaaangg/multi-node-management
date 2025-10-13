@@ -34,24 +34,8 @@
                                     <Button type="submit" class="w-full mt-4" severity="primary" label="Submit" />
                                 </div>
                             </Form>
-                            <div v-if="resultBlock.visible">
-                                <Fieldset legend="Result" v-if="resultBlock.success">
-                                    <p class="m-0">Status: <span class="font-bold text-blue-500">processing</span></p>
-                                    <span>Link log:
-                                        <Button as="a" icon="pi pi-external-link" variant="link" label="Jenkins Log"
-                                            :href="resultBlock.link_log" target="_blank" rel="noopener" />
-                                    </span>
-                                    <p>Access: devbss/bss123@#</p>
-                                </Fieldset>
-                                <Fieldset legend="Result" v-if="!resultBlock.success">
-                                    <p class="m-0">Status: <span class="font-bold text-red-500">failed</span></p>
-                                    <p class="m-0">Error:
-                                    </p>
-                                    <code>
-                                        {{ resultBlock.message }}
-                                    </code>
-                                </Fieldset>
-                            </div>
+                            
+                            <ResultLog :param="resultBlock" />
                         </div>
                     </TabPanel>
                 </TabPanels>
@@ -62,7 +46,7 @@
 <script setup>
 import { ref } from 'vue';
 import { ActionService } from "@/service/shopify/SnfService";
-import ResultLog from "@/components/magento/ResultLog.vue";
+import ResultLog from "@/components/shopify-app/ResultLog.vue";
 
 const isLoading = ref(false);
 const CONFIG_SETUP = 4000;
@@ -103,11 +87,11 @@ const getIndexPerStore = async () => {
         isLoading.value = false;
     }, CONFIG_SETUP);
     const result = await ActionService.generateListStoreIndexSize();
-    if (result.data) {
+    if (result.link_log) {
         resultBlock.value = {
             "visible": true,
             "success": true,
-            "link_log": result,
+            "link_log": result.link_log,
             "message": "Successfully."
         }
     } else {
@@ -115,7 +99,7 @@ const getIndexPerStore = async () => {
             "visible": true,
             "success": false,
             "link_log": result,
-            "message": "Pre setup failed."
+            "message": `${result}`
         }
     }
 };

@@ -7,7 +7,7 @@ export const ActionService = {
                     accept: 'application/json'
                 }
             });
-            return result;
+            return result.data.data;
         } catch (error) {
             return error.message;
         }

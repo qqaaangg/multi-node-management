@@ -99,7 +99,7 @@ export class ShopifyAppController {
   async generateListStoreIndexSize(@Req() req: RequestWithUser) {
     const rawData: any = {};
     await checkJobParameterization('Search%20N%20Filter');
-    rawData.latestBuild = await getLatestBuildId('Search%20N%20Filter');
+    rawData.jenkinsBuildId = await getLatestBuildId('Search%20N%20Filter');
     rawData.userId = req.user.id;
     const createRdsm2 = await this.appSnf.generateIndexPreStore(rawData);
     return { data: createRdsm2, message: 'done' };
@@ -112,7 +112,7 @@ export class ShopifyAppController {
   async goLive(@Req() req: RequestWithUser) {
     const rawData: any = {};
     await checkJobParameterization('Search%20N%20Filter');
-    rawData.latestBuild = await getLatestBuildId('Search%20N%20Filter');
+    rawData.jenkinsBuildId = await getLatestBuildId('Search%20N%20Filter');
     rawData.userId = req.user.id;
     const createRdsm2 = await this.appSnf.goLive(rawData);
     return { data: createRdsm2, message: 'updated' };

@@ -76,7 +76,7 @@ export class Demom2Service {
     await this.addLog({
       name: demom2Data.name,
       action: 'create',
-      detail: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-overview/`,
       category: 4,
       userId: userId
     });
@@ -119,7 +119,7 @@ export class Demom2Service {
     await this.triggerJenkinJob({ ...params }, true);
 
     return {
-      link_log: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${jenkinsBuildId}/pipeline-overview/`
     };
   }
 
@@ -171,7 +171,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'update',
-      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -194,7 +194,7 @@ export class Demom2Service {
     };
     await this.triggerJenkinJob({ ...params }, true);
     return {
-      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`
     };
   }
 
@@ -204,7 +204,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'backup',
-      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -218,7 +218,7 @@ export class Demom2Service {
     await this.triggerJenkinJob({ ...params }, false);
 
     return {
-      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`
     };
   }
 
@@ -229,7 +229,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'reset',
-      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -245,7 +245,7 @@ export class Demom2Service {
     await this.triggerJenkinJob({ ...params }, false);
 
     return {
-      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`
     };
   }
 
@@ -256,7 +256,7 @@ export class Demom2Service {
     await this.addLog({
       name: findOne.name,
       action: 'delete',
-      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`,
       category: 4,
       userId: demom2Data.userId
     });
@@ -272,7 +272,7 @@ export class Demom2Service {
     await this.triggerJenkinJob({ ...params }, true);
 
     return {
-      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/demom2/${demom2Data.jenkinsBuildId}/pipeline-overview/`
     };
   }
 

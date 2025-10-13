@@ -65,7 +65,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create',
-      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -114,7 +114,7 @@ export class Rdsm2Service {
     
     await this.triggerJenkinJob({ ...params }, true);
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`
     };
   }
 
@@ -124,7 +124,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'update',
-      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -177,7 +177,7 @@ export class Rdsm2Service {
     }
     await this.triggerJenkinJob({ ...params }, false);
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`
     };
   }
 
@@ -187,7 +187,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: rdsm2Data.subdomain,
       action: 'create access',
-      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -213,7 +213,7 @@ export class Rdsm2Service {
     }
     await this.triggerJenkinJob({ ...params }, false);
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`
     };
   }
 
@@ -224,7 +224,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'start',
-      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -243,7 +243,7 @@ export class Rdsm2Service {
     }
     await this.triggerJenkinJob({ ...params }, true);
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`
     };
   }
 
@@ -254,7 +254,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'stop',
-      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -273,7 +273,7 @@ export class Rdsm2Service {
     }
     await this.triggerJenkinJob({ ...params }, true);
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`
     };
   }
 
@@ -284,7 +284,7 @@ export class Rdsm2Service {
     await this.addLog({
       name: findOne.subdomain,
       action: 'delete',
-      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`,
+      detail: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`,
       category: 1,
       userId: rdsm2Data.userId
     });
@@ -297,7 +297,7 @@ export class Rdsm2Service {
     
     await this.triggerJenkinJob({ ...params }, true);
     return {
-      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-console/`
+      link_log: `${LINK_LOG}/job/rdsm2/${rdsm2Data.latestBuild}/pipeline-overview/`
     };
   }
 

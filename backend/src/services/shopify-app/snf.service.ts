@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Service } from 'typedi';
-import { JENKINS_HOST, JENKINS_AUTHENTICATION, JENKINS_TOKEN_SHOPIFY, LINK_LOG } from '@config';
+import { JENKINS_HOST, JENKINS_AUTHENTICATION, JENKINS_TOKEN_SNF, LINK_LOG } from '@config';
 import { Container } from 'typedi';
 import { LogService } from '@services/log.service';
 import { ActionDto } from '@dtos/snf.dto';
@@ -12,8 +12,7 @@ export class SnfService {
   private jenkinsUrl = `${JENKINS_HOST}/job/Search%20N%20Filter/buildWithParameters/`;
 
   public async goLive(snfAction: ActionDto): Promise<{ link_log: string}> {
-
-    const link_log = `${LINK_LOG}/job/Search%20N%20Filter/${snfAction.jenkinsBuildId}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/Search%20N%20Filter/${snfAction.jenkinsBuildId}/pipeline-overview/`;
     await this.addLog({
       name: "Search N Filter",
       action: 'go live',
@@ -27,17 +26,17 @@ export class SnfService {
     }
     console.log(JSON.stringify(snfAction));
     
-    // await this.triggerJenkinJob({ ...params });
+    await this.triggerJenkinJob({ ...params });
     return {
       link_log: link_log
     };
   }
 
   public async generateIndexPreStore(snfAction: ActionDto): Promise<{ link_log: string}> {
-    const link_log = `${LINK_LOG}/job/Search%20N%20Filter/${snfAction.jenkinsBuildId}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/Search%20N%20Filter/${snfAction.jenkinsBuildId}/pipeline-overview/`;
     await this.addLog({
       name: "Search N Filter",
-      action: 'go live',
+      action: 'generate index per store',
       detail: link_log,
       category: 2,
       userId: snfAction.userId
@@ -63,7 +62,7 @@ export class SnfService {
           password: JENKINS_AUTHENTICATION
         },
         params: {
-          token: JENKINS_TOKEN_SHOPIFY,
+          token: JENKINS_TOKEN_SNF,
           infor: JSON.stringify(parameters)
         }
       });

@@ -58,7 +58,7 @@ export class ShopifyAppService {
         userId: devsiteData.user_id,
       }
     });
-    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-overview/`;
     await this.addLog({
       name: devsiteData.subdomain,
       action: 'create app devsite',
@@ -110,7 +110,7 @@ export class ShopifyAppService {
     const findOne: ShopifyDev = await this.devsite.findUnique({ where: { id: devsiteData.id } });
     if (!findOne) throw new Error(`Devsite not found.`);
 
-    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-overview/`;
     await this.addLog({
       name: findOne.subdomain,
       action: 'update',
@@ -148,7 +148,7 @@ export class ShopifyAppService {
     const findOne: ShopifyDev = await this.devsite.findUnique({ where: { id: devsiteData.id } });
     if (!findOne) throw new Error(`Devsite not found.`);
 
-    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-overview/`;
     await this.addLog({
       name: findOne.subdomain,
       action: 'start',
@@ -178,7 +178,7 @@ export class ShopifyAppService {
     const findOne: ShopifyDev = await this.devsite.findUnique({ where: { id: devsiteData.id } });
     if (!findOne) throw new Error(`Devsite not found.`);
 
-    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-overview/`;
     await this.addLog({
       name: findOne.subdomain,
       action: 'stop',
@@ -207,7 +207,7 @@ export class ShopifyAppService {
     const findOne: ShopifyDev = await this.devsite.findUnique({ where: { id: devsiteData.id } });
     if (!findOne) throw new Error(`Devsite not found.`);
 
-    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-console/`;
+    const link_log = `${LINK_LOG}/job/shopify/${devsiteData.latestBuild}/pipeline-overview/`;
     await this.addLog({
       name: findOne.subdomain,
       action: 'delete',
