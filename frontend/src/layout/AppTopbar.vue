@@ -63,16 +63,16 @@ const menuItems = ref([
         ]
     },
     {
-        label: 'Shopify',
+        label: 'Shopify App',
         icon: 'pi pi-fw pi-th-large',
         items: [
             {
-                label: 'App Create',
+                label: 'Create Devsite',
                 icon: 'pi pi-fw pi-plus-circle',
                 route: '/shopify'
             },
             {
-                label: 'List',
+                label: 'List Devsite',
                 icon: 'pi pi-fw pi-list',
                 route: '/shopify/list'
             },
@@ -80,7 +80,15 @@ const menuItems = ref([
                 label: 'Action Log',
                 icon: 'pi pi-fw pi-user-edit',
                 route: '/shopify/log'
-            }
+            },
+            {
+                separator: true
+            },
+            {
+                label: 'Search & Filter',
+                icon: 'snf-icon',
+                route: '/shopify/snf'
+            },
         ]
     },
     {
@@ -198,3 +206,12 @@ const toggleUser = (event) => {
         </div>
     </div>
 </template>
+<style scoped>
+.snf-icon {
+  background: url('/src/assets/icon/snf.png') no-repeat center;
+  background-size: cover;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 3px;
+}
+</style>

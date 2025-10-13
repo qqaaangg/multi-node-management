@@ -4,7 +4,7 @@ import { Routes } from '@interfaces/routes.interface';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 
 export class ShopifyRoute implements Routes {
-  public path = '/shopify-app/';
+  public path = '/shopify-app';
   public router = Router();
   public shopifyApp = new ShopifyAppController();
 
@@ -20,5 +20,9 @@ export class ShopifyRoute implements Routes {
     this.router.put(`${this.path}/devsite/start`, AuthMiddleware, this.shopifyApp.startDevsite);
     this.router.put(`${this.path}/devsite/stop`, AuthMiddleware, this.shopifyApp.stopDevsite);
     this.router.delete(`${this.path}/devsite/delete`, AuthMiddleware, this.shopifyApp.deleteDevsite);
+
+    // Shopify App - Search N Filter
+    this.router.get(`${this.path}/snf/store-index`, AuthMiddleware, this.shopifyApp.generateListStoreIndexSize);
+    this.router.put(`${this.path}/snf/go-live`, AuthMiddleware, this.shopifyApp.goLive);
   }
 }

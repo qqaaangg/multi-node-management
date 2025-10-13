@@ -119,6 +119,16 @@ const router = createRouter({
                     },
                     component: () => import('@/views/pages/shopify/Log.vue')
                 },
+                {
+                    path: 'snf',
+                    name: 'SnfManage',
+                    component: AppLayout,
+                    meta: {
+                        title: 'Search N Filter',
+                        requiresAuth: true
+                    },
+                    component: () => import('@/views/pages/snf/Manage.vue')
+                },
             ]
         },
         {

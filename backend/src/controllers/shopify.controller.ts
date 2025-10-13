@@ -3,14 +3,17 @@ import { OpenAPI } from 'routing-controllers-openapi';
 import { ShopifyApp, ShopifyDev } from '@interfaces/shopify.interface';
 import { RequestWithUser } from '@interfaces/auth.interface';
 import { ShopifyAppService } from '@services/shopify.service';
+import { SnfService } from '@services/shopify-app/snf.service';
 import { Controller,UseBefore, Get, Post, Delete, Put, HttpCode, Body, QueryParam, Req } from 'routing-controllers';
 import { AuthMiddleware } from '@middlewares/auth.middleware';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@/utils/logger';
+import log from 'simple-git/dist/src/lib/tasks/log';
 
 @Controller()
 export class ShopifyAppController {
   public app = Container.get(ShopifyAppService);
+  public appSnf = Container.get(SnfService);
 
   @Get('/shopify-app')
   @UseBefore(AuthMiddleware)
@@ -86,5 +89,32 @@ export class ShopifyAppController {
     rawData.userId = req.user.id;
     const devsite = await this.app.deleteDevsite(rawData);
     return { data: devsite, message: 'deleted' };
+  }
+
+  // Shopify App - Search N Filter
+  @Get('/shopify-app/snf/store-index')
+  @HttpCode(201)
+  @UseBefore(AuthMiddleware)
+  @OpenAPI({ summary: 'Generate Index Size Per Store' })
+  async generateListStoreIndexSize(@Req() req: RequestWithUser) {
+    const rawData: any = {};
+    await checkJobParameterization('Search%20N%20Filter');
+    rawData.latestBuild = await getLatestBuildId('Search%20N%20Filter');
+    rawData.userId = req.user.id;
+    const createRdsm2 = await this.appSnf.generateIndexPreStore(rawData);
+    return { data: createRdsm2, message: 'done' };
+  }
+
+  @Put('/shopify-app/snf/go-live')
+  @HttpCode(201)
+  @UseBefore(AuthMiddleware)
+  @OpenAPI({ summary: 'Go Live' })
+  async goLive(@Req() req: RequestWithUser) {
+    const rawData: any = {};
+    await checkJobParameterization('Search%20N%20Filter');
+    rawData.latestBuild = await getLatestBuildId('Search%20N%20Filter');
+    rawData.userId = req.user.id;
+    const createRdsm2 = await this.appSnf.goLive(rawData);
+    return { data: createRdsm2, message: 'updated' };
   }
 }
