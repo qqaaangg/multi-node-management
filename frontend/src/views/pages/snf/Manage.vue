@@ -49,7 +49,7 @@ import { ActionService } from "@/service/shopify/SnfService";
 import ResultLog from "@/components/shopify-app/ResultLog.vue";
 
 const isLoading = ref(false);
-const CONFIG_SETUP = 4000;
+const CONFIG_SETUP = 8000;
 const resultBlock = ref({
     "visible": false,
     "success": "",
