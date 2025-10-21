@@ -138,7 +138,7 @@ export class ShopifyAppService {
       root_path: `/var/www/html/shopify-app/${findOne.subdomain}`,
       prisma_option: devsiteData.prismaOption
     }
-    await this.triggerJenkinJob({ ...params }, true);
+    await this.triggerJenkinJob({ ...params }, false);
     return {
       link_log: link_log
     };
