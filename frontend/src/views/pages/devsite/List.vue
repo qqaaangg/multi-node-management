@@ -35,7 +35,7 @@
                                 :href="'https://' + data.subdomain + '.rdsm2.bsscommerce.com/svc-adminer'"
                                 target="_blank" rel="noopener" />
                             <Button as="a" icon="pi pi-external-link" variant="link" label="Log"
-                                :href="logLink + 'rdsm2/' + data.latestBuild + '/pipeline-console/'" target="_blank"
+                                :href="logLink + 'rdsm2/' + data.latestBuild + '/pipeline-overview/'" target="_blank"
                                 rel="noopener" />
                         </div>
                     </div>
