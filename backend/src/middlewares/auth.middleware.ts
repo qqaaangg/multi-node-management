@@ -6,6 +6,13 @@ import { HttpException } from '@exceptions/httpException';
 import { DataStoredInToken, RequestWithUser } from '@interfaces/auth.interface';
 import { logger } from '@/utils/logger';
 
+export enum AccountType {
+  MEMBER = 1,
+  MANAGER = 2,
+  LEADER = 5,
+  ADMIN = 10,
+}
+
 const getAuthorization = (req) => {
   const cookie = req.cookies['Authorization'];
   if (cookie) return cookie;
@@ -38,3 +45,18 @@ export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: 
     next(new HttpException(401, 'Wrong authentication token'));
   }
 };
+
+export const PermissionMiddleware = (rule: AccountType = AccountType.MEMBER) => {
+  return (req: RequestWithUser, res: Response, next: NextFunction) => {
+    try {
+      if (req.user && req.user.roleId >= rule) {
+        next();
+      } else {
+        next(new HttpException(403, 'Permission denied'));
+      }
+    } catch (error) {
+      logger.error(`PermissionMiddleware error: ${error}`);
+      next(new HttpException(403, 'Permission denied'));
+    }
+  };
+}

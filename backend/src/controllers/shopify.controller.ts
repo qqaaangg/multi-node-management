@@ -5,10 +5,9 @@ import { RequestWithUser } from '@interfaces/auth.interface';
 import { ShopifyAppService } from '@services/shopify.service';
 import { SnfService } from '@services/shopify-app/snf.service';
 import { Controller,UseBefore, Get, Post, Delete, Put, HttpCode, Body, QueryParam, Req } from 'routing-controllers';
-import { AuthMiddleware } from '@middlewares/auth.middleware';
+import { AuthMiddleware, PermissionMiddleware, AccountType } from '@middlewares/auth.middleware';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
 import { logger } from '@/utils/logger';
-import log from 'simple-git/dist/src/lib/tasks/log';
 
 @Controller()
 export class ShopifyAppController {
@@ -95,6 +94,7 @@ export class ShopifyAppController {
   @Get('/shopify-app/snf/store-index')
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
+  @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Generate Index Size Per Store' })
   async generateListStoreIndexSize(@Req() req: RequestWithUser) {
     const rawData: any = {};
@@ -108,6 +108,7 @@ export class ShopifyAppController {
   @Put('/shopify-app/snf/go-live')
   @HttpCode(201)
   @UseBefore(AuthMiddleware)
+  @UseBefore(PermissionMiddleware(AccountType.LEADER))
   @OpenAPI({ summary: 'Go Live' })
   async goLive(@Req() req: RequestWithUser) {
     const rawData: any = {};
