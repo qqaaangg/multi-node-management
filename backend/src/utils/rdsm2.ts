@@ -64,23 +64,23 @@ export const createDenvEnvironment = (
 }
 
 export const vhostTemplate = (rdsdevsites: Array<any>) => {
-    let serviceYml = JSON.parse(fs.readFileSync('/var/share/pipeline-library/vars/config/services.yml', 'utf8'));
-    let routersYml = JSON.parse(fs.readFileSync('/var/share/pipeline-library/vars/config/routers.yml', 'utf8'));
+    let serviceYml = fs.readFileSync('/var/share/pipeline-library/config/traefik/services.yml', 'utf8');
+    let routesYml = fs.readFileSync('/var/share/pipeline-library/config/traefik/routes.yml', 'utf8');
     rdsdevsites.forEach(devsiteItem => {
         serviceYml +=`
-    ${devsiteItem.subdomain}:
+    ${devsiteItem.username}:
       loadBalancer:
         servers:
           - url: "http://nginx-${devsiteItem.username}-docker:80"`;
-        routersYml += `
+        routesYml += `
     ${devsiteItem.username}:
-      rule: "Host('${devsiteItem.subdomain}.rdsm2.bsscommerce.com')"
+      rule: "Host(\`${devsiteItem.subdomain}.rdsm2.bsscommerce.com\`)"
       entryPoints:
         - websecure
       service: "${devsiteItem.username}@file"`;
     });
     
-    fs.writeFileSync('/var/share/pipeline-library/vars/transfer/services-magento.yml', serviceYml);
-    fs.writeFileSync('/var/share/pipeline-library/vars/transfer/routers-magento.yml', routersYml);
+    fs.writeFileSync('/var/share/pipeline-library/transfer/services-magento.yml', serviceYml);
+    fs.writeFileSync('/var/share/pipeline-library/transfer/routes-magento.yml', routesYml);
     return;
 }
