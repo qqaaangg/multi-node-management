@@ -160,7 +160,7 @@ const resultBlock = ref({
 });
 
 const SEARCH_MODULE = 1500;
-const CONFIG_SETUP = 4000;
+const CONFIG_SETUP = 8000;
 
 const validateForm = async () => {
     const errors = [];

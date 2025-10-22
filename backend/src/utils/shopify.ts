@@ -2,41 +2,31 @@ import * as fs from 'fs';
 import { logger } from './logger';
 
 export const vhostTemplate = (devsites: Array<any>) => {
-    let siteConf = ``;
+    let serviceYml = fs.readFileSync('/var/share/pipeline-library/config/traefik/services.yml', 'utf8');
+    let routesYml = fs.readFileSync('/var/share/pipeline-library/config/traefik/routes.yml', 'utf8');
     devsites.forEach(devsiteItem => {
-        const domain = `${devsiteItem.subdomain}.rdsm2.bsscommerce.com`;
-        siteConf += `
-server {
-    listen 443 ssl http2;
-    server_name ${domain};
-    ssl_certificate /etc/nginx/cert/live/rdsm2.bsscommerce.com/fullchain.pem;
-    ssl_certificate_key /etc/nginx/cert/live/rdsm2.bsscommerce.com/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    location / {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_pass http://shopify-${devsiteItem.subdomain}-docker:8081;
-    }
-    location /svc-adminer {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_pass http://adminer-${devsiteItem.subdomain}-docker:8080;
-    }
-    access_log  /var/www/html/logs/${devsiteItem.subdomain}_access.log;
-}`;
+        serviceYml +=`
+    ${devsiteItem.subdomain}:
+      loadBalancer:
+        servers:
+          - url: "http://shopify-${devsiteItem.subdomain}-docker:8081"
+    ${devsiteItem.subdomain}-adminer:
+      loadBalancer:
+        servers:
+          - url: "http://adminer-${devsiteItem.subdomain}-docker:8080"`;
+        routesYml += `
+    ${devsiteItem.subdomain}:
+      rule: "Host('${devsiteItem.subdomain}.rdsm2.bsscommerce.com')"
+      entryPoints:
+        - websecure
+      service: "${devsiteItem.subdomain}@file"
+    ${devsiteItem.subdomain}-adminer:
+      rule: "Host(\`${devsiteItem.subdomain}.rdsm2.bsscommerce.com\`) && PathPrefix(\`/svc-adminer\`)"
+      entryPoints:
+        - websecure
+      service: "${devsiteItem.subdomain}-adminer@file"`;
     });
     
-    fs.writeFileSync('/var/share/pipeline-library/vars/vhost-shopify', siteConf);
-    return siteConf;
+    fs.writeFileSync('/var/share/pipeline-library/transfer/services-magento.yml', serviceYml);
+    fs.writeFileSync('/var/share/pipeline-library/transfer/routes-magento.yml', routesYml);
 }

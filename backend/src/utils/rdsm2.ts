@@ -64,34 +64,23 @@ export const createDenvEnvironment = (
 }
 
 export const vhostTemplate = (rdsdevsites: Array<any>) => {
-    let siteConf = ``;
+    let serviceYml = fs.readFileSync('/var/share/pipeline-library/config/traefik/services.yml', 'utf8');
+    let routesYml = fs.readFileSync('/var/share/pipeline-library/config/traefik/routes.yml', 'utf8');
     rdsdevsites.forEach(devsiteItem => {
-        if (devsiteItem.nginxConfig) {
-            siteConf += devsiteItem.nginxConfig;
-            return;
-        }
-        const domain = `${devsiteItem.subdomain}.rdsm2.bsscommerce.com`;
-        siteConf += `
-server {
-    listen 443 ssl http2;
-    server_name ${domain};
-    ssl_certificate /etc/nginx/cert/live/rdsm2.bsscommerce.com/fullchain.pem;
-    ssl_certificate_key /etc/nginx/cert/live/rdsm2.bsscommerce.com/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    location / {
-        proxy_buffer_size 128k;
-        proxy_buffers 4 256k;
-        proxy_busy_buffers_size 256k;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_pass http://nginx-${devsiteItem.username}-docker:80;
-    }
-}`;
+        serviceYml +=`
+    ${devsiteItem.username}:
+      loadBalancer:
+        servers:
+          - url: "http://nginx-${devsiteItem.username}-docker:80"`;
+        routesYml += `
+    ${devsiteItem.username}:
+      rule: "Host(\`${devsiteItem.subdomain}.rdsm2.bsscommerce.com\`)"
+      entryPoints:
+        - websecure
+      service: "${devsiteItem.username}@file"`;
     });
     
-    fs.writeFileSync('/var/share/pipeline-library/vars/vhost', siteConf);
-    return siteConf;
+    fs.writeFileSync('/var/share/pipeline-library/transfer/services-magento.yml', serviceYml);
+    fs.writeFileSync('/var/share/pipeline-library/transfer/routes-magento.yml', routesYml);
+    return;
 }
