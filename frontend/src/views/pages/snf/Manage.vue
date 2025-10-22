@@ -1,4 +1,6 @@
 <template>
+    <BlockUI :blocked="isLoading" :fullScreen="true"></BlockUI>
+    <ProgressSpinner v-show="isLoading" class="overlay" />
     <div class="card flex justify-center">
         <div class="grid lg:grid-cols-1 gap-4 w-1/2">
             <Tabs value="index-pre-store">
@@ -9,8 +11,6 @@
                 <TabPanels>
                     <TabPanel value="index-pre-store">
                         <div class="m-auto bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20 rounded-lg">
-                            <BlockUI :blocked="isLoading" :fullScreen="true"></BlockUI>
-                            <ProgressSpinner v-show="isLoading" class="overlay" />
                             <h2 class="text-3xl font-bold mb-12 text-surface-900 dark:text-surface-0 text-center">Index
                                 Size Per Shop</h2>
 
@@ -24,8 +24,6 @@
                     </TabPanel>
                     <TabPanel value="go-live">
                         <div class="m-auto bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20 rounded-lg">
-                            <BlockUI :blocked="isLoading" :fullScreen="true"></BlockUI>
-                            <ProgressSpinner v-show="isLoading" class="overlay" />
                             <h2 class="text-3xl font-bold mb-12 text-surface-900 dark:text-surface-0 text-center">Go
                                 Live Mannually</h2>
 
@@ -60,6 +58,7 @@ const resultBlock = ref({
 
 const goLive = async (e) => {
     if (e.valid) {
+        isLoading.value = true;
         setTimeout(() => {
             isLoading.value = false;
         }, CONFIG_SETUP);
