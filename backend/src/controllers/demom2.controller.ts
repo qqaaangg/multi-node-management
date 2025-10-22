@@ -6,7 +6,7 @@ import { Demom2Service } from '@services/demom2.service';
 import { LogController } from '@controllers/log.controller';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { getLatestBuildId, checkJobParameterization } from '@utils/jenkins';
-import { AuthMiddleware, PermissionMiddleware, AccountType } from '@middlewares/auth.middleware';
+import { PermissionMiddleware, AccountType } from '@middlewares/auth.middleware';
 import { logger } from '@utils/logger';
 
 @Controller()
@@ -15,7 +15,6 @@ export class Demom2Controller {
   public actionLog = new LogController();
 
   @Get('/demo')
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Return a list of demo' })
   async getDemos() {
@@ -25,7 +24,6 @@ export class Demom2Controller {
 
   @Post('/demo')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Create new demo' })
   async create(@Req() req: RequestWithUser, @Body() rawData) {
@@ -48,7 +46,6 @@ export class Demom2Controller {
 
   @Put('/demo/update')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Update demom2' })
   async update(@Req() req: RequestWithUser, @Body() rawData) {
@@ -73,7 +70,6 @@ export class Demom2Controller {
 
   @Put('/demo/backup')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Backup demom2' })
   async backup(@Req() req: RequestWithUser, @Body() rawData) {
@@ -90,7 +86,6 @@ export class Demom2Controller {
 
   @Put('/demo/reset')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Reset demom2' })
   async reset(@Req() req: RequestWithUser, @Body() rawData) {
@@ -107,7 +102,6 @@ export class Demom2Controller {
 
   @Delete('/demo/delete')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Delete demom2' })
   async delete(@Req() req: RequestWithUser, @Body() rawData) {

@@ -26,7 +26,7 @@ const getAuthorization = (req) => {
 export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: NextFunction) => {
   try {
     const Authorization = getAuthorization(req);
-
+    
     if (Authorization) {
       const { id } = (await verify(Authorization, SECRET_KEY)) as DataStoredInToken;
       const users = new PrismaClient().user;
@@ -47,10 +47,21 @@ export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: 
 };
 
 export const PermissionMiddleware = (rule: AccountType = AccountType.MEMBER) => {
-  return (req: RequestWithUser, res: Response, next: NextFunction) => {
+  return async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      if (req.user && req.user.roleId >= rule) {
-        next();
+      const Authorization = getAuthorization(req);
+      
+      if (Authorization) {
+        const { id } = (await verify(Authorization, SECRET_KEY)) as DataStoredInToken;
+        const users = new PrismaClient().user;
+        const findUser = await users.findUnique({ where: { id: Number(id) } });
+
+        if (findUser && findUser.roleId >= rule) {
+          req.user = findUser;
+          next();
+        } else {
+          next(new HttpException(403, 'Permission denied'));
+        }
       } else {
         next(new HttpException(403, 'Permission denied'));
       }

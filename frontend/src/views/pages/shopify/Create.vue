@@ -190,7 +190,7 @@ const apps = ref([]);
 const devsites = ref([]);
 const toast = useToast();
 const isLoading = ref(false);
-const CONFIG_SETUP = 4000;
+const CONFIG_SETUP = 8000;
 const resultBlock = ref({
     "visible": false,
     "success": "",

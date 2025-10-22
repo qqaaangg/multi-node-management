@@ -93,7 +93,6 @@ export class ShopifyAppController {
   // Shopify App - Search N Filter
   @Get('/shopify-app/snf/store-index')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.MANAGER))
   @OpenAPI({ summary: 'Generate Index Size Per Store' })
   async generateListStoreIndexSize(@Req() req: RequestWithUser) {
@@ -107,7 +106,6 @@ export class ShopifyAppController {
 
   @Put('/shopify-app/snf/go-live')
   @HttpCode(201)
-  @UseBefore(AuthMiddleware)
   @UseBefore(PermissionMiddleware(AccountType.LEADER))
   @OpenAPI({ summary: 'Go Live' })
   async goLive(@Req() req: RequestWithUser) {

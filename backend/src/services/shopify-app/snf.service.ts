@@ -24,7 +24,6 @@ export class SnfService {
     const params = {
       action: "golive"
     }
-    console.log(JSON.stringify(snfAction));
     
     await this.triggerJenkinJob({ ...params });
     return {

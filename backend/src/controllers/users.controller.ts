@@ -40,7 +40,6 @@ export class UserController {
   @UseBefore(ValidationMiddleware(CreateUserDto))
   @OpenAPI({ summary: 'Create a new user' })
   async createUser(@Body() userData: User) {
-    logger.info('Get User info');
     const createUserData: User = await this.user.createUser(userData);
     return { data: createUserData, message: 'created' };
   }

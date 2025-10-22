@@ -76,7 +76,7 @@ const goLive = async (e) => {
                 "visible": true,
                 "success": false,
                 "link_log": result,
-                "message": "Pre setup failed."
+                "message": result
             }
         }
     }
