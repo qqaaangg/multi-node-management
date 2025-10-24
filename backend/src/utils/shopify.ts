@@ -24,9 +24,10 @@ export const vhostTemplate = (devsites: Array<any>) => {
       rule: "Host(\`${devsiteItem.subdomain}.rdsm2.bsscommerce.com\`) && PathPrefix(\`/svc-adminer\`)"
       entryPoints:
         - websecure
+        
       service: "${devsiteItem.subdomain}-adminer@file"`;
     });
     
-    fs.writeFileSync('/var/share/pipeline-library/transfer/services-magento.yml', serviceYml);
-    fs.writeFileSync('/var/share/pipeline-library/transfer/routes-magento.yml', routesYml);
+    fs.writeFileSync('/var/share/pipeline-library/transfer/services-spf.yml', serviceYml);
+    fs.writeFileSync('/var/share/pipeline-library/transfer/routes-spf.yml', routesYml);
 }
